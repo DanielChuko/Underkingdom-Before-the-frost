@@ -23,6 +23,9 @@ See `docs/MESHY_WORKFLOW.md`, steps 1-4, for the full spec. In short: A-pose or 
 | Guards (3 in the slice: gate guard, hall guard, patrolling guard) | Current: DanielC's Guard_Unarmed. Next in line for a Meshy version. |
 | Cook | Current: DanielC's Cook_Revised (blood-spattered apron, butcher's knife). After the guards. |
 
+## Environment
+The king's hall now has the kingdom's banners either side of the throne, new stone walls and floor, and Meshy-made pilasters, oak ceiling beams on corbels, a pointed entrance arch and lancet windows (references in the project files `meshy/hall_architecture/`). For more environment pieces, the same kind of input works best: one isolated object, three-quarter view, plain background, weathered limestone and dark oak.
+
 ## What Claude needs from you for each character
 1. The final reference images (front, side, back if possible) and the spec.
 2. The Meshy prompt or settings used, so it can be regenerated.

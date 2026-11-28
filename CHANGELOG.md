@@ -2,6 +2,13 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-11-28: The king's hall dressed in stone and timber (`claude/project-thread-mwvyds`)
+- The two pole flags beside the throne are now long banners hanging from iron rods on the far wall, either side of the great shield (DanielC asked). `THRONE_FLAGS` in `castle_builder.gd` brings the pole flags back.
+- New castle stone: Meshy text-to-image made a wall and a floor texture; new `tools/make_tileable.py` evens their lighting, makes them repeat seamlessly and derives normal and roughness maps (`assets/textures/castle_wall_*`, `castle_floor_*`). Every castle wall and floor uses them; `CASTLE_SURFACES := "classic"` goes back to the old generated stone.
+- New Meshy architecture (image-to-3D, smart topology, about 8k triangles and 2k PBR textures each) in `assets/models/architecture/`, placed by new `scripts/world/architecture.gd`: stone pilasters on the hall walls, three oak ceiling beams resting on carved corbels, a pointed stone arch around the hall doors and two lancet windows either side of it. `HALL_ARCHITECTURE := false` removes them.
+- Meshy: 96 credits (6 reference images at 6, 4 models at 15), approved by DanielC.
+- No gameplay changes.
+
 ## 2026-11-28: The king drinks; sprint only while Shift is held (`claude/project-thread-qrg67o`)
 - The Crimson Regent is now the default king (`KING_LOOK := "king_regent"`), after DanielC's playtest.
 - Standing, he drinks from a goblet when you first meet him: Meshy's "Stand and Drink" clip (3 credits), with the arm bent by the new `reach` step in `build_skinned_character.py` so the cup reaches his lips (the library clip lifted it to his forehead). The goblet (`goblet_royal.glb`) sits in his left hand while he drinks and talks (`hand_props` in `data/characters.json`).
