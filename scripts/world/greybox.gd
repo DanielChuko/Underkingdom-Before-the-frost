@@ -8,6 +8,7 @@ const DoorScript := preload("res://scripts/world/door.gd")
 const PropScript := preload("res://scripts/world/prop.gd")
 const FlickerScript := preload("res://scripts/world/flicker_light.gd")
 const HumanoidScript := preload("res://scripts/characters/humanoid.gd")
+const SkinnedScript := preload("res://scripts/characters/skinned_character.gd")
 const PM := preload("res://scripts/world/models.gd")
 
 const WALL_THICKNESS := 0.3
@@ -378,7 +379,10 @@ static func npc(parent: Node, script: Script, display_name: String, pos: Vector3
 	n.position = pos
 	n.rotation.y = yaw
 	parent.add_child(n)
-	var body = HumanoidScript.new()
+	# Looks with a "skinned" model (Meshy rig + clips) get the skinned body;
+	# the rest keep the built rig.
+	var skinned := HumanoidScript.load_look(look_id).has("skinned")
+	var body = SkinnedScript.new() if skinned else HumanoidScript.new()
 	body.name = "Body"
 	n.add_child(body)
 	body.build(look_id)

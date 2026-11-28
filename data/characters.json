@@ -131,5 +131,16 @@
     "face": "ruddy",
     "model": "res://assets/models/cook_talking_rigged.glb",
     "speech_style": "Talk_Normal"
+  },
+  "king_regent": {
+    "_comment": "Meshy Crimson Regent (skinned model + clips). Built by tools/build_skinned_character.py; see docs/MESHY_WORKFLOW.md.",
+    "skinned": "res://assets/models/meshy/king_regent/king_regent.glb",
+    "walk_speed": 1.2,
+    "sit_offset": [
+      0.0,
+      0.09,
+      0.0
+    ],
+    "speech_style": "Talk_Calm"
   }
 }

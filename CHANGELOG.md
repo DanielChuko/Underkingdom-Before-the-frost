@@ -2,6 +2,14 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-11-28: The Crimson Regent rigged and animated in Meshy (`claude/project-thread-qrg67o`)
+- Meshy (31 credits, approved by DanielC): remeshed the Regent from 1.14M to 41k triangles, rigged at 1.85 m (with the bundled walk and run), and animated `idle`, `talk_1` (hands open), `talk_2` (right hand open), `talk_3` (left hand raised), `sit_down`, `sit_idle` (chair sit, male), `sit_talk` (sitting, answering questions).
+- New `tools/build_skinned_character.py` (config `tools/characters/king_regent.json`) turns the Meshy downloads into one game file, `assets/models/meshy/king_regent/king_regent.glb`: it moves robe and cape weights off the arms (Meshy had skinned them to the arms, so they flew out like wings), removes the triangles that welded the hands to the robe, adds the `jawOpen`, `mouthWide` and `eyeBlink` blend shapes, puts the seated clips' hips in one place, and merges all nine clips.
+- New `tools/render_glb.py` renders any GLB (posed at a clip time, with blend shapes) to a PNG for checking without Godot.
+- New `scripts/characters/skinned_character.gd`: a drop-in body for skinned models (same interface as `humanoid.gd`): idle/walk by real speed, talking gestures while a line is on screen, seated idle and talk, head turns toward the player, face clips from `king_regent.face.json`.
+- New look `king_regent` in `data/characters.json`; `greybox.npc()` builds a skinned body for looks with `"skinned"`. The king still uses the old look: `KING_LOOK` in `castle_builder.gd` switches him.
+- No gameplay changes.
+
 ## 2026-11-28: Shared workflow with ChatGPT and Meshy (`claude/project-thread-uhbbc9`)
 - Added the shared docs: PROJECT_STATUS.md, CHANGELOG.md, ASSET_REGISTRY.md, KNOWN_ISSUES.md, NEXT_TASKS.md, CHATGPT_HANDOFF.md, and `docs/MESHY_WORKFLOW.md` (Meshy to Godot pipeline and the Crimson Regent plan).
 - Added `tools/inspect_glb.py`, which reports a model's meshes, blend shapes, skeleton, animations, textures and height, and warns about anything the game needs that is missing. Every new model is checked with it before it replaces a working one.
