@@ -16,6 +16,12 @@ extends Node3D
 ##   "sit_offset": [0, 0.09, 0.0]       seated hips: x, height above the cushion,
 ##                                      z (- is forward), from the NPC origin
 ##   "speech_style": "Talk_Calm"        face clip for normal lines
+##   "stand_idle": "drink"              clip played standing when not talking
+##                                      (default "idle")
+##   "hand_props": [{"model", "bone", "transform", "clips"}]
+##                                      props held in a hand (bone space,
+##                                      12 numbers: basis x, y, z, origin),
+##                                      shown only while one of "clips" plays
 
 const HumanoidScript := preload("res://scripts/characters/humanoid.gd")
 const SEAT_HEIGHT := 0.6  # top of the throne's cushion, as in humanoid.gd
@@ -43,6 +49,9 @@ var _seated_shown := false
 var _talk := 0.0
 var _talk_clip_body := "talk_1"
 var _sitting_down := 0.0
+var _stand_idle := "idle"
+## [{"node": Node3D, "clips": Array}] for each hand prop.
+var _props: Array = []
 
 var _face_clips: Dictionary = {}
 var _face_shapes: Array = []
@@ -64,6 +73,7 @@ func build(look_id: String) -> void:
 	if typeof(so) == TYPE_ARRAY and so.size() == 3:
 		_sit_offset = Vector3(float(so[0]), float(so[1]), float(so[2]))
 	_talk_clip = str(look.get("speech_style", "Talk_Normal"))
+	_stand_idle = str(look.get("stand_idle", "idle"))
 	var meta := _read_json(path.get_basename() + ".skin.json")
 	_sit_hips_y = float(meta.get("sit_hips_y", _sit_hips_y))
 
@@ -81,7 +91,9 @@ func build(look_id: String) -> void:
 		if mi.mesh != null and mi.mesh.get_blend_shape_count() > 0:
 			_face_mi = mi
 	if _anim != null:
-		for clip in ["idle", "walk", "run", "talk_1", "talk_2", "talk_3", "sit_idle", "sit_talk"]:
+		var loops := ["idle", "walk", "run", "talk_1", "talk_2", "talk_3", "sit_idle", "sit_talk"]
+		loops.append(_stand_idle)
+		for clip in loops:
 			if _anim.has_animation(clip):
 				_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	if _skeleton != null:
@@ -92,6 +104,7 @@ func build(look_id: String) -> void:
 			att.bone_name = "Head"
 			_skeleton.add_child(att)
 			head = att
+		_build_props()
 		_head_look = HeadLook.new()
 		_head_look.name = "HeadLook"
 		_skeleton.add_child(_head_look)
@@ -148,14 +161,37 @@ func _update_body(delta: float, instant: bool) -> void:
 		elif _talk > 0.0:
 			want = _talk_clip_body
 		else:
-			want = "idle"
+			want = _stand_idle
 	if not _anim.has_animation(want):
 		want = "idle"
 	if want != _state:
 		_anim.play(want, 0.0 if instant else BLEND)
 		_state = want
+		for p in _props:
+			(p["node"] as Node3D).visible = (p["clips"] as Array).has(want)
 	# Walk at the pace the NPC actually moves, so the feet don't slide.
 	_anim.speed_scale = clampf(speed / _walk_speed, 0.6, 1.6) if want == "walk" else 1.0
+
+
+## Props held in a hand, e.g. the king's goblet (see "hand_props").
+func _build_props() -> void:
+	for entry in look.get("hand_props", []):
+		if typeof(entry) != TYPE_DICTIONARY or _skeleton.find_bone(str(entry.get("bone", ""))) < 0:
+			continue
+		var packed = load(str(entry.get("model", "")))
+		if not (packed is PackedScene):
+			continue
+		var att := BoneAttachment3D.new()
+		att.bone_name = str(entry["bone"])
+		_skeleton.add_child(att)
+		var prop: Node3D = packed.instantiate()
+		var t: Array = entry.get("transform", [])
+		if t.size() == 12:
+			prop.transform = Transform3D(
+				Vector3(t[0], t[1], t[2]), Vector3(t[3], t[4], t[5]),
+				Vector3(t[6], t[7], t[8]), Vector3(t[9], t[10], t[11]))
+		att.add_child(prop)
+		_props.append({"node": prop, "clips": entry.get("clips", [])})
 
 
 func _update_head(delta: float) -> void:

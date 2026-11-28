@@ -37,6 +37,24 @@ def seg_dist(p, a, b):
     return np.linalg.norm(p - (a + t[:, None] * ab), axis=1)
 
 
+def mat_to_quat(m):
+    t = np.trace(m)
+    if t > 0:
+        r = np.sqrt(1 + t) * 2
+        q = [(m[2, 1] - m[1, 2]) / r, (m[0, 2] - m[2, 0]) / r, (m[1, 0] - m[0, 1]) / r, 0.25 * r]
+    elif m[0, 0] > m[1, 1] and m[0, 0] > m[2, 2]:
+        r = np.sqrt(1 + m[0, 0] - m[1, 1] - m[2, 2]) * 2
+        q = [0.25 * r, (m[0, 1] + m[1, 0]) / r, (m[0, 2] + m[2, 0]) / r, (m[2, 1] - m[1, 2]) / r]
+    elif m[1, 1] > m[2, 2]:
+        r = np.sqrt(1 + m[1, 1] - m[0, 0] - m[2, 2]) * 2
+        q = [(m[0, 1] + m[1, 0]) / r, 0.25 * r, (m[1, 2] + m[2, 1]) / r, (m[0, 2] - m[2, 0]) / r]
+    else:
+        r = np.sqrt(1 + m[2, 2] - m[0, 0] - m[1, 1]) * 2
+        q = [(m[0, 2] + m[2, 0]) / r, (m[1, 2] + m[2, 1]) / r, 0.25 * r, (m[1, 0] - m[0, 1]) / r]
+    q = np.array(q)
+    return q / np.linalg.norm(q)
+
+
 class Builder:
     def __init__(self, path):
         self.j, bin_ = R.load(path)
@@ -276,6 +294,55 @@ class Builder:
         self.bin[off:off + a["count"] * 12] = vals.astype(np.float32).tobytes()
         return ref
 
+    # --- 6. hand reach -----------------------------------------------------------
+    def reach(self, cfg):
+        """Bends one arm of one clip so the hand arrives where it should.
+
+        Library clips are made for an average body; on this character Meshy's
+        "Stand and Drink" lifts the cup to his forehead. While the hand is
+        above `from_y`..`to_y` (blended in), the upper arm is turned so the
+        hand goes to a point fixed to the head (`target`, metres in the head's
+        rest frame relative to the Head bone), e.g. just in front of the lips."""
+        b = bytes(self.bin)
+        anim = next(a for a in self.j["animations"] if a["name"] == cfg["clip"])
+        arm, hand, headb = (self.names.index(cfg[k]) for k in ("arm", "hand", "head"))
+        parent = next(i for i, n in enumerate(self.j["nodes"]) if arm in n.get("children", []))
+        ch = next(c for c in anim["channels"] if c["target"]["node"] == arm and c["target"]["path"] == "rotation")
+        s = anim["samplers"][ch["sampler"]]
+        times = R.acc(self.j, b, s["input"])[:, 0]
+        a = self.j["accessors"][s["output"]]
+        bv = self.j["bufferViews"][a["bufferView"]]
+        off = bv.get("byteOffset", 0) + a.get("byteOffset", 0)
+        quats = np.frombuffer(bytes(self.bin[off:off + a["count"] * 16]), np.float32).reshape(-1, 4).astype(np.float64)
+        rest = R.world_mats(self.j, {})
+        rest_head_rot = rest[headb][:3, :3] / np.linalg.norm(rest[headb][:3, 0])
+        offset = rest_head_rot.T @ np.array(cfg["target"])  # target in the head's own frame
+        moved = 0
+        for k, t in enumerate(times):
+            W = R.world_mats(self.j, R.sample(self.j, b, anim, float(t)))
+            S, Hh = W[arm][:3, 3], W[hand][:3, 3]
+            w = float(smooth(cfg["from_y"], cfg["to_y"], Hh[1]))
+            if w <= 0:
+                continue
+            hr = W[headb][:3, :3] / np.linalg.norm(W[headb][:3, 0])
+            D = Hh + w * (W[headb][:3, 3] + hr @ offset - Hh)
+            u, v = (Hh - S) / np.linalg.norm(Hh - S), (D - S) / np.linalg.norm(D - S)
+            axis = np.cross(u, v)
+            sn, cs = np.linalg.norm(axis), float(np.dot(u, v))
+            if sn < 1e-6:
+                continue
+            axis /= sn
+            ang = np.arctan2(sn, cs)
+            K = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+            Rw = np.eye(3) + np.sin(ang) * K + (1 - np.cos(ang)) * K @ K
+            P = W[parent][:3, :3] / np.linalg.norm(W[parent][:3, 0])
+            L = R.qmat(quats[k])
+            newL = P.T @ Rw @ P @ L
+            quats[k] = mat_to_quat(newL)
+            moved += 1
+        self.bin[off:off + a["count"] * 16] = quats.astype(np.float32).tobytes()
+        return moved
+
     def save(self, path):
         while len(self.bin) % 4:
             self.bin.append(0)
@@ -307,6 +374,8 @@ def main():
             ref = b.anchor_hips(clip, seat["hips_y"], mode)
             print("seated %-9s hips were at %s, now over the origin at %.2f m" % (clip, np.round(ref, 2), seat["hips_y"]))
         meta["sit_hips_y"] = seat["hips_y"]
+    for r in cfg.get("reach", []):
+        print("reach %s: %s bent on %d keys" % (r["clip"], r["arm"], b.reach(r)))
     if "max_stretch" in cfg:
         print("tears: %d stretched triangles removed" % b.remove_torn(cfg["max_stretch"], cfg.get("stretch_frames", 10)))
     b.save(cfg["output"])

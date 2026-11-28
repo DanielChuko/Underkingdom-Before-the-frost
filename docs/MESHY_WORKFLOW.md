@@ -75,7 +75,11 @@ Report what fails with a screenshot; Claude fixes it; then DanielC says "switch"
 ## 9. Godot version note
 Godot 4.3 works for all of this. The head turn is a small `SkeletonModifier3D` (4.3+) in `skinned_character.gd`, so it works during any clip.
 
-## 10. What we learned on the Crimson Regent (2026-11-28)
+## 10. Architecture and textures (king's hall, 2026-11-28)
+- **Static pieces:** a text-to-image reference (nano-banana-2, 6 credits, isolated object on a plain background, three-quarter view), then `image-to-3d --input-task-id <image task> --model-type smart-topology --target-polycount 8000 --should-texture true --enable-pbr true --texture-resolution 2k` (15 credits). `--remove-lighting` is not allowed with smart topology. Results come out about 1 unit tall and centred; `scripts/world/architecture.gd` records each piece's back face and scales it in the game.
+- **Wall and floor textures:** a text-to-image "seamless tileable texture, flat orthographic, even lighting" picture, then `python3 tools/make_tileable.py <picture> <name>` writes `<name>_albedo/normal/rough.png` for `surfaces.gd`. Meshy's "seamless" pictures do not actually tile; the tool fixes that.
+
+## 11. What we learned on the Crimson Regent (2026-11-28)
 - **Doing it:** the Meshy CLI (`npm exec --yes --package=meshy-cli@0.4.0 -- meshy`), signed in with the device code DanielC approves in the browser. Prices (read 2026-11-28): remesh 5, rigging 5 (walk and run included), animation 3 per clip, image-to-3D with textures 30.
 - **Pose matters most.** A model with its arms down and hands touching the robe comes out of the remesh as one welded surface. Meshy then skins the robe and cape to the arms, and every gesture drags cloth with it. `tools/build_skinned_character.py` repairs most of it (cloth weights back to the body, welds cut), but the hands still tear up close. Always generate characters in an A-pose with clear space between arms and body (step 1).
 - **One build step.** `python3 tools/build_skinned_character.py tools/characters/<name>.json` turns the Meshy downloads (kept in `Models/characters/<name>_meshy/`, git-ignored) into the game file, adds the face shapes from landmarks in the config, merges the clips and seats the sitting clips' hips at one height. Check the result with `python3 tools/render_glb.py <glb> out.png --clip N --times 1.0` (add `--focus x,y,z,h` for a close-up, `--morph jawOpen=1`).

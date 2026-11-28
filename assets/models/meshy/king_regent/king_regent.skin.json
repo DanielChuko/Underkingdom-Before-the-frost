@@ -8,7 +8,8 @@
   "talk_3",
   "sit_down",
   "sit_idle",
-  "sit_talk"
+  "sit_talk",
+  "drink"
  ],
  "face_shapes": [
   "jawOpen",
