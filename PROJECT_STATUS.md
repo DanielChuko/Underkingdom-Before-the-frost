@@ -1,0 +1,30 @@
+# Project status
+
+_Last updated: 2026-11-28 by Claude (developer)._
+
+## Team and roles
+
+| Who | Role |
+| --- | --- |
+| DanielC | Storyteller and QA tester. Writes the story, playtests in the Godot editor, approves Meshy spending and merges. |
+| ChatGPT | Designer. Art direction, character and environment design, reference images, asset planning and QA, prompts for Meshy. |
+| Meshy | Generates, textures, rigs and animates 3D models. |
+| Claude Code | Developer. Godot code, gameplay, NPC behaviour, dialogue, animation, importing and testing assets, these docs. |
+
+## Where the game stands
+
+- **Engine:** Godot 4.3+ (GDScript, Forward+). Run `project.godot`, press F5.
+- **Playable:** the prelude (gate, castle corridor, king's hall, title) and the start of Act 1 (Casimir's room, kitchen with the cook, toilet room, the king's briefing on his throne, leaving through the entrance doors). See README.md for the full walkthrough and controls.
+- **Branches:** all work is in a stack of open pull requests, #1 to #9, none merged into `main` yet (`main` holds only the initial commit). The newest game code is on `claude/dark-castle` (PR #9). This shared-workflow work is on `claude/project-thread-uhbbc9`, stacked on top of it.
+- **Characters today:** the king, the guards and the cook are DanielC's own static models (made of separate parts, with face blend shapes) carried on a skeleton built in code (`scripts/characters/humanoid.gd`). Their walking, sitting, turning, gestures and head turns are procedural; their faces talk and blink from the blend-shape clips in the models.
+
+## Current focus
+
+Replace the king with the **Crimson Regent**, a realistic model generated in Meshy, with natural standing, walking, sitting, talking and blinking, and keep every bit of the king's dialogue and behaviour. Then do the guards and the cook the same way. The plan is in `docs/MESHY_WORKFLOW.md`; the ordered task list is in `NEXT_TASKS.md`.
+
+## Blockers right now
+
+1. The cloud environment Claude runs in blocks `meshy.ai`, so Claude cannot use the Meshy CLI until the domains are allowed (see KNOWN_ISSUES.md). Until then the Crimson Regent files have to be exported from Meshy by DanielC and uploaded.
+2. The Crimson Regent's Meshy files (rigged GLB plus animation clips) have not been received yet. The original export `Meshy_AI_The_Crimson_Regent_20261128_texture.glb` (about 1.14M triangles, no skeleton) is not in DanielC's `Models/` folder; it needs to be located.
+
+ChatGPT's brief is `MEDIEVAL_KINGDOM_PROJECT.md`; Claude's rules are `CLAUDE.md`. Both are in the project root.

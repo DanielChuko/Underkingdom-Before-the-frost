@@ -1,0 +1,25 @@
+# Next tasks
+
+Prioritised. Owner in brackets. Tick a task off (and note the PR) when it's done; add new ones where they belong.
+
+## Now: the Crimson Regent replaces the king
+1. ~~[DanielC] Add `MEDIEVAL_KINGDOM_PROJECT.md` and `CLAUDE.md`.~~ Done (#10).
+1b. [DanielC] Put `Meshy_AI_The_Crimson_Regent_20261128_texture.glb` in `Models/characters/` so Claude can inspect it.
+2. [DanielC] Either allow `meshy.ai`, `api.meshy.ai`, `assets.meshy.ai` in a project cloud environment so Claude can drive Meshy, or export the Crimson Regent from Meshy and upload it.
+3. [ChatGPT + DanielC] Confirm the Crimson Regent model is final: realistic anatomy, A-pose or T-pose, textured, about 1.78 m tall, crown and robes that won't tangle the legs when he sits.
+4. [Claude, credits approved by DanielC] Meshy: check face count, remesh to about 40k triangles if needed, rig at 1.78 m, take the bundled walk clip, and animate the clips listed in `docs/MESHY_WORKFLOW.md` (standing idle, talking gestures, sit down, seated idle, seated talking). Cost estimate first.
+5. [Claude] Run `tools/inspect_glb.py` on every file; log them in ASSET_REGISTRY.md.
+6. [Claude] Add the face rig to the Regent's head: `jawOpen`, `mouthWide`, `eyeBlink` blend shapes, and talk/blink clips with the same names the game already uses (new tool `tools/add_face_rig.py`).
+7. [Claude] New `scripts/characters/skinned_character.gd` that plays a Meshy-rigged model with the same interface as the current rig (walk by speed, sit, talk, turn, head look-at, face). New look `king_regent` in `data/characters.json`. The old king stays as the default until the new one passes.
+8. [Claude] Seat the Regent on the throne (seat height, forearms on the armrests, feet on the footstool).
+9. [DanielC] Playtest both king scenes with the checklist in `docs/MESHY_WORKFLOW.md`, then say "switch" to make the Regent the default. The old king is kept as a backup.
+
+## Next: guards and cook
+10. [ChatGPT] Design realistic replacements for the guards (garrison kit, 13th-14th c.) and the cook, in the same style as the Regent.
+11. [Claude] Same pipeline as the king: Meshy rig and clips (patrol walk, standing guard idle, talking), face rig, `skinned_character.gd`, playtest, switch.
+
+## Later
+- Voice lines and audio-driven lip-sync (visemes) once there is dialogue audio.
+- Sound pass (fire, footsteps, ambience).
+- Use `wall_arch_4m.glb` for outdoor walls.
+- Merge the PR stack into `main` when DanielC says "merge".

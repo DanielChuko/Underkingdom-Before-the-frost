@@ -9,3 +9,6 @@ export_credentials.cfg
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# DanielC local model drop folder (copy what the game uses into assets/)
+/Models/
