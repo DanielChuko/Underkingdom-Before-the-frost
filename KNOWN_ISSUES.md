@@ -19,7 +19,8 @@ Add an entry when a bug or limitation is found; move it to "Fixed" with the date
 - **The Regent's face is low-poly.** After the 51k remesh the face has few vertices, which is why the blend shapes are simple. A hero close-up could use a 60k-80k remesh.
 - **Meshy's seated clips each sit somewhere else.** The build tool puts every seated clip's hips at the same place (0.62 m), so `sit_talk` (originally 0.74 m) sits lower than Meshy made it and his feet may dip into the floor in front of the throne. Check in the playtest.
 - **Not tested in Godot yet.** `skinned_character.gd` parses and lints, and the model was checked with `inspect_glb.py` and rendered with `render_glb.py`, but nobody has run it in Godot. The head turn uses `SkeletonModifier3D` (Godot 4.3+).
-- **Seated pose is hand-tuned to the throne.** The seat height (0.6 m) and the forearms resting on the armrests are tuned for the current king and `royal_throne.glb` at 80% scale. A new king needs the same tuning.
+- **Seated pose is hand-tuned to the throne.** The new Meshy throne was measured against the Regent's `sit_idle`/`sit_talk` clips (seat 0.72 m, king 0.04 m ahead of its centre). The old code-rig king was tuned for `royal_throne.glb`; on the new throne his forearms may not meet the (higher, wider) armrests.
+- **The Regent's two seated clips put his feet at different heights.** `sit_idle` holds the feet about 12 cm higher than `sit_talk`, so the footstool (top 0.12 m) is a compromise: in `sit_talk` his boots dip a few centimetres into its cushion. Not tested in Godot yet.
 
 ### World
 - **New hall architecture is untested in Godot.** Sizes and positions are worked out from the models' measured bounds; check that the pilasters sit flush on the walls, the beams meet in the middle, the door leaves clear the new arch, and the windows read well. Each piece is placed from `_hall_architecture()` in `castle_builder.gd`.

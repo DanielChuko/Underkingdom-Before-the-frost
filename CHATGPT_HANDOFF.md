@@ -26,6 +26,8 @@ See `docs/MESHY_WORKFLOW.md`, steps 1-4, for the full spec. In short: A-pose or 
 ## Environment
 The king's hall now has the kingdom's banners either side of the throne, new stone walls and floor, and Meshy-made pilasters, oak ceiling beams on corbels, a pointed entrance arch and lancet windows (references in the project files `meshy/hall_architecture/`). For more environment pieces, the same kind of input works best: one isolated object, three-quarter view, plain background, weathered limestone and dark oak.
 
+The throne is now a Meshy oak throne (reference `assets/models/source/throne_meshy/throne_regent_reference.png`): flat crimson seat, wide flat armrests, gilded sun-over-peak crest. Furniture a character sits on must be sized to that character's seated clips: a flat seat, arms set wide, and an open front so the legs can hang.
+
 ## What Claude needs from you for each character
 1. The final reference images (front, side, back if possible) and the spec.
 2. The Meshy prompt or settings used, so it can be regenerated.

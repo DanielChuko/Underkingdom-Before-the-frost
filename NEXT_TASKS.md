@@ -21,6 +21,8 @@ Prioritised. Owner in brackets. Tick a task off (and note the PR) when it's done
 11. [Claude] Same pipeline as the king: Meshy rig and clips (patrol walk, standing guard idle, talking), face rig, `skinned_character.gd`, playtest, switch.
 
 ## King's hall dressing
+- ~~[Claude] Meshy throne the Regent sits on without sinking (44 credits).~~ Done (branch `claude/project-thread-kw725g`).
+- [DanielC] Playtest the throne in Act 1: hips on the seat, arms clear of the armrests while he talks, feet on the footstool. Report clipping; the fix is a few numbers in `_throne_regent()`.
 - ~~[Claude] Banners instead of pole flags beside the throne; Meshy wall/floor textures; Meshy pilasters, beams, arch and windows (96 credits).~~ Done (branch `claude/project-thread-mwvyds`).
 - [DanielC] Playtest the hall: banners, new stone, pilasters, beams, arch, windows. Report anything that floats, clips or looks wrong.
 - [Claude, later] The same pieces could dress the corridors and the other rooms once the hall is approved.
