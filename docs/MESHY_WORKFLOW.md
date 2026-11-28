@@ -1,0 +1,76 @@
+# Meshy to Godot workflow
+
+How a model goes from ChatGPT's design to a character in the game. Written for the king (the Crimson Regent) first; the guards and the cook follow the same steps.
+
+## 0. Rules
+- Concept images are never used in place of a 3D model.
+- A working model is never replaced until its replacement has been inspected, integrated behind a switch and playtested by DanielC. The old files stay in the repo as backups (ASSET_REGISTRY.md, "Retired / backup").
+- Claude estimates Meshy credits before any paid step and DanielC approves them.
+- No API keys or credentials in the docs or in Git. Meshy sign-in happens in the browser; the credential stays in the Meshy CLI's own config outside the repo.
+
+## 1. Design (ChatGPT, approved by DanielC)
+Front and side reference images plus a short written spec: name, age, build, height, clothing layers, colours, materials, period. For anything that must animate:
+- full body, standing in **A-pose or T-pose**, arms clear of the body, legs apart;
+- hands open, fingers apart; face neutral, mouth closed, eyes open;
+- long robes and capes that stop above the ankles, or split, so the legs can walk and sit;
+- crown and jewellery sitting tight to the head (loose parts get skinned to the wrong bone).
+
+## 2. Generate and texture (Meshy)
+Image-to-3D from the front reference (multi-view if available), PBR textures on. Pick the most anatomically believable result. Remesh to about **30k-50k triangles** for an NPC (rigging accepts up to 300k faces, but the game doesn't need more). Texture size 2048 is plenty.
+
+## 3. Rig (Meshy)
+Rigging with `--height-meters 1.78` for the king (guards about 1.75, cook about 1.70). Download:
+- `rigged.glb` (skinned mesh + skeleton),
+- the bundled `walking.glb` (and `running.glb` if wanted).
+
+## 4. Animate (Meshy animation catalog)
+One animate task per clip, all on the same rig. For the king:
+
+| Clip name in game | What it is | Notes |
+| --- | --- | --- |
+| `idle` | standing, breathing, slight weight shift | regal, calm |
+| `walk` | from the rigging bundle | used for the walk to the crest |
+| `talk_1`, `talk_2`, `talk_3` | standing talk with hand gestures | the game rotates between them |
+| `sit_down` | stand to sit | optional; otherwise he starts seated |
+| `sit_idle` | seated, breathing | forearms on the armrests are fixed in code |
+| `sit_talk` | seated talk, small gestures | |
+| `turn_l`, `turn_r` | turning on the spot | optional; code can rotate while playing `walk` slowly |
+
+Rename each downloaded clip to the game name (filename `king_regent_<clip>.glb`). Guards will need `idle_guard`, `walk`, `talk_*`; the cook `idle`, `talk_*`, a working/chopping loop.
+
+## 5. Face rig (Claude)
+Meshy rigs the body only: no jaw bone and no blend shapes. The game's face system already expects blend shapes named `jawOpen`, `mouthWide`, `eyeBlink` and clips `Talk_Calm`, `Talk_Normal`, `Talk_Emphatic`, `Idle_Blink`, `Mouth_Reset` (see `humanoid.gd` and the `.face.json` files). Plan:
+1. `tools/add_face_rig.py` finds the mouth, jaw and eyelid areas on the head from the skeleton's `Head` bone and the geometry, and adds the three blend shapes to the skinned mesh: the jaw and chin rotate down around the jaw hinge, the lip corners spread for `mouthWide`, the upper eyelids slide down over the eyes for `eyeBlink` (if the eyes are only painted on with no lid geometry, a thin skin-coloured eyelid is added and skinned to the head).
+2. It writes the five clips as blend-shape tracks and a `.face.json`, exactly like the current models, so the dialogue code doesn't change.
+3. If that isn't believable enough up close, the fallback is a manual face rig in Blender (for example ARKit-style shapes), exported with the same shape names.
+Lip movement stays text-timed until the game has voice audio; then visemes can be driven from the audio.
+
+## 6. Check (Claude)
+Save the files under `assets/models/meshy/<character>/` and run:
+
+```
+python3 tools/inspect_glb.py assets/models/meshy/king_regent/*.glb
+```
+
+It must show: height about 1.78 m, a humanoid skeleton (hips, spine, neck, head, arms, legs), the expected clips, the face blend shapes (after step 5), sensible triangle and texture counts. Log the result in ASSET_REGISTRY.md.
+
+## 7. Integrate (Claude)
+- New `scripts/characters/skinned_character.gd`, a drop-in for `humanoid.gd` with the same interface the NPC code uses: `build(look_id)`, `pose` ("stand"/"sit"), `speed`, `speak(duration, text)`, `head`, `look_at_camera`. Inside: the model's `Skeleton3D` and an `AnimationTree` that blends idle and walk by real ground speed, switches to the seated states, layers the talking gestures on the upper body while a line is on screen, turns the head toward the player with a bone override, and plays the face clips.
+- `data/characters.json` gets a new look `king_regent` with `"skinned": "res://assets/models/meshy/king_regent/king_regent.glb"` and the clip names. `scripts/world/greybox.gd` `npc()` builds a `skinned_character` for skinned looks and the current rig otherwise.
+- `castle_builder.gd` picks the king's look from one setting, so switching back is one line. The old `king` look stays untouched.
+- Seated: the hips go to the throne's cushion (0.6 m), forearms onto the armrests, feet onto the footstool, with small per-look offsets.
+- Everything else about the king (dialogue files, the walk to the crest, turning to face the player, barks, quest flags) is unchanged, because it only talks to the NPC script.
+
+## 8. Playtest (DanielC)
+Checklist for each character:
+- [ ] Prelude: the king stands in the hall, breathes, looks at you as you approach.
+- [ ] Talking: the whole conversation plays; his mouth moves on his lines and is still on Casimir's; he blinks; gestures don't clip through the robe or crown.
+- [ ] The walk to the crest and the turn back look natural (no foot sliding, no snapping).
+- [ ] Act 1: he sits on the throne without sinking into it or floating; hands rest on the armrests; feet on the footstool.
+- [ ] The Act 1 briefing plays seated; after it, talking to him gives his bark lines.
+- [ ] Lit by the torches, the face reads and the materials look right (no shiny plastic, no black face).
+- [ ] No errors in Godot's Output or Debugger panels.
+Report what fails with a screenshot; Claude fixes it; then DanielC says "switch" and the new look becomes the default.
+
+## 9. Godot version note
+Godot 4.3 works for all of this. Godot 4.4+ adds `LookAtModifier3D`, which would make the head look-at simpler; the code will use a manual bone override so 4.3 still works.

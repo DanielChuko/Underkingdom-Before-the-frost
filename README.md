@@ -7,6 +7,10 @@ endless frost is coming, and the kingdom must move underground within two years.
 This repository currently holds the **prelude vertical slice**, built in
 **Godot 4.3+** with greybox (placeholder) geometry generated from code.
 
+## Team docs
+
+The project is built by DanielC (story, QA), ChatGPT (design), Meshy (models and animation) and Claude Code (development). Shared status lives in `PROJECT_STATUS.md`, `NEXT_TASKS.md`, `KNOWN_ISSUES.md`, `ASSET_REGISTRY.md`, `CHANGELOG.md` and `CHATGPT_HANDOFF.md`; the Meshy to Godot pipeline is `docs/MESHY_WORKFLOW.md`. Check any new model with `python3 tools/inspect_glb.py <file.glb>`.
+
 ## Running it
 
 1. Install [Godot 4.3 or newer](https://godotengine.org/download) (standard build, no C# needed).
