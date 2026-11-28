@@ -13,7 +13,8 @@ Prioritised. Owner in brackets. Tick a task off (and note the PR) when it's done
 6. ~~[Claude] Add the face rig to the Regent's head: `jawOpen`, `mouthWide`, `eyeBlink` blend shapes, and talk/blink clips with the same names the game already uses (new tool `tools/add_face_rig.py`).~~ Done in `tools/build_skinned_character.py` (blinking good; the jaw can't open a real mouth, see KNOWN_ISSUES.md).
 7. ~~[Claude] New `scripts/characters/skinned_character.gd` that plays a Meshy-rigged model with the same interface as the current rig (walk by speed, sit, talk, turn, head look-at, face). New look `king_regent` in `data/characters.json`. The old king stays as the default until the new one passes.~~ Done.
 8. ~~[Claude] Seat the Regent on the throne.~~ Done (hips on the cushion; his feet rest on the floor in front of the footstool).
-9. [DanielC] Playtest both king scenes with the checklist in `docs/MESHY_WORKFLOW.md`, then say "switch" to make the Regent the default. The old king is kept as a backup.
+9. ~~[DanielC] Playtest both king scenes~~ Done; the Regent is the default. Follow-ups: the standing king drinks (done), throne model, banners, guards, cook and castle pieces are in other threads.
+9b. (old) [DanielC] Playtest both king scenes with the checklist in `docs/MESHY_WORKFLOW.md`, then say "switch" to make the Regent the default. The old king is kept as a backup.
 
 ## Next: guards and cook
 10. [ChatGPT] Design realistic replacements for the guards (garrison kit, 13th-14th c.) and the cook, in the same style as the Regent.

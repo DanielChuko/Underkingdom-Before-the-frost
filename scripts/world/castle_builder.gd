@@ -21,9 +21,9 @@ const P := preload("res://scripts/world/props.gd")
 const F := preload("res://scripts/world/furniture.gd")
 const H := preload("res://scripts/world/heraldry.gd")
 
-## Which look the king uses. "king" is the current rig; "king_regent" is the
-## Meshy Crimson Regent (playtest it by changing this one line).
-const KING_LOOK := "king"
+## Which look the king uses: "king_regent" is the Meshy Crimson Regent
+## (default since DanielC's playtest, 2026-11-28); "king" is the old rig.
+const KING_LOOK := "king_regent"
 const CORRIDOR_H := 4.0
 const CORRIDOR_C_H := 5.0
 const ROOM_H := 3.5

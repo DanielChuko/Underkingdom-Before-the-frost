@@ -141,6 +141,34 @@
       0.09,
       0.0
     ],
-    "speech_style": "Talk_Calm"
+    "speech_style": "Talk_Calm",
+    "stand_idle": "drink",
+    "hand_props": [
+      {
+        "_comment": "Goblet in his left hand, placed by tools/render_glb.py checks against the drink clip; transform = bone-space basis x, y, z columns then origin.",
+        "model": "res://assets/models/props/goblet_royal.glb",
+        "bone": "LeftHand",
+        "transform": [
+          -41.44011,
+          -67.76947,
+          9.48775,
+          27.58311,
+          -6.39161,
+          74.82191,
+          -62.625,
+          42.02913,
+          26.67705,
+          -3.93308,
+          6.76826,
+          -3.69395
+        ],
+        "clips": [
+          "drink",
+          "talk_1",
+          "talk_2",
+          "talk_3"
+        ]
+      }
+    ]
   }
 }

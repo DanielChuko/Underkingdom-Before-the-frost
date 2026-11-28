@@ -31,6 +31,8 @@ var _bob_amount := 0.0
 var _land_dip := 0.0
 var _land_velocity := 0.0
 var _jump_block := 0.0
+## True only while a Shift key is physically held (see _input).
+var _shift_held := false
 
 
 func _ready() -> void:
@@ -69,6 +71,23 @@ func set_controls(enabled: bool) -> void:
 		_set_prompt("")
 
 
+## Sprint follows the Shift key itself. The "sprint" action alone could stay
+## stuck "pressed" when Windows swallowed the Shift release (switching the
+## keyboard language with Alt+Shift, Shift+Tab, alt-tabbing), so the player
+## kept running with Shift up. Every key and mouse event also reports whether
+## Shift is down, so a missed release is corrected on the next event.
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and (event.physical_keycode == KEY_SHIFT or event.keycode == KEY_SHIFT):
+		_shift_held = event.pressed
+	elif event is InputEventWithModifiers:
+		_shift_held = event.shift_pressed
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_shift_held = false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not controls_enabled:
 		return
@@ -101,7 +120,8 @@ func _physics_process(delta: float) -> void:
 	var dir := global_transform.basis * Vector3(input.x, 0.0, input.y)
 	dir.y = 0.0
 	dir = dir.normalized()
-	var speed := SPRINT_SPEED if Input.is_action_pressed("sprint") else WALK_SPEED
+	var sprinting := controls_enabled and _shift_held and input.length() > 0.1
+	var speed := SPRINT_SPEED if sprinting else WALK_SPEED
 	var step := ACCELERATION * speed * delta
 	velocity.x = move_toward(velocity.x, dir.x * speed, step)
 	velocity.z = move_toward(velocity.z, dir.z * speed, step)

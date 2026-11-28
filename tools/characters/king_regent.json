@@ -12,7 +12,8 @@
     "talk_3": "king_regent_talk_3.glb",
     "sit_down": "king_regent_sit_down.glb",
     "sit_idle": "king_regent_sit_idle.glb",
-    "sit_talk": "king_regent_sit_talk.glb"
+    "sit_talk": "king_regent_sit_talk.glb",
+    "drink": "king_regent_drink.glb"
   },
   "seated": {
     "hips_y": 0.62,
@@ -55,5 +56,20 @@
     ],
     "eye_half_height": 0.007,
     "eye_half_width": 0.013
-  }
+  },
+  "reach": [
+    {
+      "clip": "drink",
+      "arm": "LeftArm",
+      "hand": "LeftHand",
+      "head": "Head",
+      "target": [
+        0.05,
+        -0.035,
+        0.16
+      ],
+      "from_y": 1.38,
+      "to_y": 1.52
+    }
+  ]
 }
