@@ -5,6 +5,7 @@ Newest first. One entry per pull request or significant change.
 ## 2026-11-28: Shared workflow with ChatGPT and Meshy (`claude/project-thread-uhbbc9`)
 - Added the shared docs: PROJECT_STATUS.md, CHANGELOG.md, ASSET_REGISTRY.md, KNOWN_ISSUES.md, NEXT_TASKS.md, CHATGPT_HANDOFF.md, and `docs/MESHY_WORKFLOW.md` (Meshy to Godot pipeline and the Crimson Regent plan).
 - Added `tools/inspect_glb.py`, which reports a model's meshes, blend shapes, skeleton, animations, textures and height, and warns about anything the game needs that is missing. Every new model is checked with it before it replaces a working one.
+- Added ChatGPT's brief `MEDIEVAL_KINGDOM_PROJECT.md` and `CLAUDE.md` (with this repository's rules merged in); `Models/` (DanielC's local drop folder) is git-ignored.
 - No gameplay changes.
 
 ## Earlier work (PRs #1 to #9, all open, stacked)

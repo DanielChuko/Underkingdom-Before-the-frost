@@ -3,7 +3,8 @@
 Prioritised. Owner in brackets. Tick a task off (and note the PR) when it's done; add new ones where they belong.
 
 ## Now: the Crimson Regent replaces the king
-1. [DanielC] Add `MEDIEVAL_KINGDOM_PROJECT.md` and `CLAUDE.md` to the project root (or upload them so Claude commits them).
+1. ~~[DanielC] Add `MEDIEVAL_KINGDOM_PROJECT.md` and `CLAUDE.md`.~~ Done (#10).
+1b. [DanielC] Put `Meshy_AI_The_Crimson_Regent_20261128_texture.glb` in `Models/characters/` so Claude can inspect it.
 2. [DanielC] Either allow `meshy.ai`, `api.meshy.ai`, `assets.meshy.ai` in a project cloud environment so Claude can drive Meshy, or export the Crimson Regent from Meshy and upload it.
 3. [ChatGPT + DanielC] Confirm the Crimson Regent model is final: realistic anatomy, A-pose or T-pose, textured, about 1.78 m tall, crown and robes that won't tangle the legs when he sits.
 4. [Claude, credits approved by DanielC] Meshy: check face count, remesh to about 40k triangles if needed, rig at 1.78 m, take the bundled walk clip, and animate the clips listed in `docs/MESHY_WORKFLOW.md` (standing idle, talking gestures, sit down, seated idle, seated talking). Cost estimate first.

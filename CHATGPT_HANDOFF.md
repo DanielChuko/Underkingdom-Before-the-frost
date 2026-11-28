@@ -1,6 +1,6 @@
 # Handoff for ChatGPT (designer)
 
-Read this first, then PROJECT_STATUS.md and NEXT_TASKS.md. Claude Code keeps these files current.
+Read this first, then PROJECT_STATUS.md and NEXT_TASKS.md. Your own brief, `MEDIEVAL_KINGDOM_PROJECT.md`, is in the project root. Where it says "unknown": the repository is github.com/DanielChuko/Underkingdom-Before-the-frost, the engine is Godot 4.3+, the game is called **Underkingdom: Before the Frost** (DanielC's title), and the paths and NPC code are described below and in README.md. The asset manifest the brief asks for is ASSET_REGISTRY.md. Claude Code keeps these files current.
 
 ## The game
 **Underkingdom: Before the Frost**, a first-person medieval adventure in Godot 4. Envoy Casimir Vael of Hollowmere brings the king news that the sun is dying and the kingdom must move underground. The slice covers the prelude (gate, castle corridor, the king's hall) and the start of Act 1 (Casimir's room, the kitchen and the cook, the king's briefing on his throne). DanielC writes the story and playtests.

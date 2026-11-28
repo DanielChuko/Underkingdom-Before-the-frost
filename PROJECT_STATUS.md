@@ -24,6 +24,7 @@ Replace the king with the **Crimson Regent**, a realistic model generated in Mes
 
 ## Blockers right now
 
-1. `MEDIEVAL_KINGDOM_PROJECT.md` and `CLAUDE.md` (ChatGPT's context documents) are not in the repository yet. DanielC to add them to the project root.
-2. The cloud environment Claude runs in blocks `meshy.ai`, so Claude cannot use the Meshy CLI until the domains are allowed (see KNOWN_ISSUES.md). Until then the Crimson Regent files have to be exported from Meshy by DanielC and uploaded.
-3. The Crimson Regent's Meshy files (rigged GLB plus animation clips) have not been received yet.
+1. The cloud environment Claude runs in blocks `meshy.ai`, so Claude cannot use the Meshy CLI until the domains are allowed (see KNOWN_ISSUES.md). Until then the Crimson Regent files have to be exported from Meshy by DanielC and uploaded.
+2. The Crimson Regent's Meshy files (rigged GLB plus animation clips) have not been received yet. The original export `Meshy_AI_The_Crimson_Regent_20261128_texture.glb` (about 1.14M triangles, no skeleton) is not in DanielC's `Models/` folder; it needs to be located.
+
+ChatGPT's brief is `MEDIEVAL_KINGDOM_PROJECT.md`; Claude's rules are `CLAUDE.md`. Both are in the project root.
