@@ -24,6 +24,9 @@ const H := preload("res://scripts/world/heraldry.gd")
 ## Which look the king uses. "king" is the current rig; "king_regent" is the
 ## Meshy Crimson Regent (playtest it by changing this one line).
 const KING_LOOK := "king"
+## What flanks the throne under the great shield: "banners" (hanging wall
+## banners, the default) or "standards" (the older flags on oak poles).
+const THRONE_FLAGS := "banners"
 const CORRIDOR_H := 4.0
 const CORRIDOR_C_H := 5.0
 const ROOM_H := 3.5
@@ -181,11 +184,17 @@ func _kings_hall() -> void:
 	if not D.carpet(root, "royal", Vector3(12.5, 0, -45.0), 21.0, 2.4):
 		D.rug(root, Vector3(12.5, 0, -45.0), Vector2(2.6, 21.0), Color(0.6, 0.07, 0.08), Color(0.85, 0.62, 0.22))
 
-	# The great shield of the kingdom on the far wall, flanked by two
-	# standing flags.
+	# The great shield of the kingdom on the far wall, flanked by two long
+	# banners hanging from iron rods (or the older standing flags).
 	H.shield(root, Vector3(12.5, 5.8, -57.85), Vector3(0, 0, 1), "shield_sun_bend", 3.2)
-	H.standard(root, Vector3(8.0, 0, -57.35), 0.0, 1.6)
-	H.standard(root, Vector3(14.3, 0, -57.35), 0.0, 1.6)
+	if THRONE_FLAGS == "standards":
+		H.standard(root, Vector3(8.0, 0, -57.35), 0.0, 1.6)
+		H.standard(root, Vector3(14.3, 0, -57.35), 0.0, 1.6)
+	else:
+		# 1.6 m wide, about 3.9 m long: from 7.4 m down to about 3.5 m,
+		# clear of the throne, the braziers and the stair landing.
+		for x in [8.6, 16.4]:
+			H.banner(root, Vector3(x, 7.4, -57.85), Vector3(0, 0, 1), 1.6)
 
 	# Throne under the crest.
 	G.box(root, Vector3(2.0, 0.4, 1.8), Vector3(12.5, 0.2, -55.9), stone_dark)
