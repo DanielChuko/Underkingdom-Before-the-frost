@@ -22,9 +22,9 @@ const F := preload("res://scripts/world/furniture.gd")
 const H := preload("res://scripts/world/heraldry.gd")
 const A := preload("res://scripts/world/architecture.gd")
 
-## Which look the king uses. "king" is the current rig; "king_regent" is the
-## Meshy Crimson Regent (playtest it by changing this one line).
-const KING_LOOK := "king"
+## Which look the king uses: "king_regent" is the Meshy Crimson Regent
+## (default since DanielC's playtest, 2026-11-28); "king" is the old rig.
+const KING_LOOK := "king_regent"
 ## What flanks the throne under the great shield: "banners" (hanging wall
 ## banners, the default) or "standards" (the older flags on oak poles).
 const THRONE_FLAGS := "banners"

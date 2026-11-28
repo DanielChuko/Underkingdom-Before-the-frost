@@ -9,6 +9,11 @@ Newest first. One entry per pull request or significant change.
 - Meshy: 96 credits (6 reference images at 6, 4 models at 15), approved by DanielC.
 - No gameplay changes.
 
+## 2026-11-28: The king drinks; sprint only while Shift is held (`claude/project-thread-qrg67o`)
+- The Crimson Regent is now the default king (`KING_LOOK := "king_regent"`), after DanielC's playtest.
+- Standing, he drinks from a goblet when you first meet him: Meshy's "Stand and Drink" clip (3 credits), with the arm bent by the new `reach` step in `build_skinned_character.py` so the cup reaches his lips (the library clip lifted it to his forehead). The goblet (`goblet_royal.glb`) sits in his left hand while he drinks and talks (`hand_props` in `data/characters.json`).
+- Fixed: the player kept sprinting after Shift was released. Sprint now follows the Shift key itself (and every key and mouse event's Shift state), so a lost key-up (Alt+Shift language switch, Shift+Tab, alt-tab) can't leave it stuck; it also needs a movement key.
+
 ## 2026-11-28: The Crimson Regent rebuilt in an A-pose (`claude/project-thread-qrg67o`)
 - The first Regent's hands were welded to his robe, so his gestures tore the hands. DanielC approved a rebuild (70 credits): an A-pose reference from his current look (image-to-image, 9), a new textured model (image-to-3D, 4K textures, 30), remesh to 51k triangles (5), rig at 1.85 m (5) and the same seven clips (21).
 - `assets/models/meshy/king_regent/king_regent.glb` is now the A-pose Regent: clean hands and cape in every gesture, no cloth repair needed. Face shapes re-placed for the new head. The first version is kept as `assets/models/source/king_regent_v1.glb` (config `tools/characters/king_regent_v1.json`).
