@@ -22,6 +22,15 @@ extends Node3D
 ##                                      props held in a hand (bone space,
 ##                                      12 numbers: basis x, y, z, origin),
 ##                                      shown only while one of "clips" plays
+##   "work_clip": "work"                optional: played when he has stood still
+##                                      a moment outside dialogue (the cook)
+##   "shield": "shield_sun_bend"        optional: carried on the left forearm
+##   "sword": true                      optional: sheathed on the left hip
+##   "sword_belt": [0.02, 0.17]         belt height above the hips bone, and
+##                                      half-width of the waist, for the sword
+## The sword and shield are the same pieces humanoid.gd builds, so the
+## kingdom's arms on the shield are unchanged; they follow the hips and left
+## forearm bones (see _Prop).
 
 const HumanoidScript := preload("res://scripts/characters/humanoid.gd")
 const SEAT_HEIGHT := 0.6  # top of the throne's cushion, as in humanoid.gd
@@ -59,6 +68,8 @@ var _face_weights: Array = []
 var _talk_clip := "Talk_Normal"
 var _talk_time := 0.0
 var _idle_time := 0.0
+var _still := 0.0
+var _props: Array = []
 
 
 func build(look_id: String) -> void:
@@ -108,6 +119,7 @@ func build(look_id: String) -> void:
 		_head_look = HeadLook.new()
 		_head_look.name = "HeadLook"
 		_skeleton.add_child(_head_look)
+		_build_equipment()
 
 	var face := _read_json(path.get_basename() + ".face.json")
 	_face_shapes = face.get("shapes", [])
@@ -135,6 +147,8 @@ func _process(delta: float) -> void:
 	_talk = maxf(_talk - delta, 0.0)
 	_update_body(delta, false)
 	_update_head(delta)
+	for prop in _props:
+		prop.follow()
 	if _face_mi != null and not _face_clips.is_empty():
 		_play_face_clips(delta)
 
@@ -156,10 +170,13 @@ func _update_body(delta: float, instant: bool) -> void:
 		_seated_shown = false
 		_sitting_down = 0.0
 		_model.position = Vector3.ZERO
+		_still = 0.0 if speed > 0.25 or _talk > 0.0 else _still + delta
 		if speed > 0.25:
 			want = "walk"
 		elif _talk > 0.0:
 			want = _talk_clip_body
+		elif look.has("work_clip") and _still > 0.4 and not Dialogue.is_active():
+			want = str(look["work_clip"])
 		else:
 			want = _stand_idle
 	if not _anim.has_animation(want):
@@ -208,6 +225,71 @@ func _update_head(delta: float) -> void:
 			if absf(a) < 1.9:
 				yaw = clampf(a, -1.0, 1.0)
 	_head_look.yaw = lerpf(_head_look.yaw, yaw, clampf(delta * 3.0, 0.0, 1.0))
+
+
+# --- Equipment (sword and shield) ---------------------------------------------------
+
+## Builds the look's sword and shield with humanoid.gd's own builders, on
+## holders that follow the hips and left forearm bones.
+func _build_equipment() -> void:
+	if not (look.has("sword") or look.has("shield")):
+		return
+	var hips := _skeleton.find_bone("Hips")
+	var fore := _skeleton.find_bone("LeftForeArm")
+	var hand := _skeleton.find_bone("LeftHand")
+	if hips < 0 or fore < 0 or hand < 0:
+		return
+	var maker = HumanoidScript.new()
+	maker.look = look
+	# humanoid.gd's frame is this node's: -Z forward, the left hand on -X.
+	var hips_holder := _Prop.new(self, _skeleton, hips, Basis())
+	maker.pelvis = hips_holder.node
+	# The shield hangs from the elbow as if the forearm pointed straight down;
+	# in the model's A-pose rest that frame is turned onto the forearm.
+	var elbow := _Prop.bone_rest(self, _skeleton, fore).origin
+	var along := (_Prop.bone_rest(self, _skeleton, hand).origin - elbow).normalized()
+	var elbow_holder := _Prop.new(self, _skeleton, fore, Basis(Quaternion(Vector3.DOWN, along)))
+	maker.l_elbow = elbow_holder.node
+	if look.has("sword"):
+		var belt = look.get("sword_belt", [0.02, 0.17])
+		maker._build_sword(float(belt[0]), float(belt[1]))
+	maker._build_shield()
+	maker.free()
+	_props = [hips_holder, elbow_holder]
+
+
+## A node that rides on one bone. Positions are taken with the bone's scale
+## removed, so a Meshy armature's 0.01 scale never shrinks the prop.
+class _Prop:
+	var node := Node3D.new()
+	var _owner: Node3D
+	var _skeleton: Skeleton3D
+	var _bone := -1
+	var _offset := Transform3D()
+
+	func _init(owner: Node3D, skeleton: Skeleton3D, bone: int, rest_basis: Basis) -> void:
+		_owner = owner
+		_skeleton = skeleton
+		_bone = bone
+		owner.add_child(node)
+		var rest := bone_rest(owner, skeleton, bone)
+		_offset = rest.affine_inverse() * Transform3D(rest_basis, rest.origin)
+		follow()
+
+	func follow() -> void:
+		node.transform = _in_owner(_owner, _skeleton, _skeleton.get_bone_global_pose(_bone)) * _offset
+
+	static func bone_rest(owner: Node3D, skeleton: Skeleton3D, bone: int) -> Transform3D:
+		return _in_owner(owner, skeleton, skeleton.get_bone_global_rest(bone))
+
+	static func _in_owner(owner: Node3D, skeleton: Skeleton3D, bone_pose: Transform3D) -> Transform3D:
+		var t := bone_pose
+		var n: Node = skeleton
+		while n != null and n != owner:
+			if n is Node3D:
+				t = (n as Node3D).transform * t
+			n = n.get_parent()
+		return Transform3D(t.basis.orthonormalized(), t.origin)
 
 
 # --- Face (same clip format as humanoid.gd) ---------------------------------------

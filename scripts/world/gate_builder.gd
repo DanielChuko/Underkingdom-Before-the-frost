@@ -12,6 +12,9 @@ const P := preload("res://scripts/world/props.gd")
 const H := preload("res://scripts/world/heraldry.gd")
 const M := preload("res://scripts/world/models.gd")
 
+## Meshy gate guard (playtest by setting this to true); false keeps the current rig.
+const GUARD_MESHY := false
+
 
 ## Returns {"root", "camera", "guard"}.
 func build() -> Dictionary:
@@ -130,7 +133,7 @@ func build() -> Dictionary:
 	var guard_pos := Vector3(1.8, 0, -3.4)
 	var cam_pos := Vector3(0, 1.65, 5.0)
 	var to_cam := cam_pos - guard_pos
-	var guard = G.npc(root, NpcScript, "Gate Guard", guard_pos, atan2(-to_cam.x, -to_cam.z), "gate_guard")
+	var guard = G.npc(root, NpcScript, "Gate Guard", guard_pos, atan2(-to_cam.x, -to_cam.z), "gate_guard_meshy" if GUARD_MESHY else "gate_guard")
 	guard.speaker_name = "Guard"
 
 	var cam := Camera3D.new()

@@ -17,8 +17,9 @@ Prioritised. Owner in brackets. Tick a task off (and note the PR) when it's done
 9b. (old) [DanielC] Playtest both king scenes with the checklist in `docs/MESHY_WORKFLOW.md`, then say "switch" to make the Regent the default. The old king is kept as a backup.
 
 ## Next: guards and cook
-10. [ChatGPT] Design realistic replacements for the guards (garrison kit, 13th-14th c.) and the cook, in the same style as the Regent.
-11. [Claude] Same pipeline as the king: Meshy rig and clips (patrol walk, standing guard idle, talking), face rig, `skinned_character.gd`, playtest, switch.
+10. ~~[ChatGPT] Design realistic replacements for the guards and the cook.~~ Used DanielC's existing guard and cook images (made in ChatGPT).
+11. ~~[Claude] Same pipeline as the king: Meshy rig and clips, face shapes, `skinned_character.gd`.~~ Done, 125 credits (looks `guard_meshy`, `guard_patrol_meshy`, `gate_guard_meshy`, `cook_meshy`).
+12. [DanielC] Playtest: set `GUARD_MESHY` (castle_builder.gd and gate_builder.gd) and `COOK_MESHY` to true. Check the sword on the left hip, the shield on the left forearm, the patrol walk, talking, the cook's work clip at each corner of his round. Then say "switch".
 
 ## Later
 - Voice lines and audio-driven lip-sync (visemes) once there is dialogue audio.

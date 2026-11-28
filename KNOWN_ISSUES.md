@@ -19,6 +19,9 @@ Add an entry when a bug or limitation is found; move it to "Fixed" with the date
 - **The Regent's face is low-poly.** After the 51k remesh the face has few vertices, which is why the blend shapes are simple. A hero close-up could use a 60k-80k remesh.
 - **Meshy's seated clips each sit somewhere else.** The build tool puts every seated clip's hips at the same place (0.62 m), so `sit_talk` (originally 0.74 m) sits lower than Meshy made it and his feet may dip into the floor in front of the throne. Check in the playtest.
 - **Not tested in Godot yet.** `skinned_character.gd` parses and lints, and the model was checked with `inspect_glb.py` and rendered with `render_glb.py`, but nobody has run it in Godot. The head turn uses `SkeletonModifier3D` (Godot 4.3+).
+- **Meshy guard and cook: sword and shield placement is calculated, not seen.** They ride on the hips and left forearm bones at offsets worked out from the rig; nobody has looked at them in Godot yet. The shield follows the forearm, so it tilts as the elbow bends. Offsets are in `skinned_character.gd` (`_build_equipment`) and `"sword_belt"` in the look.
+- **All three Meshy guards share one face and body** (only the shield design differs). More guard variants would each cost about 49 credits plus clips.
+- **The cook's work clip is a bend-and-pick-up**, because Meshy's animation catalog has no stirring or chopping motion.
 - **Seated pose is hand-tuned to the throne.** The seat height (0.6 m) and the forearms resting on the armrests are tuned for the current king and `royal_throne.glb` at 80% scale. A new king needs the same tuning.
 
 ### World

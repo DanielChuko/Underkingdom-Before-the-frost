@@ -24,6 +24,10 @@ const H := preload("res://scripts/world/heraldry.gd")
 ## Which look the king uses: "king_regent" is the Meshy Crimson Regent
 ## (default since DanielC's playtest, 2026-11-28); "king" is the old rig.
 const KING_LOOK := "king_regent"
+## Meshy guards and cook (playtest by setting these to true). false keeps the
+## current rigs. The gate guard follows GateBuilder.GUARD_MESHY.
+const GUARD_MESHY := false
+const COOK_MESHY := false
 const CORRIDOR_H := 4.0
 const CORRIDOR_C_H := 5.0
 const ROOM_H := 3.5
@@ -554,12 +558,12 @@ func _dressing() -> void:
 
 func _characters() -> void:
 	# Guard 1 stands by the hall doors.
-	var guard_hall = G.npc(root, NpcScript, "Guard", Vector3(13.3, 0, -32.6), PI, "guard")
+	var guard_hall = G.npc(root, NpcScript, "Guard", Vector3(13.3, 0, -32.6), PI, "guard_meshy" if GUARD_MESHY else "guard")
 	guard_hall.bark_key = "guard_hall"
 	npcs["guard_hall"] = guard_hall
 
 	# Guard 2 patrols the winding corridor.
-	var guard_patrol = G.npc(root, NpcScript, "Guard", Vector3(0, 0, -4.0), 0.0, "guard_patrol")
+	var guard_patrol = G.npc(root, NpcScript, "Guard", Vector3(0, 0, -4.0), 0.0, "guard_patrol_meshy" if GUARD_MESHY else "guard_patrol")
 	guard_patrol.bark_key = "guard_patrol"
 	guard_patrol.patrol_points = [
 		Vector3(0, 0, -4.0), Vector3(0, 0, -17.5), Vector3(12.5, 0, -17.5),
@@ -580,8 +584,11 @@ func _characters() -> void:
 		king.done_flag = "act1_briefed"
 		king.bark_key = "king_after_briefing"
 
-		var cook = G.npc(root, NpcScript, "Cook", Vector3(3.2, 0, -5.5), 0.0, "cook")
+		var cook = G.npc(root, NpcScript, "Cook", Vector3(3.2, 0, -5.5), 0.0, "cook_meshy" if COOK_MESHY else "cook")
 		cook.bark_key = "cook"
+		if COOK_MESHY:
+			# Long enough at each corner for his bend-and-pick-up work clip.
+			cook.patrol_pause = 7.0
 		cook.patrol_speed = 0.9
 		cook.patrol_points = [Vector3(3.2, 0, -5.5), Vector3(7.8, 0, -5.5), Vector3(7.8, 0, -11.8), Vector3(3.2, 0, -11.8)]
 		npcs["cook"] = cook

@@ -20,8 +20,8 @@ See `docs/MESHY_WORKFLOW.md`, steps 1-4, for the full spec. In short: A-pose or 
 | Character | Status |
 | --- | --- |
 | King, Crimson Regent | Rigged and animated in Meshy and in the game on trial (look `king_regent`). Rebuilt in an A-pose (reference made in Meshy from his own look) because the original pose fused his hands to the robe. For the guards and cook, please design them in an A-pose from the start: arms 30-45 degrees out, hands clear of the body, capes behind the arms. |
-| Guards (3 in the slice: gate guard, hall guard, patrolling guard) | Current: DanielC's Guard_Unarmed. Next in line for a Meshy version. |
-| Cook | Current: DanielC's Cook_Revised (blood-spattered apron, butcher's knife). After the guards. |
+| Guards (3 in the slice: gate guard, hall guard, patrolling guard) | Meshy version made from DanielC's guard image in an A-pose, rigged and animated, in the game on trial (switch off) with the same sword and kingdom shield as before. Default is still DanielC's Guard_Unarmed. Ideas for different guard faces are welcome. |
+| Cook | Meshy version from DanielC's cook image, on trial (switch off). Meshy has no stirring or chopping animation; if you can describe one, it could be made another way later. |
 
 ## What Claude needs from you for each character
 1. The final reference images (front, side, back if possible) and the spec.

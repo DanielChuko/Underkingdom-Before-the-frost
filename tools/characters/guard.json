@@ -1,0 +1,49 @@
+{
+  "_note": "Build: python3 tools/build_skinned_character.py tools/characters/guard.json. Meshy A-pose kingdom guard (no weapons: the game adds sword and shield). Sources in git-ignored Models/characters/guard_meshy/.",
+  "source_dir": "Models/characters/guard_meshy/",
+  "rig": "rigged.glb",
+  "output": "assets/models/meshy/guard/guard.glb",
+  "clips": {
+    "idle": "guard_idle.glb",
+    "walk": "walking.glb",
+    "run": "running.glb",
+    "talk_1": "guard_talk_1.glb",
+    "talk_2": "guard_talk_2.glb",
+    "talk_3": "guard_talk_3.glb"
+  },
+  "face": {
+    "shapes": [
+      "jawOpen",
+      "mouthWide",
+      "eyeBlink"
+    ],
+    "mouth": [
+      0.005,
+      1.62,
+      0.092
+    ],
+    "mouth_half_width": 0.028,
+    "jaw_hinge": [
+      1.65,
+      0.0
+    ],
+    "jaw_half_width": 0.07,
+    "jaw_degrees": 11.0,
+    "chin_y": 1.578,
+    "eyes": [
+      [
+        -0.028,
+        1.684,
+        0.07
+      ],
+      [
+        0.038,
+        1.684,
+        0.07
+      ]
+    ],
+    "eye_half_height": 0.007,
+    "eye_half_width": 0.013,
+    "eye_depth": 0.03
+  }
+}

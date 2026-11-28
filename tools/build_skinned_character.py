@@ -186,7 +186,9 @@ class Builder:
             low = ey - f["eye_half_height"]
             top = ey + f["eye_half_height"] * 2.2
             lateral = np.exp(-((p[:, 0] - ex) ** 2) / (2 * f["eye_half_width"] ** 2))
-            front = p[:, 2] > ez - 0.025
+            # "eye_depth" stops at the face, so a helmet brim in front of
+            # the eyes stays put.
+            front = (p[:, 2] > ez - 0.025) & (p[:, 2] < ez + f.get("eye_depth", 1.0))
             band = (p[:, 1] > low) & (p[:, 1] < top + 0.012)
             squash = low + (p[:, 1] - low) * 0.1  # everything above the lower lid collapses onto it
             fade = 1 - smooth(top, top + 0.012, p[:, 1])
@@ -203,7 +205,12 @@ class Builder:
         mesh = self.j["meshes"][self.j["nodes"][self.mesh_node]["mesh"]]
         mesh["weights"] = [0.0] * len(targets)
         mesh.setdefault("extras", {})["targetNames"] = list(f["shapes"])
-        return {k: int((np.linalg.norm(v, axis=1) > 1e-4).sum()) for k, v in shapes.items()}
+        out = {}
+        for k, v in shapes.items():
+            moved = np.linalg.norm(v, axis=1) > 1e-4
+            box = (np.round(p[moved].min(0), 3).tolist(), np.round(p[moved].max(0), 3).tolist()) if moved.any() else None
+            out[k] = (int(moved.sum()), box)
+        return out
 
     # --- 3. clips --------------------------------------------------------------------
     def add_clip(self, path, name):

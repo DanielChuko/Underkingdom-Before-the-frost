@@ -14,6 +14,8 @@ var done_flag := ""
 var bark_key := ""
 var patrol_points: Array = []
 var patrol_speed := 1.3
+## Seconds to stand at each patrol point.
+var patrol_pause := 1.5
 var seated := false:
 	set(value):
 		seated = value
@@ -118,7 +120,7 @@ func _physics_process(delta: float) -> void:
 	to.y = 0.0
 	if to.length() < 0.15:
 		_patrol_index = (_patrol_index + 1) % patrol_points.size()
-		_wait = 1.5
+		_wait = patrol_pause
 		# Turn round to face the next leg while pausing, rather than walking off sideways.
 		var next: Vector3 = patrol_points[_patrol_index] - global_position
 		if Vector2(next.x, next.z).length() > 0.1:

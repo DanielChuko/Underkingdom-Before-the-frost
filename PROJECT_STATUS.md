@@ -28,4 +28,10 @@ Replace the king with the **Crimson Regent**, a realistic model generated in Mes
 - Remeshed, rigged and animated in Meshy, built into `assets/models/meshy/king_regent/king_regent.glb` with face shapes and nine clips, and wired into the game as look `king_regent` with `scripts/characters/skinned_character.gd`. Branch `claude/project-thread-qrg67o`, stacked on #10.
 - DanielC playtested him and he is now the default king. The old king stays available: set `KING_LOOK := "king"` in `scripts/world/castle_builder.gd`.
 
+## Guards and cook: where they stand
+
+- Made in Meshy from DanielC's own guard and cook images, both in an A-pose (125 credits, approved by DanielC), rigged, animated and built into `assets/models/meshy/guard/guard.glb` and `assets/models/meshy/cook/cook.glb`. Branch `claude/project-thread-q47oqu`, stacked on the Regent's branch.
+- The guards keep their sword and kingdom shield, built in code as before and carried on the new skeleton.
+- Off by default. To playtest, set `GUARD_MESHY := true` in `scripts/world/castle_builder.gd` and `scripts/world/gate_builder.gd`, and `COOK_MESHY := true` in `castle_builder.gd`.
+
 ChatGPT's brief is `MEDIEVAL_KINGDOM_PROJECT.md`; Claude's rules are `CLAUDE.md`. Both are in the project root.

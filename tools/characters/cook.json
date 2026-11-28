@@ -1,0 +1,50 @@
+{
+  "_note": "Build: python3 tools/build_skinned_character.py tools/characters/cook.json. Meshy A-pose castle cook. Sources in git-ignored Models/characters/cook_meshy/.",
+  "source_dir": "Models/characters/cook_meshy/",
+  "rig": "rigged.glb",
+  "output": "assets/models/meshy/cook/cook.glb",
+  "clips": {
+    "idle": "cook_idle.glb",
+    "walk": "walking.glb",
+    "run": "running.glb",
+    "talk_1": "cook_talk_1.glb",
+    "talk_2": "cook_talk_2.glb",
+    "talk_3": "cook_talk_3.glb",
+    "work": "cook_work.glb"
+  },
+  "face": {
+    "shapes": [
+      "jawOpen",
+      "mouthWide",
+      "eyeBlink"
+    ],
+    "mouth": [
+      -0.002,
+      1.571,
+      0.092
+    ],
+    "mouth_half_width": 0.03,
+    "jaw_hinge": [
+      1.6,
+      0.0
+    ],
+    "jaw_half_width": 0.07,
+    "jaw_degrees": 11.0,
+    "chin_y": 1.535,
+    "eyes": [
+      [
+        -0.032,
+        1.634,
+        0.067
+      ],
+      [
+        0.03,
+        1.634,
+        0.067
+      ]
+    ],
+    "eye_half_height": 0.007,
+    "eye_half_width": 0.013,
+    "eye_depth": 0.03
+  }
+}
