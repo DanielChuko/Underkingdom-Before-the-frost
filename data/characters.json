@@ -138,7 +138,7 @@
     "walk_speed": 1.2,
     "sit_offset": [
       0.0,
-      0.09,
+      0.12,
       0.0
     ],
     "speech_style": "Talk_Calm"

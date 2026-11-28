@@ -24,6 +24,10 @@ const H := preload("res://scripts/world/heraldry.gd")
 ## Which look the king uses. "king" is the current rig; "king_regent" is the
 ## Meshy Crimson Regent (playtest it by changing this one line).
 const KING_LOOK := "king"
+## Which throne stands in the king's hall. "regent" is the Meshy oak throne
+## sized to the Crimson Regent's sitting clips (seat 0.72 m, arms 0.86 m
+## apart); "royal" is the earlier supplied throne (kept as the fallback).
+const THRONE := "regent"
 const CORRIDOR_H := 4.0
 const CORRIDOR_C_H := 5.0
 const ROOM_H := 3.5
@@ -189,15 +193,8 @@ func _kings_hall() -> void:
 
 	# Throne under the crest.
 	G.box(root, Vector3(2.0, 0.4, 1.8), Vector3(12.5, 0.2, -55.9), stone_dark)
-	# The supplied throne model faces +Z (down the hall). At 80% scale its
-	# cushion is 0.6 m high, which is humanoid.gd's SEAT_HEIGHT.
-	if D.model(root, "royal_throne", Vector3(12.5, 0.4, -55.85), 0.0, Vector3.ONE * 0.8) != null:
-		G.solid(root, Vector3(1.0, 0.6, 0.75), Vector3(12.5, 0.7, -55.8))
-		G.solid(root, Vector3(1.0, 1.9, 0.25), Vector3(12.5, 1.35, -56.15))
-	else:
-		F.throne(root, Vector3(12.5, 0.4, -55.95), PI, Color(0.42, 0.08, 0.1))
-	# A low cushioned footstool for the king's feet.
-	F.footstool(root, Vector3(12.5, 0.4, -55.28), PI, Color(0.42, 0.08, 0.1))
+	if not _throne_regent():
+		_throne_royal()
 
 	# The kingdom's banners on both side walls, hanging still.
 	for z in [-38.0, -44.0, -50.0]:
@@ -574,7 +571,7 @@ func _characters() -> void:
 		king.dialogue_id = "king_prelude"
 	else:
 		# Act 1: the king sits on his throne under the crest.
-		king = G.npc(root, NpcScript, "King", Vector3(12.5, 0.4, -55.95), PI, KING_LOOK)
+		king = G.npc(root, NpcScript, "King", _throne_seat, PI, KING_LOOK)
 		king.seated = true
 		king.dialogue_id = "king_act1"
 		king.done_flag = "act1_briefed"
@@ -586,6 +583,47 @@ func _characters() -> void:
 		cook.patrol_points = [Vector3(3.2, 0, -5.5), Vector3(7.8, 0, -5.5), Vector3(7.8, 0, -11.8), Vector3(3.2, 0, -11.8)]
 		npcs["cook"] = cook
 	npcs["king"] = king
+
+
+## Where the seated king's origin goes. The bodies put the hips 0.6 m above
+## their origin (SEAT_HEIGHT), so the origin sits that far below the seat.
+var _throne_seat := Vector3(12.5, 0.4, -55.95)
+
+
+## The Meshy oak throne (assets/models/props/throne_regent.glb, made by
+## tools/normalize_prop.py: faces +Z, feet at 0, seat top 0.72 m, inner arm
+## span 0.86 m, seat front 0.29 m ahead of centre). Returns false when the
+## model is missing or THRONE says otherwise.
+func _throne_regent() -> bool:
+	if THRONE != "regent":
+		return false
+	var pos := Vector3(12.5, 0.4, -55.85)
+	if D.model(root, "throne_regent", pos, 0.0) == null:
+		return false
+	# Seat, arms and back for the player to bump into.
+	G.solid(root, Vector3(1.24, 0.72, 0.62), pos + Vector3(0, 0.36, -0.03))
+	G.solid(root, Vector3(1.24, 1.9, 0.12), pos + Vector3(0, 0.95, -0.3))
+	# The Regent's seated clips put his hips 0.04 m ahead of the throne's
+	# centre; his feet rest on a low, wide footstool.
+	_throne_seat = pos + Vector3(0, 0.72 - 0.6, 0.04)
+	var stool := F.footstool(root, pos + Vector3(0, 0, 0.52), PI, Color(0.42, 0.08, 0.1))
+	stool.scale = Vector3(1.6, 0.7, 1.4)
+	return true
+
+
+## The earlier supplied throne (royal_throne.glb at 80%: cushion 0.6 m), or
+## the code-built one when that model is missing.
+func _throne_royal() -> void:
+	# The supplied throne model faces +Z (down the hall). At 80% scale its
+	# cushion is 0.6 m high, which is humanoid.gd's SEAT_HEIGHT.
+	if D.model(root, "royal_throne", Vector3(12.5, 0.4, -55.85), 0.0, Vector3.ONE * 0.8) != null:
+		G.solid(root, Vector3(1.0, 0.6, 0.75), Vector3(12.5, 0.7, -55.8))
+		G.solid(root, Vector3(1.0, 1.9, 0.25), Vector3(12.5, 1.35, -56.15))
+	else:
+		F.throne(root, Vector3(12.5, 0.4, -55.95), PI, Color(0.42, 0.08, 0.1))
+	# A low cushioned footstool for the king's feet.
+	F.footstool(root, Vector3(12.5, 0.4, -55.28), PI, Color(0.42, 0.08, 0.1))
+	_throne_seat = Vector3(12.5, 0.4, -55.95)
 
 
 func _mountain_texture() -> ImageTexture:
