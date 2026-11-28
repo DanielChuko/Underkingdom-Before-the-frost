@@ -19,6 +19,11 @@ Prioritised. Owner in brackets. Tick a task off (and note the PR) when it's done
 10. [ChatGPT] Design realistic replacements for the guards (garrison kit, 13th-14th c.) and the cook, in the same style as the Regent.
 11. [Claude] Same pipeline as the king: Meshy rig and clips (patrol walk, standing guard idle, talking), face rig, `skinned_character.gd`, playtest, switch.
 
+## King's hall dressing
+- ~~[Claude] Banners instead of pole flags beside the throne; Meshy wall/floor textures; Meshy pilasters, beams, arch and windows (96 credits).~~ Done (branch `claude/project-thread-mwvyds`).
+- [DanielC] Playtest the hall: banners, new stone, pilasters, beams, arch, windows. Report anything that floats, clips or looks wrong.
+- [Claude, later] The same pieces could dress the corridors and the other rooms once the hall is approved.
+
 ## Later
 - Voice lines and audio-driven lip-sync (visemes) once there is dialogue audio.
 - Sound pass (fire, footsteps, ambience).

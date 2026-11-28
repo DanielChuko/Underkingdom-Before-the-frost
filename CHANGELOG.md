@@ -2,6 +2,13 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-11-28: The king's hall dressed in stone and timber (`claude/project-thread-mwvyds`)
+- The two pole flags beside the throne are now long banners hanging from iron rods on the far wall, either side of the great shield (DanielC asked). `THRONE_FLAGS` in `castle_builder.gd` brings the pole flags back.
+- New castle stone: Meshy text-to-image made a wall and a floor texture; new `tools/make_tileable.py` evens their lighting, makes them repeat seamlessly and derives normal and roughness maps (`assets/textures/castle_wall_*`, `castle_floor_*`). Every castle wall and floor uses them; `CASTLE_SURFACES := "classic"` goes back to the old generated stone.
+- New Meshy architecture (image-to-3D, smart topology, about 8k triangles and 2k PBR textures each) in `assets/models/architecture/`, placed by new `scripts/world/architecture.gd`: stone pilasters on the hall walls, three oak ceiling beams resting on carved corbels, a pointed stone arch around the hall doors and two lancet windows either side of it. `HALL_ARCHITECTURE := false` removes them.
+- Meshy: 96 credits (6 reference images at 6, 4 models at 15), approved by DanielC.
+- No gameplay changes.
+
 ## 2026-11-28: The Crimson Regent rebuilt in an A-pose (`claude/project-thread-qrg67o`)
 - The first Regent's hands were welded to his robe, so his gestures tore the hands. DanielC approved a rebuild (70 credits): an A-pose reference from his current look (image-to-image, 9), a new textured model (image-to-3D, 4K textures, 30), remesh to 51k triangles (5), rig at 1.85 m (5) and the same seven clips (21).
 - `assets/models/meshy/king_regent/king_regent.glb` is now the A-pose Regent: clean hands and cape in every gesture, no cloth repair needed. Face shapes re-placed for the new head. The first version is kept as `assets/models/source/king_regent_v1.glb` (config `tools/characters/king_regent_v1.json`).

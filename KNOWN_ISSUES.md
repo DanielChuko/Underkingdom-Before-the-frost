@@ -22,6 +22,9 @@ Add an entry when a bug or limitation is found; move it to "Fixed" with the date
 - **Seated pose is hand-tuned to the throne.** The seat height (0.6 m) and the forearms resting on the armrests are tuned for the current king and `royal_throne.glb` at 80% scale. A new king needs the same tuning.
 
 ### World
+- **New hall architecture is untested in Godot.** Sizes and positions are worked out from the models' measured bounds; check that the pilasters sit flush on the walls, the beams meet in the middle, the door leaves clear the new arch, and the windows read well. Each piece is placed from `_hall_architecture()` in `castle_builder.gd`.
+- **The new floor texture repeats visibly from high up** (one picture every 3-3.6 m). At eye level under torchlight it should be fine; if not, a second floor picture can be mixed in.
+- **Meshy texture memory:** each architecture piece carries three 2048 textures (about 12 MB of files each). Fine for four pieces; if many more are added, shrink them to 1024.
 - `wall_arch_4m.glb` is not used yet (meant for future outdoor walls).
 
 ## Fixed
