@@ -295,7 +295,8 @@ def main():
     b = Builder(base + cfg["rig"])
     if cfg.get("drop_rig_animations", True):
         b.j["animations"] = []
-    print("cloth repair: %d vertices handed from the arms to the torso" % b.fix_cloth(cfg["cloth"]))
+    if "cloth" in cfg:
+        print("cloth repair: %d vertices handed from the arms to the torso" % b.fix_cloth(cfg["cloth"]))
     print("face shapes (vertices moved):", b.face(cfg["face"]))
     for name, f in cfg["clips"].items():
         print("clip %-9s %5.2f s  <- %s" % (name, b.add_clip(base + f, name), f))

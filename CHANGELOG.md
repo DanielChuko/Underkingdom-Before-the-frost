@@ -2,6 +2,11 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-11-28: The Crimson Regent rebuilt in an A-pose (`claude/project-thread-qrg67o`)
+- The first Regent's hands were welded to his robe, so his gestures tore the hands. DanielC approved a rebuild (70 credits): an A-pose reference from his current look (image-to-image, 9), a new textured model (image-to-3D, 4K textures, 30), remesh to 51k triangles (5), rig at 1.85 m (5) and the same seven clips (21).
+- `assets/models/meshy/king_regent/king_regent.glb` is now the A-pose Regent: clean hands and cape in every gesture, no cloth repair needed. Face shapes re-placed for the new head. The first version is kept as `assets/models/source/king_regent_v1.glb` (config `tools/characters/king_regent_v1.json`).
+- `build_skinned_character.py`: the cloth repair and tear removal are now optional steps in the config.
+
 ## 2026-11-28: The Crimson Regent rigged and animated in Meshy (`claude/project-thread-qrg67o`)
 - Meshy (31 credits, approved by DanielC): remeshed the Regent from 1.14M to 41k triangles, rigged at 1.85 m (with the bundled walk and run), and animated `idle`, `talk_1` (hands open), `talk_2` (right hand open), `talk_3` (left hand raised), `sit_down`, `sit_idle` (chair sit, male), `sit_talk` (sitting, answering questions).
 - New `tools/build_skinned_character.py` (config `tools/characters/king_regent.json`) turns the Meshy downloads into one game file, `assets/models/meshy/king_regent/king_regent.glb`: it moves robe and cape weights off the arms (Meshy had skinned them to the arms, so they flew out like wings), removes the triangles that welded the hands to the robe, adds the `jawOpen`, `mouthWide` and `eyeBlink` blend shapes, puts the seated clips' hips in one place, and merges all nine clips.
