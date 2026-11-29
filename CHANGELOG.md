@@ -2,6 +2,12 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-11-29: The king closes his hand round the goblet (`claude/project-thread-qrg67o`)
+- New `grips` step in `build_skinned_character.py`: a hand-tuned blend shape (`handClose_L`, the same name the guards' `hands` step uses) that curls the fingers round a held item and turns the thumb in over them. Meshy's rig has no finger bones, so this is how a Meshy hand closes.
+- The goblet now sits in his fist: the stem runs through it, the base rests on his ring finger, the bowl sits above his forefinger. The `hold` step was re-run with the new grip, so the rim still meets his lips.
+- `hand_props` entries take a `"grip"` blend shape that `skinned_character.gd` sets while the prop shows (his hand opens again when the goblet hides, e.g. while he walks).
+- Checked in Godot 4.3 itself (cloud, software renderer): holding, sipping, talking and walking.
+
 ## 2026-11-29: The king's goblet is held in his hand (`claude/project-thread-qrg67o`)
 - Fixed: the goblet floated beside the king's hand. It was pinned near his wrist, because Meshy's "Stand and Drink" raises an empty, palm-down hand under his chin, and a cup gripped in the palm couldn't reach his mouth. Now the stem lies across his palm with the bowl above his forefinger, at full size (`hand_props` in `data/characters.json`).
 - New `hold` step in `build_skinned_character.py` (replaces `reach` for the king): while he sips, it turns his hand so the cup tips toward his face and bends shoulder and elbow (two-bone IK) so the rim rests on his lips. It uses the same grip numbers as the game.

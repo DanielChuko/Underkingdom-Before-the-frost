@@ -444,6 +444,65 @@ class Builder:
             self.bin[off:off + len(q) * 16] = q.astype(np.float32).tobytes()
         return moved
 
+    # --- 7. hand grips (hand-tuned) ----------------------------------------------------
+    def grips(self, grips):
+        """Adds a hand-tuned blend shape that closes one hand round a held item.
+
+        Meshy's rig has no finger bones, so a held cup or hilt sits against an
+        open glove. Each grip curls the fingers toward the palm about knuckle
+        lines (bone units and the hand bone's own frame: `palm` = palm normal,
+        `thumb_side` = across the palm toward the thumb, the bone's +Y runs to
+        the fingertips) and turns the thumb in over them. `joints` = [distance
+        past the knuckle, degrees] for each finger joint; `knuckle` = [height
+        of the knuckle line, its rise per unit toward the thumb]; vertices
+        further than `fingers_up_to` toward the thumb belong to the thumb."""
+        added = {}
+        for g in grips:
+            slot = self.slot[g["bone"]]
+            bind = np.linalg.inv(self.ibm[slot])  # bone -> mesh (rest)
+            on = (self.jw * (self.ji == slot)).sum(1)
+            bl = (np.c_[self.pos, np.ones(len(self.pos))] @ self.ibm[slot].T)[:, :3]
+            nrm = np.array(g["palm"], float); nrm /= np.linalg.norm(nrm)
+            yax = np.array([0.0, 1.0, 0.0])
+            wd = np.array(g["thumb_side"], float); wd -= nrm * (wd @ nrm) + yax * (wd @ yax); wd /= np.linalg.norm(wd)
+            Y, Wc, N = bl[:, 1], bl @ wd, bl @ nrm
+            out = np.zeros_like(bl)
+            # Fingers: walk each vertex along a curled centre line.
+            k0 = g["knuckle"][0] + g["knuckle"][1] * Wc
+            sarc = Y - k0
+            off = N - g["centre"]
+            ds = 0.1
+            steps = np.arange(-2.0, 12.0, ds)
+            phi = sum(np.radians(a) * smooth(d - 0.7, d + 0.7, steps) for d, a in g["joints"])
+            cy = np.cumsum(np.cos(phi) * ds); cn = np.cumsum(np.sin(phi) * ds)
+            cy -= np.interp(0.0, steps, cy); cn -= np.interp(0.0, steps, cn)
+            sc = np.clip(sarc, steps[0], steps[-1])
+            ph = np.interp(sc, steps, phi)
+            ny = np.interp(sc, steps, cy) - off * np.sin(ph)
+            nn = np.interp(sc, steps, cn) + off * np.cos(ph)
+            finger = (sarc > -1.5) & (Wc < g["fingers_up_to"]) & (on > 0.5)
+            fw = finger * smooth(g["fingers_up_to"], g["fingers_up_to"] - 0.8, Wc)
+            out += ((ny - sarc)[:, None] * yax + (nn - off)[:, None] * nrm) * fw[:, None]
+            # Thumb: turns in about a line along the bone through its base.
+            t = g["thumb"]
+            thumb = (Wc > g["fingers_up_to"] - 0.8) & (Y > t["from_y"]) & (Y < t["to_y"]) & (on > 0.5)
+            tw = thumb * smooth(g["fingers_up_to"] - 0.8, g["fingers_up_to"], Wc) * smooth(t["from_y"], t["from_y"] + 2.0, Y)
+            a = np.radians(t["degrees"])
+            dw, dn = Wc - t["pivot"][0], N - t["pivot"][1]
+            rw = dw * np.cos(a) - dn * np.sin(a)
+            rn = dw * np.sin(a) + dn * np.cos(a)
+            out += ((rw - dw)[:, None] * wd + (rn - dn)[:, None] * nrm) * tw[:, None]
+            out *= np.clip(on, 0, 1)[:, None]
+            # bone-local delta -> mesh space (rest), as the face shapes are stored.
+            dm = out @ bind[:3, :3].T
+            self.prim.setdefault("targets", []).append(
+                {"POSITION": self._add(dm.astype(np.float32), 5126, "VEC3", 34962, minmax=True)})
+            mesh = self.j["meshes"][self.j["nodes"][self.mesh_node]["mesh"]]
+            mesh["weights"] = mesh.get("weights", []) + [0.0]
+            mesh.setdefault("extras", {}).setdefault("targetNames", []).append(g["name"])
+            added[g["name"]] = int((np.linalg.norm(out, axis=1) > 1e-3).sum())
+        return added
+
     @staticmethod
     def _axis_angle(axis, ang):
         K = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
@@ -514,6 +573,8 @@ def main():
         print("reach %s: %s bent on %d keys" % (r["clip"], r["arm"], b.reach(r)))
     for h in cfg.get("hold", []):
         print("hold %s: %s brought to the lips on %d keys" % (h["clip"], h["hand"], b.hold(h)))
+    if "grips" in cfg:
+        print("grip shapes (vertices moved):", b.grips(cfg["grips"]))
     for k in cfg.get("keep_arm", []):
         made = b.keep_arm(k)
         meta["clips"] += made

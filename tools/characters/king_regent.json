@@ -57,6 +57,52 @@
     "eye_half_height": 0.007,
     "eye_half_width": 0.013
   },
+  "grips": [
+    {
+      "name": "handClose_L",
+      "bone": "LeftHand",
+      "palm": [
+        0.798,
+        0.0,
+        -0.603
+      ],
+      "thumb_side": [
+        0.603,
+        0.0,
+        0.798
+      ],
+      "knuckle": [
+        18.0,
+        0.08
+      ],
+      "centre": 0.5,
+      "fingers_up_to": 7.3,
+      "joints": [
+        [
+          0.0,
+          80
+        ],
+        [
+          4.5,
+          75
+        ],
+        [
+          7.0,
+          40
+        ]
+      ],
+      "thumb": {
+        "pivot": [
+          6.0,
+          1.0
+        ],
+        "from_y": 8.0,
+        "to_y": 19.0,
+        "degrees": 40
+      },
+      "_comment": "Curls his left fingers round the goblet's stem (handClose_L, same name as the 'hands' step's shapes); the stem sits in the hole of the fist."
+    }
+  ],
   "hold": [
     {
       "clip": "drink",
@@ -65,9 +111,9 @@
       "hand": "LeftHand",
       "head": "Head",
       "grip": [
-        4.39,
-        14.0,
-        -1.32
+        2.192,
+        18.0,
+        -2.408
       ],
       "axis": [
         0.603,

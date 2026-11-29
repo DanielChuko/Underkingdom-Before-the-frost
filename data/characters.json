@@ -150,9 +150,10 @@
     ],
     "hand_props": [
       {
-        "_comment": "Goblet gripped in his left palm, stem across the palm and bowl above his forefinger; full size. Same grip as the 'hold' step in tools/characters/king_regent.json, which brings the rim to his lips in the drink clip. transform = bone-space basis x, y, z columns then origin (the hand bone's units are cm).",
+        "_comment": "Goblet gripped in his closed left hand: the stem runs through his fist, the base rests on his ring finger and the bowl sits above his forefinger; full size. Same grip as the 'hold' and 'grips' steps in tools/characters/king_regent.json. transform = bone-space basis x, y, z columns then origin (the hand bone's units are cm). 'grip' = the blend shape that closes the hand while the goblet shows.",
         "model": "res://assets/models/props/goblet_royal.glb",
         "bone": "LeftHand",
+        "grip": "handClose_L",
         "transform": [
           0.0,
           100.0,
@@ -163,9 +164,9 @@
           79.7539,
           0.0,
           -60.3267,
-          4.3946,
-          14.0,
-          -1.318
+          2.1902,
+          18.0,
+          -2.409
         ],
         "clips": [
           "drink",

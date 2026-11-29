@@ -21,10 +21,12 @@ extends Node3D
 ##   "talk_clips": ["talk_1_cup", ...]  standing talk gestures to pick from
 ##                                      (default talk_1..3); the king's keep
 ##                                      the goblet hand still at his chest
-##   "hand_props": [{"model", "bone", "transform", "clips"}]
+##   "hand_props": [{"model", "bone", "transform", "clips", "grip"}]
 ##                                      props held in a hand (bone space,
 ##                                      12 numbers: basis x, y, z, origin),
-##                                      shown only while one of "clips" plays
+##                                      shown only while one of "clips" plays;
+##                                      "grip" = blend shape (e.g. handClose_L)
+##                                      that closes the hand while it shows
 
 const HumanoidScript := preload("res://scripts/characters/humanoid.gd")
 const SEAT_HEIGHT := 0.6  # top of the throne's cushion, as in humanoid.gd
@@ -176,7 +178,9 @@ func _update_body(delta: float, instant: bool) -> void:
 		_anim.play(want, 0.0 if instant else BLEND)
 		_state = want
 		for p in _props:
-			(p["node"] as Node3D).visible = (p["clips"] as Array).has(want)
+			var shown: bool = (p["clips"] as Array).has(want)
+			(p["node"] as Node3D).visible = shown
+			_set_shape(str(p["grip"]), 1.0 if shown else 0.0)
 	# Walk at the pace the NPC actually moves, so the feet don't slide.
 	_anim.speed_scale = clampf(speed / _walk_speed, 0.6, 1.6) if want == "walk" else 1.0
 
@@ -199,7 +203,15 @@ func _build_props() -> void:
 				Vector3(t[0], t[1], t[2]), Vector3(t[3], t[4], t[5]),
 				Vector3(t[6], t[7], t[8]), Vector3(t[9], t[10], t[11]))
 		att.add_child(prop)
-		_props.append({"node": prop, "clips": entry.get("clips", [])})
+		_props.append({"node": prop, "clips": entry.get("clips", []), "grip": entry.get("grip", "")})
+
+
+func _set_shape(shape: String, weight: float) -> void:
+	if _face_mi == null or shape == "":
+		return
+	var i := _face_mi.find_blend_shape_by_name(shape)
+	if i >= 0:
+		_face_mi.set_blend_shape_value(i, weight)
 
 
 func _update_head(delta: float) -> void:
