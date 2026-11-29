@@ -18,6 +18,9 @@ extends Node3D
 ##   "speech_style": "Talk_Calm"        face clip for normal lines
 ##   "stand_idle": "drink"              clip played standing when not talking
 ##                                      (default "idle")
+##   "talk_clips": ["talk_1_cup", ...]  standing talk gestures to pick from
+##                                      (default talk_1..3); the king's keep
+##                                      the goblet hand still at his chest
 ##   "hand_props": [{"model", "bone", "transform", "clips"}]
 ##                                      props held in a hand (bone space,
 ##                                      12 numbers: basis x, y, z, origin),
@@ -50,6 +53,7 @@ var _talk := 0.0
 var _talk_clip_body := "talk_1"
 var _sitting_down := 0.0
 var _stand_idle := "idle"
+var _talk_clips: Array = ["talk_1", "talk_2", "talk_3"]
 ## [{"node": Node3D, "clips": Array}] for each hand prop.
 var _props: Array = []
 
@@ -74,6 +78,10 @@ func build(look_id: String) -> void:
 		_sit_offset = Vector3(float(so[0]), float(so[1]), float(so[2]))
 	_talk_clip = str(look.get("speech_style", "Talk_Normal"))
 	_stand_idle = str(look.get("stand_idle", "idle"))
+	var tc = look.get("talk_clips", [])
+	if typeof(tc) == TYPE_ARRAY and not tc.is_empty():
+		_talk_clips = tc
+	_talk_clip_body = str(_talk_clips[0])
 	var meta := _read_json(path.get_basename() + ".skin.json")
 	_sit_hips_y = float(meta.get("sit_hips_y", _sit_hips_y))
 
@@ -93,6 +101,7 @@ func build(look_id: String) -> void:
 	if _anim != null:
 		var loops := ["idle", "walk", "run", "talk_1", "talk_2", "talk_3", "sit_idle", "sit_talk"]
 		loops.append(_stand_idle)
+		loops.append_array(_talk_clips)
 		for clip in loops:
 			if _anim.has_animation(clip):
 				_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
@@ -118,8 +127,7 @@ func build(look_id: String) -> void:
 ## Starts the talking animation for `duration` seconds.
 func speak(duration: float, text := "") -> void:
 	if _talk <= 0.0:
-		var choices := ["talk_1", "talk_2", "talk_3"]
-		_talk_clip_body = choices[randi() % choices.size()]
+		_talk_clip_body = str(_talk_clips[randi() % _talk_clips.size()])
 	_talk = maxf(_talk, duration)
 	var style := str(look.get("speech_style", "Talk_Normal"))
 	if text.contains("!") and _face_clips.has("Talk_Emphatic"):

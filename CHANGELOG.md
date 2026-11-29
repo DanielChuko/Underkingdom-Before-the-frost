@@ -2,6 +2,12 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-11-29: The king's goblet is held in his hand (`claude/project-thread-qrg67o`)
+- Fixed: the goblet floated beside the king's hand. It was pinned near his wrist, because Meshy's "Stand and Drink" raises an empty, palm-down hand under his chin, and a cup gripped in the palm couldn't reach his mouth. Now the stem lies across his palm with the bowl above his forefinger, at full size (`hand_props` in `data/characters.json`).
+- New `hold` step in `build_skinned_character.py` (replaces `reach` for the king): while he sips, it turns his hand so the cup tips toward his face and bends shoulder and elbow (two-bone IK) so the rim rests on his lips. It uses the same grip numbers as the game.
+- New `keep_arm` step: `talk_1_cup`, `talk_2_cup` and `talk_3_cup` are copies of the talk gestures with the left arm held at his chest, so the cup stays upright while he talks and he gestures with his right hand. `skinned_character.gd` reads them from the look's new `talk_clips` key.
+- No new Meshy credits; no gameplay changes.
+
 ## 2026-11-28: The king drinks; sprint only while Shift is held (`claude/project-thread-qrg67o`)
 - The Crimson Regent is now the default king (`KING_LOOK := "king_regent"`), after DanielC's playtest.
 - Standing, he drinks from a goblet when you first meet him: Meshy's "Stand and Drink" clip (3 credits), with the arm bent by the new `reach` step in `build_skinned_character.py` so the cup reaches his lips (the library clip lifted it to his forehead). The goblet (`goblet_royal.glb`) sits in his left hand while he drinks and talks (`hand_props` in `data/characters.json`).

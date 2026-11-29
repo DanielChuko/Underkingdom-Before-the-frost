@@ -57,19 +57,60 @@
     "eye_half_height": 0.007,
     "eye_half_width": 0.013
   },
-  "reach": [
+  "hold": [
     {
       "clip": "drink",
       "arm": "LeftArm",
+      "forearm": "LeftForeArm",
       "hand": "LeftHand",
       "head": "Head",
-      "target": [
-        0.05,
-        -0.035,
-        0.16
+      "grip": [
+        4.39,
+        14.0,
+        -1.32
       ],
+      "axis": [
+        0.603,
+        0.0,
+        0.798
+      ],
+      "palm": [
+        0.798,
+        0.0,
+        -0.603
+      ],
+      "rim_height": 15.8,
+      "rim_radius": 5.0,
+      "lips": [
+        0.0,
+        1.655,
+        0.175
+      ],
+      "tilt_degrees": 55,
       "from_y": 1.38,
-      "to_y": 1.52
+      "to_y": 1.52,
+      "palm_to": [
+        -0.8,
+        -1.0,
+        0.0
+      ]
+    }
+  ],
+  "keep_arm": [
+    {
+      "from": "drink",
+      "time": 1.0,
+      "bones": [
+        "LeftShoulder",
+        "LeftArm",
+        "LeftForeArm",
+        "LeftHand"
+      ],
+      "clips": {
+        "talk_1": "talk_1_cup",
+        "talk_2": "talk_2_cup",
+        "talk_3": "talk_3_cup"
+      }
     }
   ]
 }

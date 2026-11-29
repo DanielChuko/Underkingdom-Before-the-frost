@@ -143,30 +143,35 @@
     ],
     "speech_style": "Talk_Calm",
     "stand_idle": "drink",
+    "talk_clips": [
+      "talk_1_cup",
+      "talk_2_cup",
+      "talk_3_cup"
+    ],
     "hand_props": [
       {
-        "_comment": "Goblet in his left hand, placed by tools/render_glb.py checks against the drink clip; transform = bone-space basis x, y, z columns then origin.",
+        "_comment": "Goblet gripped in his left palm, stem across the palm and bowl above his forefinger; full size. Same grip as the 'hold' step in tools/characters/king_regent.json, which brings the rim to his lips in the drink clip. transform = bone-space basis x, y, z columns then origin (the hand bone's units are cm).",
         "model": "res://assets/models/props/goblet_royal.glb",
         "bone": "LeftHand",
         "transform": [
-          -41.44011,
-          -67.76947,
-          9.48775,
-          27.58311,
-          -6.39161,
-          74.82191,
-          -62.625,
-          42.02913,
-          26.67705,
-          -3.93308,
-          6.76826,
-          -3.69395
+          0.0,
+          100.0,
+          0.0,
+          60.3267,
+          -0.0,
+          79.7539,
+          79.7539,
+          0.0,
+          -60.3267,
+          4.3946,
+          14.0,
+          -1.318
         ],
         "clips": [
           "drink",
-          "talk_1",
-          "talk_2",
-          "talk_3"
+          "talk_1_cup",
+          "talk_2_cup",
+          "talk_3_cup"
         ]
       }
     ]

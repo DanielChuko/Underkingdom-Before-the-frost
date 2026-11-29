@@ -16,6 +16,7 @@ Add an entry when a bug or limitation is found; move it to "Fixed" with the date
 - **The Regent's idle keeps his arms a little away from his body.** The A-pose model is animated by Meshy's generic idle, which holds the hands slightly out. Check in the playtest; a different idle clip costs 3 credits.
 - **The Regent's hands are paler than his face** on the A-pose model (texture). Can be tinted later without a new model.
 - **The Regent's mouth doesn't open.** `jawOpen` drops the chin and beard, but the lips are one surface with no mouth interior, so it reads as chewing rather than an open mouth. A real mouth needs a face rig made in Blender (see `docs/MESHY_WORKFLOW.md`, step 5). Blinking works.
+- **The Regent's fingers can't close round the goblet.** Meshy's rig has no finger bones, so the open glove holds the stem against the palm rather than wrapping it. A finger rig would need Blender work. If he walks while holding it, the goblet hides until he stops.
 - **The Regent's face is low-poly.** After the 51k remesh the face has few vertices, which is why the blend shapes are simple. A hero close-up could use a 60k-80k remesh.
 - **Meshy's seated clips each sit somewhere else.** The build tool puts every seated clip's hips at the same place (0.62 m), so `sit_talk` (originally 0.74 m) sits lower than Meshy made it and his feet may dip into the floor in front of the throne. Check in the playtest.
 - **Not tested in Godot yet.** `skinned_character.gd` parses and lints, and the model was checked with `inspect_glb.py` and rendered with `render_glb.py`, but nobody has run it in Godot. The head turn uses `SkeletonModifier3D` (Godot 4.3+).
@@ -29,4 +30,5 @@ Add an entry when a bug or limitation is found; move it to "Fixed" with the date
 - 2026-11-28: the Crimson Regent was remeshed (1.14M to 41k triangles), rigged and animated in Meshy.
 - 2026-11-28: the Regent's hands were welded to his robe and tore in gestures; rebuilt in an A-pose, now clean.
 - 2026-11-28 (#10): ChatGPT's brief `MEDIEVAL_KINGDOM_PROJECT.md` and `CLAUDE.md` added to the project root.
+- 2026-11-29: the king's goblet floated beside his hand; it is now gripped in his palm, reaches his lips when he sips and stays upright while he talks.
 - 2026-11-28 (#9): the seated king's hands floated above the throne; his forearms now rest on the armrests.

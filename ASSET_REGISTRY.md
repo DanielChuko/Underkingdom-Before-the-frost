@@ -44,7 +44,8 @@ Which file each NPC uses is set by `"model"` in `data/characters.json`. If a mod
 | `sit_down` | Stand to Sit Transition Male (57) | 4.8 s |
 | `sit_idle` | Chair Sit Idle Male (33) | 10.7 s |
 | `sit_talk` | Sitting Answering Questions (307) | 9.7 s |
-| `drink` | Stand and Drink (342), left arm bent so the cup reaches the lips | 8.9 s |
+| `drink` | Stand and Drink (342); the `hold` build step turns the hand and bends the arm so the goblet gripped in his palm tips to his lips | 8.9 s |
+| `talk_1_cup`, `talk_2_cup`, `talk_3_cup` | built from `talk_1..3` by the `keep_arm` step: left arm held at the chest (as in `drink` at 1.0 s), so the goblet stays upright | 4.0, 3.8, 4.7 s |
 
 ## Retired / backup
 

@@ -343,6 +343,142 @@ class Builder:
         self.bin[off:off + a["count"] * 16] = quats.astype(np.float32).tobytes()
         return moved
 
+    def hold(self, cfg):
+        """Brings a hand-held cup to the lips in one clip (replaces `reach`).
+
+        Meshy's "Stand and Drink" raises an empty, palm-down hand under the
+        chin, so a cup gripped in the palm never meets the mouth. While the
+        hand is above `from_y`..`to_y` (blended in), this turns the hand so
+        the cup tips `tilt_degrees` toward the face (thumb to the face, palm
+        turned toward `palm_to`, a rest-pose direction; default down) and bends shoulder and elbow (two-bone IK, the elbow stays on
+        its own side) so the rim's lower edge rests on `lips` (a rest-pose
+        point, carried with the head). The grip is in the hand bone's own
+        units and frame: `grip` = cup base centre, `axis` = base to rim,
+        `palm` = palm normal, `rim_height` / `rim_radius` = the cup's size."""
+        b = bytes(self.bin)
+        anim = next(a for a in self.j["animations"] if a["name"] == cfg["clip"])
+        arm, fore, hand, headb = (self.names.index(cfg[k]) for k in ("arm", "forearm", "hand", "head"))
+        parent = next(i for i, n in enumerate(self.j["nodes"]) if arm in n.get("children", []))
+
+        def quats_of(node):
+            ch = next(c for c in anim["channels"] if c["target"]["node"] == node and c["target"]["path"] == "rotation")
+            s = anim["samplers"][ch["sampler"]]
+            a = self.j["accessors"][s["output"]]
+            bv = self.j["bufferViews"][a["bufferView"]]
+            off = bv.get("byteOffset", 0) + a.get("byteOffset", 0)
+            q = np.frombuffer(bytes(self.bin[off:off + a["count"] * 16]), np.float32).reshape(-1, 4).astype(np.float64)
+            return R.acc(self.j, b, s["input"])[:, 0], q, off
+
+        times, qa, offa = quats_of(arm)
+        _, qf, offf = quats_of(fore)
+        _, qh, offh = quats_of(hand)
+
+        def unit(m):
+            return m[:3, :3] / np.linalg.norm(m[:3, :3], axis=0)
+
+        def turn(u, v):
+            u, v = u / np.linalg.norm(u), v / np.linalg.norm(v)
+            axis = np.cross(u, v)
+            sn, cs = np.linalg.norm(axis), float(np.dot(u, v))
+            if sn < 1e-9:
+                return np.eye(3)
+            return self._axis_angle(axis / sn, np.arctan2(sn, cs))
+
+        rest = R.world_mats(self.j, {})
+        head_rest = unit(rest[headb])
+        lips_h = head_rest.T @ (np.array(cfg["lips"]) - rest[headb][:3, 3])
+        th = np.radians(cfg["tilt_degrees"])
+        cup_h = head_rest.T @ np.array([0.0, np.cos(th), -np.sin(th)])  # model faces +Z
+        down_h = head_rest.T @ np.array(cfg.get("palm_to", [0.0, -1.0, 0.0]), float)
+        ax_l = np.array(cfg["axis"], float); ax_l /= np.linalg.norm(ax_l)
+        pa_l = np.array(cfg["palm"], float); pa_l -= ax_l * (pa_l @ ax_l); pa_l /= np.linalg.norm(pa_l)
+        L_frame = np.c_[ax_l, pa_l, np.cross(ax_l, pa_l)]
+        moved = 0
+        for k, t in enumerate(times):
+            W = R.world_mats(self.j, R.sample(self.j, b, anim, float(t)))
+            wgt = float(smooth(cfg["from_y"], cfg["to_y"], W[hand][1, 3]))
+            if wgt <= 0:
+                continue
+            hs = np.linalg.norm(W[hand][:3, 0])  # bone units -> metres
+            Hr = unit(W[headb])
+            cup = Hr @ cup_h
+            palm = Hr @ down_h
+            palm -= cup * (palm @ cup)
+            palm /= np.linalg.norm(palm)
+            Rt = np.c_[cup, palm, np.cross(cup, palm)] @ L_frame.T
+            # Blend the hand's world rotation toward the drinking grip.
+            Rh = unit(W[hand])
+            qd = mat_to_quat(Rh.T @ Rt)
+            qd = -qd if qd[3] < 0 else qd
+            ang = 2 * np.arctan2(np.linalg.norm(qd[:3]), qd[3])
+            Rd = Rh if ang < 1e-9 else Rh @ self._axis_angle(qd[:3] / np.linalg.norm(qd[:3]), ang * wgt)
+            rim = np.array(cfg["grip"], float) + ax_l * cfg["rim_height"]
+            low = -(Hr @ np.array([0.0, 1.0, 0.0]))
+            low -= cup * (low @ cup)
+            low_l = Rt.T @ (low / np.linalg.norm(low))
+            lip_l = rim + low_l * cfg["rim_radius"]
+            lips = W[headb][:3, 3] + Hr @ lips_h
+            Pt = lips - Rt @ lip_l * hs
+            Hh = W[hand][:3, 3]
+            Pd = Hh + wgt * (Pt - Hh)
+            # Two-bone IK: shoulder S, elbow E, wrist Hh -> Pd.
+            S, E = W[arm][:3, 3], W[fore][:3, 3]
+            a, c = np.linalg.norm(E - S), np.linalg.norm(Hh - E)
+            dvec = Pd - S
+            d = float(np.clip(np.linalg.norm(dvec), abs(a - c) + 1e-4, a + c - 1e-4))
+            dirv = dvec / np.linalg.norm(dvec)
+            perp = (E - S) - dirv * ((E - S) @ dirv)
+            perp /= max(np.linalg.norm(perp), 1e-9)
+            cosA = (a * a + d * d - c * c) / (2 * a * d)
+            E2 = S + a * (cosA * dirv + np.sqrt(max(1 - cosA * cosA, 0)) * perp)
+            Ru = turn(E - S, E2 - S)
+            Rf = turn(Ru @ (Hh - E), S + d * dirv - E2)
+            P = unit(W[parent])
+            A_new = Ru @ unit(W[arm])
+            F_new = Rf @ Ru @ unit(W[fore])
+            qa[k] = mat_to_quat(P.T @ A_new)
+            qf[k] = mat_to_quat(A_new.T @ F_new)
+            qh[k] = mat_to_quat(F_new.T @ Rd)
+            moved += 1
+        for q, off in ((qa, offa), (qf, offf), (qh, offh)):
+            self.bin[off:off + len(q) * 16] = q.astype(np.float32).tobytes()
+        return moved
+
+    @staticmethod
+    def _axis_angle(axis, ang):
+        K = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+        return np.eye(3) + np.sin(ang) * K + (1 - np.cos(ang)) * K @ K
+
+    def keep_arm(self, cfg):
+        """Adds copies of clips with some bones frozen in another clip's pose.
+
+        The talk gestures swing the left hand about, which would tip out a cup
+        held in it. Each copy (e.g. talk_1 -> talk_1_cup) keeps the talk
+        clip's body but holds `bones` at their rotation in `from` at `time`,
+        so he gestures with the free hand and keeps the cup at his chest."""
+        b = bytes(self.bin)
+        src = next(a for a in self.j["animations"] if a["name"] == cfg["from"])
+        pose = R.sample(self.j, b, src, float(cfg["time"]))
+        frozen = {self.names.index(n) for n in cfg["bones"]}
+        made = []
+        for clip, name in cfg["clips"].items():
+            anim = next(a for a in self.j["animations"] if a["name"] == clip)
+            out = {"name": name, "channels": [], "samplers": []}
+            for ch in anim["channels"]:
+                s = dict(anim["samplers"][ch["sampler"]])
+                node, path = ch["target"]["node"], ch["target"]["path"]
+                if node in frozen and path == "rotation":
+                    ts = R.acc(self.j, b, s["input"])[:, 0]
+                    keys = np.array([ts[0], ts[-1]], np.float32)
+                    q = np.tile(np.asarray(pose[node]["rotation"], np.float32), (2, 1))
+                    s = {"input": self._add(keys, 5126, "SCALAR", minmax=True),
+                         "output": self._add(q, 5126, "VEC4"), "interpolation": "LINEAR"}
+                out["samplers"].append(s)
+                out["channels"].append({"sampler": len(out["samplers"]) - 1, "target": dict(ch["target"])})
+            self.j["animations"].append(out)
+            made.append(name)
+        return made
+
     def save(self, path):
         while len(self.bin) % 4:
             self.bin.append(0)
@@ -376,6 +512,12 @@ def main():
         meta["sit_hips_y"] = seat["hips_y"]
     for r in cfg.get("reach", []):
         print("reach %s: %s bent on %d keys" % (r["clip"], r["arm"], b.reach(r)))
+    for h in cfg.get("hold", []):
+        print("hold %s: %s brought to the lips on %d keys" % (h["clip"], h["hand"], b.hold(h)))
+    for k in cfg.get("keep_arm", []):
+        made = b.keep_arm(k)
+        meta["clips"] += made
+        print("keep_arm: %s with %s held as in %s at %.1f s" % (", ".join(made), ", ".join(k["bones"]), k["from"], k["time"]))
     if "max_stretch" in cfg:
         print("tears: %d stretched triangles removed" % b.remove_torn(cfg["max_stretch"], cfg.get("stretch_frames", 10)))
     b.save(cfg["output"])

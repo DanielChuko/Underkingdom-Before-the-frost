@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-11-28 by Claude (developer)._
+_Last updated: 2026-11-29 by Claude (developer)._
 
 ## Team and roles
 
@@ -26,6 +26,7 @@ Replace the king with the **Crimson Regent**, a realistic model generated in Mes
 
 - Rebuilt in an A-pose so his hands and cape stay clean in every gesture (101 Meshy credits in all, approved by DanielC; 1,059 left).
 - Remeshed, rigged and animated in Meshy, built into `assets/models/meshy/king_regent/king_regent.glb` with face shapes and nine clips, and wired into the game as look `king_regent` with `scripts/characters/skinned_character.gd`. Branch `claude/project-thread-qrg67o`, stacked on #10.
+- He drinks from a goblet gripped in his left hand when you meet him, and keeps it at his chest while he talks (2026-11-29 fix).
 - DanielC playtested him and he is now the default king. The old king stays available: set `KING_LOOK := "king"` in `scripts/world/castle_builder.gd`.
 
 ChatGPT's brief is `MEDIEVAL_KINGDOM_PROJECT.md`; Claude's rules are `CLAUDE.md`. Both are in the project root.
