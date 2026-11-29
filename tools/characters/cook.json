@@ -29,7 +29,7 @@
       0.0
     ],
     "jaw_half_width": 0.07,
-    "jaw_degrees": 11.0,
+    "jaw_degrees": 6.5,
     "chin_y": 1.535,
     "eyes": [
       [
@@ -45,7 +45,10 @@
     ],
     "eye_half_height": 0.007,
     "eye_half_width": 0.013,
-    "eye_depth": 0.03
+    "eye_depth": 0.03,
+    "jaw_fix": true,
+    "lids": true,
+    "mouth_overlay": true
   },
   "hands": {
     "hinges": [

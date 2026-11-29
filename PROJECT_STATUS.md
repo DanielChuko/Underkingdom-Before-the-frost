@@ -19,6 +19,9 @@ _Last updated: 2026-11-29 by Claude (developer)._
 - **Characters today:** the king, the guards and the cook are DanielC's own static models (made of separate parts, with face blend shapes) carried on a skeleton built in code (`scripts/characters/humanoid.gd`). Their walking, sitting, turning, gestures and head turns are procedural; their faces talk and blink from the blend-shape clips in the models.
 
 
+## Eyes and mouths (2026-11-29)
+The Meshy king, guards and cook now blink with real eyelids that slide down over their eyes, and their mouths open dark with teeth and tongue when they talk, instead of patches of face skin moving. Branch `claude/project-thread-r8wr0v` (stacked on PR 16, with PR 14's latest merged in). Awaiting DanielC's playtest.
+
 ## Subtitles (2026-11-29)
 Every dialogue subtitle now uses DanielC's scenario word for word, so DanielC's voice recordings and the subtitles match.
 

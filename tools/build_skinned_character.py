@@ -11,7 +11,9 @@ Steps:
      character gestures. Any vertex further from the arm than a sleeve's
      radius hands its arm weight to the nearest spine/hip bone.
   2. Face: adds the blend shapes the game's face player uses (jawOpen,
-     mouthWide, eyeBlink), built from landmarks on the head.
+     mouthWide, eyeBlink), built from landmarks on the head. With "lids" /
+     "mouth_overlay" in the face config, blinking and the open mouth come
+     from real eyelid and mouth-opening geometry (tools/face_overlays.py).
   3. Clips: copies each clip's animation (same skeleton, matched by bone
      name) into the rig file under its game name.
 The source files are never changed.
@@ -24,6 +26,7 @@ import numpy as np
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 import render_glb as R  # noqa: E402
+import face_overlays  # noqa: E402
 
 
 def smooth(e0, e1, x):
@@ -78,6 +81,18 @@ class Builder:
         self.skin_m = np.einsum("vk,vkab->vab", self.jw, J[self.ji])
         ph = np.c_[self.pos, np.ones(len(self.pos))]
         self.world = np.einsum("vab,vb->va", self.skin_m, ph)[:, :3]
+
+    def base_colour(self):
+        """The body material's base colour texture as a PIL image."""
+        from io import BytesIO
+
+        from PIL import Image
+        mat = self.j["materials"][self.prim["material"]]
+        ti = mat["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+        img = self.j["images"][self.j["textures"][ti]["source"]]
+        bv = self.j["bufferViews"][img["bufferView"]]
+        off = bv.get("byteOffset", 0)
+        return Image.open(BytesIO(bytes(self.bin[off:off + bv["byteLength"]]))).convert("RGB")
 
     # --- buffer helpers ---------------------------------------------------------
     def _add(self, arr, ctype, typ, target=None, minmax=False):
@@ -159,7 +174,11 @@ class Builder:
         above_neck = smooth(f["chin_y"] - 0.035, f["chin_y"] - 0.005, p[:, 1])
         forward = smooth(hz + 0.01, hz + 0.06, p[:, 2])
         wgt = lat * below_mouth * above_neck * forward * on_head
-        ang = np.radians(f["jaw_degrees"])
+        # Positive degrees drop the chin (the front of the jaw swings down).
+        # Before 2026-11-29 the sign was flipped, so "opening" pushed the
+        # lower lip up into the upper lip; "jaw_fix" keeps old builds
+        # reproducible when set to false.
+        ang = np.radians(f["jaw_degrees"]) * (-1 if f.get("jaw_fix", False) else 1)
         y, z = p[:, 1] - hy, p[:, 2] - hz
         ny = y * np.cos(ang) + z * np.sin(ang)
         nz = -y * np.sin(ang) + z * np.cos(ang)
@@ -195,8 +214,12 @@ class Builder:
             m = lateral * front * band * fade * on_head
             d[:, 1] += (squash - p[:, 1]) * m
             d[:, 2] += 0.002 * m
+        if f.get("lids"):
+            # Real eyelids are added by face_overlays.py; the skin stays put.
+            d = np.zeros_like(p)
         shapes["eyeBlink"] = d
 
+        self.face_world = shapes
         names = list(f["shapes"])
         for name, delta in getattr(self, "extra_shapes", {}).items():
             shapes[name] = delta
@@ -720,6 +743,10 @@ def main():
         print("keep_arm: %s with %s held as in %s at %.1f s" % (", ".join(made), ", ".join(k["bones"]), k["from"], k["time"]))
     if "max_stretch" in cfg:
         print("tears: %d stretched triangles removed" % b.remove_torn(cfg["max_stretch"], cfg.get("stretch_frames", 10)))
+    f = cfg["face"]
+    if f.get("lids") or f.get("mouth_overlay"):
+        names = b.j["meshes"][b.j["nodes"][b.mesh_node]["mesh"]]["extras"]["targetNames"]
+        print("eyelids and mouth opening:", face_overlays.add(b, f, names, b.base_colour()))
     b.save(cfg["output"])
     meta["height"] = round(float(b.world[:, 1].max() - b.world[:, 1].min()), 3)
     meta["facing"] = "+Z"
