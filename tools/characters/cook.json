@@ -46,5 +46,15 @@
     "eye_half_height": 0.007,
     "eye_half_width": 0.013,
     "eye_depth": 0.03
+  },
+  "hold": {
+    "idle": {
+      "length": 4.0,
+      "breathe": {
+        "Spine01": 1.2,
+        "Spine02": 0.8
+      },
+      "time": 0.0
+    }
   }
 }

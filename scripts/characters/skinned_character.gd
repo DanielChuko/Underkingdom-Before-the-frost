@@ -24,15 +24,18 @@ extends Node3D
 ##                                      shown only while one of "clips" plays
 ##   "work_clip": "work"                optional: played when he has stood still
 ##                                      a moment outside dialogue (the cook)
-##   "shield": "shield_sun_bend"        optional: carried on the left forearm
+##   "shield": "shield_sun_bend"        optional: gripped in the left hand
+##   "shield_grip": [0.05, 0.08]        shield centre below the wrist, and in
+##                                      front of the fist, in metres
 ##   "sword": true                      optional: sheathed on the left hip
 ##   "sword_belt": [0.02, 0.17]         belt height above the hips bone, and
 ##                                      half-width of the waist, for the sword
 ## The sword and shield are the same pieces humanoid.gd builds, so the
 ## kingdom's arms on the shield are unchanged; they follow the hips and left
-## forearm bones (see _Prop).
+## hand bones (see _Prop).
 
 const HumanoidScript := preload("res://scripts/characters/humanoid.gd")
+const H := preload("res://scripts/world/heraldry.gd")
 const SEAT_HEIGHT := 0.6  # top of the throne's cushion, as in humanoid.gd
 const BLEND := 0.35
 
@@ -245,18 +248,29 @@ func _build_equipment() -> void:
 	# humanoid.gd's frame is this node's: -Z forward, the left hand on -X.
 	var hips_holder := _Prop.new(self, _skeleton, hips, Basis())
 	maker.pelvis = hips_holder.node
-	# The shield hangs from the elbow as if the forearm pointed straight down;
-	# in the model's A-pose rest that frame is turned onto the forearm.
-	var elbow := _Prop.bone_rest(self, _skeleton, fore).origin
-	var along := (_Prop.bone_rest(self, _skeleton, hand).origin - elbow).normalized()
-	var elbow_holder := _Prop.new(self, _skeleton, fore, Basis(Quaternion(Vector3.DOWN, along)))
-	maker.l_elbow = elbow_holder.node
 	if look.has("sword"):
 		var belt = look.get("sword_belt", [0.02, 0.17])
 		maker._build_sword(float(belt[0]), float(belt[1]))
-	maker._build_shield()
 	maker.free()
-	_equipment = [hips_holder, elbow_holder]
+	_equipment = [hips_holder]
+	var design := str(look.get("shield", ""))
+	if design == "":
+		return
+	# The shield is gripped: it rides on the hand bone, in a frame where the
+	# forearm points straight down (in the A-pose rest that frame is turned
+	# onto the forearm), its centre over the fist and pushed out along its
+	# face so the hand is hidden behind it. "shield_grip": [down past the
+	# wrist, out in front of the fist], metres.
+	var wrist := _Prop.bone_rest(self, _skeleton, hand).origin
+	var along := (wrist - _Prop.bone_rest(self, _skeleton, fore).origin).normalized()
+	var hand_holder := _Prop.new(self, _skeleton, hand, Basis(Quaternion(Vector3.DOWN, along)))
+	var grip = look.get("shield_grip", [0.05, 0.08])
+	# Face out to his left and forward, as humanoid.gd carries it.
+	var face := Vector3(-0.72, 0.0, -0.69).normalized()
+	var centre := Vector3(0.0, -float(grip[0]), 0.0) + face * float(grip[1])
+	# Carried shields are darker and duller than the display ones in the hall.
+	H.shield(hand_holder.node, centre, face, design, 0.66, Color(0.5, 0.46, 0.43))
+	_equipment.append(hand_holder)
 
 
 ## A node that rides on one bone. Positions are taken with the bone's scale

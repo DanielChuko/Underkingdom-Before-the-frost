@@ -234,6 +234,53 @@ class Builder:
         self.j.setdefault("animations", []).append(out)
         return float(ins.max())
 
+    def hold_clip(self, name, cfg):
+        """Turns a clip into one held pose with slow breathing.
+
+        Meshy's library idle looks round over the shoulder; a guard should
+        stand still. The pose is the clip's frame where the head faces most
+        nearly straight ahead (or cfg["time"]); `breathe` maps bone names to
+        degrees of a slow pitch about the bone's own X axis."""
+        anim = next(a for a in self.j["animations"] if a["name"] == name)
+        b = bytes(self.bin)
+        ts = R.acc(self.j, b, anim["samplers"][0]["input"])[:, 0]
+        head = self.names.index("Head")
+        if "time" in cfg:
+            t = float(cfg["time"])
+        else:
+            best = None
+            for tt in np.linspace(ts[0], ts[-1], 60):
+                W = R.world_mats(self.j, R.sample(self.j, b, anim, tt))
+                fwd = W[head][:3, :3] @ np.array([0.0, 0.0, 1.0])
+                hips = W[self.names.index("Hips")][:3, :3] @ np.array([0.0, 0.0, 1.0])
+                yaw = abs(np.arctan2(fwd[0], fwd[2]) - np.arctan2(hips[0], hips[2]))
+                if best is None or yaw < best[0]:
+                    best = (yaw, tt)
+            t = best[1]
+        pose = R.sample(self.j, b, anim, t)
+        length = float(cfg.get("length", 4.0))
+        breathe = cfg.get("breathe", {})
+        keys = np.array([0.0, length * 0.5, length], np.float32)
+        out = {"name": name, "channels": [], "samplers": []}
+        for node, paths in pose.items():
+            for path, v in paths.items():
+                vals = np.array([v, v, v], np.float32)
+                bone = self.names[node]
+                if path == "rotation" and bone in breathe:
+                    a = np.radians(float(breathe[bone])) * 0.5
+                    dq = np.array([np.sin(a * 0.5), 0.0, 0.0, np.cos(a * 0.5)])
+                    x1, y1, z1, w1 = v
+                    x2, y2, z2, w2 = dq
+                    mid = np.array([w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2, w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
+                                    w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2, w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2])
+                    vals[1] = mid / np.linalg.norm(mid)
+                out["samplers"].append({"input": self._add(keys, 5126, "SCALAR", minmax=True),
+                                        "output": self._add(vals, 5126, "VEC4" if path == "rotation" else "VEC3"),
+                                        "interpolation": "LINEAR"})
+                out["channels"].append({"sampler": len(out["samplers"]) - 1, "target": {"node": node, "path": path}})
+        self.j["animations"][self.j["animations"].index(anim)] = out
+        return t
+
     # --- 4. tears ----------------------------------------------------------------------
     def remove_torn(self, max_stretch, frames):
         """Drops triangles that stretch far beyond their rest size in any clip.
@@ -374,6 +421,8 @@ def main():
     print("face shapes (vertices moved):", b.face(cfg["face"]))
     for name, f in cfg["clips"].items():
         print("clip %-9s %5.2f s  <- %s" % (name, b.add_clip(base + f, name), f))
+    for name, hold in cfg.get("hold", {}).items():
+        print("held %-9s at %.2f s of the original clip, with breathing" % (name, b.hold_clip(name, hold)))
     meta = {"clips": list(cfg["clips"]), "face_shapes": cfg["face"]["shapes"]}
     seat = cfg.get("seated")
     if seat:
