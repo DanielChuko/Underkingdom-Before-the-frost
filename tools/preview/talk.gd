@@ -36,7 +36,7 @@ func _ready() -> void:
 	torch.position = Vector3(-1.0, 2.3, -1.2)
 	add_child(torch)
 	var cam := Camera3D.new()
-	cam.fov = 40.0
+	cam.fov = 22.0
 	add_child(cam)
 	cam.make_current()
 	for look_id in (args.get("looks", "king_regent") as String).split(","):
@@ -46,13 +46,14 @@ func _ready() -> void:
 		body.look_at_camera = false
 		for i in 4:
 			await get_tree().process_frame
-		var head_y: float = body.head.global_position.y + 0.08 if body.head else 1.65
-		# The game's characters face -Z.
-		cam.position = Vector3(0.12, head_y + 0.02, -0.85)
-		cam.look_at(Vector3(0.0, head_y - 0.02, 0.0), Vector3.UP)
 		body.speak(frames * step + 1.0, "A line of dialogue.")
 		for f in frames:
 			await get_tree().create_timer(step).timeout
+			# Follow the face (the game's characters face -Z).
+			var face: Vector3 = body.head.global_position + Vector3(0, 0.07, -0.05) if body.head else Vector3(0, 1.7, 0)
+			cam.position = face + Vector3(0.1, 0.02, -0.7)
+			cam.look_at(face, Vector3.UP)
+			await get_tree().process_frame
 			var img := get_viewport().get_texture().get_image()
 			img.save_png(out.path_join("%s_%02d.png" % [look_id, f]))
 		print("saved ", look_id)
