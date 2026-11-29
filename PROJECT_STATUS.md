@@ -18,6 +18,10 @@ _Last updated: 2026-11-28 by Claude (developer)._
 - **Branches:** all work is in a stack of open pull requests, #1 to #9, none merged into `main` yet (`main` holds only the initial commit). The newest game code is on `claude/dark-castle` (PR #9). This shared-workflow work is on `claude/project-thread-uhbbc9`, stacked on top of it.
 - **Characters today:** the king, the guards and the cook are DanielC's own static models (made of separate parts, with face blend shapes) carried on a skeleton built in code (`scripts/characters/humanoid.gd`). Their walking, sitting, turning, gestures and head turns are procedural; their faces talk and blink from the blend-shape clips in the models.
 
+
+## Subtitles (2026-11-29)
+Every dialogue subtitle now uses DanielC's scenario word for word, so DanielC's voice recordings and the subtitles match.
+
 ## Current focus
 
 Replace the king with the **Crimson Regent**, a realistic model generated in Meshy, with natural standing, walking, sitting, talking and blinking, and keep every bit of the king's dialogue and behaviour. Then do the guards and the cook the same way. The plan is in `docs/MESHY_WORKFLOW.md`; the ordered task list is in `NEXT_TASKS.md`.

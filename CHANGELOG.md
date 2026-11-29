@@ -2,6 +2,13 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-11-29: Subtitles match DanielC's scenario word for word (`claude/project-thread-widb68`)
+- Why they differed: when the prelude was first built (PR 1), the scenario's lines were copy-edited for grammar and flow (for example "I have been noted about your arrival from the guards. I fear that you're enjoying your stay?" became "The guards told me of your arrival. I trust you're enjoying your stay?"). DanielC then recorded the voices by reading the scenario itself, so the voiced king lines no longer matched the subtitles.
+- Every scripted line in `data/dialogue/gate_guard.json`, `king_prelude.json` and `king_act1.json` now uses the scenario's own words. Only spelling slips were fixed: fare -> fear (the recording says "fear"), baring -> bearing, starts -> stars, front -> frost, though -> thought, rid up -> rid us, Eye -> Aye, derestriction -> disposal (DanielC confirmed, as was parole -> peril), parole -> peril, plus apostrophes. Grammar is kept as written.
+- The gate guard's shout stays "Open the gate!" (singular), as it is heard in the recording.
+- Checked by transcribing all 18 voice clips with Whisper (small.en) and comparing them with the new subtitles. Lines the scenario doesn't have (the second gate choice with the University's seal, the king's directions to the dig site, his after-briefing remark) are unchanged.
+- No gameplay changes; only the `text` fields changed (voice paths, choices and flow untouched).
+
 ## 2026-11-29: Table knives, Casimir's study and the sigil painting (`claude/project-thread-kol71s`)
 - Built on the guard/cook branch (PR 14) with the throne and hall branch (PR 13) merged in, so it carries everything in DanielC's game folder.
 - **Feast tables:** each table knife now lies to the right of its plate as the diner sees it, handle toward the diner and tip toward the middle of the table (DanielC asked; before, they lay across the bottom of the plate). The tankards moved a little further right so they don't touch the knives. Checked in a Godot render.
