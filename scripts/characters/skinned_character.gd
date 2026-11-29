@@ -25,6 +25,9 @@ extends Node3D
 ##   "work_clip": "work"                optional: played when he has stood still
 ##                                      a moment outside dialogue (the cook)
 ##   "shield": "shield_sun_bend"        optional: gripped in the left hand
+##   "closed_hands": ["handClose_R"]    optional: hands curled into a fist to
+##                                      hold something (a shield closes the
+##                                      left hand on its own)
 ##   "shield_grip": [0.05, 0.08]        shield centre below the wrist, and in
 ##                                      front of the fist, in metres
 ##   "sword": true                      optional: sheathed on the left hip
@@ -105,6 +108,7 @@ func build(look_id: String) -> void:
 		var mi := node as MeshInstance3D
 		if mi.mesh != null and mi.mesh.get_blend_shape_count() > 0:
 			_face_mi = mi
+	_close_hands()
 	if _anim != null:
 		var loops := ["idle", "walk", "run", "talk_1", "talk_2", "talk_3", "sit_idle", "sit_talk"]
 		loops.append(_stand_idle)
@@ -229,6 +233,22 @@ func _update_head(delta: float) -> void:
 			if absf(a) < 1.9:
 				yaw = clampf(a, -1.0, 1.0)
 	_head_look.yaw = lerpf(_head_look.yaw, yaw, clampf(delta * 3.0, 0.0, 1.0))
+
+
+## Curls the fingers of a hand that holds something into a fist, using the
+## handClose_L / handClose_R blend shapes the build tool adds (Meshy's rig has
+## no finger bones). A shield closes the left hand; "closed_hands" in the
+## look lists others, e.g. ["handClose_R"] for a drawn sword.
+func _close_hands() -> void:
+	if _face_mi == null:
+		return
+	var shapes: Array = look.get("closed_hands", []).duplicate()
+	if str(look.get("shield", "")) != "" and not shapes.has("handClose_L"):
+		shapes.append("handClose_L")
+	for shape in shapes:
+		var i := _face_mi.find_blend_shape_by_name(str(shape))
+		if i >= 0:
+			_face_mi.set_blend_shape_value(i, 1.0)
 
 
 # --- Equipment (sword and shield) ---------------------------------------------------

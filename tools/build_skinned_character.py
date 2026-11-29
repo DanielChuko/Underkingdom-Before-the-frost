@@ -197,20 +197,66 @@ class Builder:
             d[:, 2] += 0.002 * m
         shapes["eyeBlink"] = d
 
+        names = list(f["shapes"])
+        for name, delta in getattr(self, "extra_shapes", {}).items():
+            shapes[name] = delta
+            names.append(name)
         targets = []
-        for name in f["shapes"]:
+        for name in names:
             dm = self._to_mesh_space(shapes[name]).astype(np.float32)
             targets.append({"POSITION": self._add(dm, 5126, "VEC3", 34962, minmax=True)})
         self.prim["targets"] = targets
         mesh = self.j["meshes"][self.j["nodes"][self.mesh_node]["mesh"]]
         mesh["weights"] = [0.0] * len(targets)
-        mesh.setdefault("extras", {})["targetNames"] = list(f["shapes"])
+        mesh.setdefault("extras", {})["targetNames"] = names
         out = {}
         for k, v in shapes.items():
             moved = np.linalg.norm(v, axis=1) > 1e-4
             box = (np.round(p[moved].min(0), 3).tolist(), np.round(p[moved].max(0), 3).tolist()) if moved.any() else None
             out[k] = (int(moved.sum()), box)
         return out
+
+    # --- 2b. closed hands -------------------------------------------------------------
+    def hand_shapes(self, cfg):
+        """Adds handClose_L / handClose_R: the fingers curl into a fist.
+
+        Meshy's rig has no finger bones, so the fist is a blend shape. The
+        hand's long axis runs from the wrist to the fingertips; its palm faces
+        the body in the A-pose. Each finger vertex past a knuckle line turns
+        toward the palm about three hinges (knuckle, middle, tip joints),
+        applied tip first so the joints fold in a chain."""
+        out = {}
+        p = self.world
+        for side, name in (("Left", "handClose_L"), ("Right", "handClose_R")):
+            wrist = self.joint_pos[side + "Hand"]
+            w = (self.jw * (self.ji == self.slot[side + "Hand"])).sum(1)
+            on = w > 0.05
+            fore = wrist - self.joint_pos[side + "ForeArm"]
+            s0 = (p[on] - wrist) @ (fore / np.linalg.norm(fore))
+            tips = p[on][s0 > np.percentile(s0, 90)].mean(0)
+            axis = (tips - wrist) / np.linalg.norm(tips - wrist)
+            length = float(np.percentile((p[on] - wrist) @ axis, 99))
+            c = p[on & (w > 0.5)] - p[on & (w > 0.5)].mean(0)
+            normal = np.linalg.svd(c, full_matrices=False)[2][2]
+            normal -= axis * (normal @ axis)
+            normal /= np.linalg.norm(normal)
+            # The palm faces the body's middle and down in the A-pose.
+            if normal @ np.array([-np.sign(wrist[0]), -1.0, 0.0]) < 0:
+                normal = -normal
+            k = np.cross(axis, normal)
+            k /= np.linalg.norm(k)
+            s = (p - wrist) @ axis
+            d = p.copy()
+            for frac, deg in reversed(list(zip(cfg.get("hinges", [0.5, 0.68, 0.84]), cfg.get("degrees", [70, 80, 45])))):
+                h = frac * length
+                ang = np.radians(deg) * smooth(h - 0.006, h + 0.006, s) * np.clip(w, 0, 1) * on
+                o = wrist + axis * h
+                v = d - o
+                cos, sin = np.cos(ang)[:, None], np.sin(ang)[:, None]
+                d = o + v * cos + np.cross(k, v) * sin + k * (v @ k)[:, None] * (1 - cos)
+            out[name] = d - p
+        self.extra_shapes = out
+        return {n: int((np.linalg.norm(v, axis=1) > 1e-4).sum()) for n, v in out.items()}
 
     # --- 3. clips --------------------------------------------------------------------
     def add_clip(self, path, name):
@@ -418,6 +464,8 @@ def main():
         b.j["animations"] = []
     if "cloth" in cfg:
         print("cloth repair: %d vertices handed from the arms to the torso" % b.fix_cloth(cfg["cloth"]))
+    if "hands" in cfg:
+        print("hand shapes (vertices moved):", b.hand_shapes(cfg["hands"]))
     print("face shapes (vertices moved):", b.face(cfg["face"]))
     for name, f in cfg["clips"].items():
         print("clip %-9s %5.2f s  <- %s" % (name, b.add_clip(base + f, name), f))
