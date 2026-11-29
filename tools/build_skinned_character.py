@@ -186,7 +186,9 @@ class Builder:
             low = ey - f["eye_half_height"]
             top = ey + f["eye_half_height"] * 2.2
             lateral = np.exp(-((p[:, 0] - ex) ** 2) / (2 * f["eye_half_width"] ** 2))
-            front = p[:, 2] > ez - 0.025
+            # "eye_depth" stops at the face, so a helmet brim in front of
+            # the eyes stays put.
+            front = (p[:, 2] > ez - 0.025) & (p[:, 2] < ez + f.get("eye_depth", 1.0))
             band = (p[:, 1] > low) & (p[:, 1] < top + 0.012)
             squash = low + (p[:, 1] - low) * 0.1  # everything above the lower lid collapses onto it
             fade = 1 - smooth(top, top + 0.012, p[:, 1])
@@ -195,15 +197,66 @@ class Builder:
             d[:, 2] += 0.002 * m
         shapes["eyeBlink"] = d
 
+        names = list(f["shapes"])
+        for name, delta in getattr(self, "extra_shapes", {}).items():
+            shapes[name] = delta
+            names.append(name)
         targets = []
-        for name in f["shapes"]:
+        for name in names:
             dm = self._to_mesh_space(shapes[name]).astype(np.float32)
             targets.append({"POSITION": self._add(dm, 5126, "VEC3", 34962, minmax=True)})
         self.prim["targets"] = targets
         mesh = self.j["meshes"][self.j["nodes"][self.mesh_node]["mesh"]]
         mesh["weights"] = [0.0] * len(targets)
-        mesh.setdefault("extras", {})["targetNames"] = list(f["shapes"])
-        return {k: int((np.linalg.norm(v, axis=1) > 1e-4).sum()) for k, v in shapes.items()}
+        mesh.setdefault("extras", {})["targetNames"] = names
+        out = {}
+        for k, v in shapes.items():
+            moved = np.linalg.norm(v, axis=1) > 1e-4
+            box = (np.round(p[moved].min(0), 3).tolist(), np.round(p[moved].max(0), 3).tolist()) if moved.any() else None
+            out[k] = (int(moved.sum()), box)
+        return out
+
+    # --- 2b. closed hands -------------------------------------------------------------
+    def hand_shapes(self, cfg):
+        """Adds handClose_L / handClose_R: the fingers curl into a fist.
+
+        Meshy's rig has no finger bones, so the fist is a blend shape. The
+        hand's long axis runs from the wrist to the fingertips; its palm faces
+        the body in the A-pose. Each finger vertex past a knuckle line turns
+        toward the palm about three hinges (knuckle, middle, tip joints),
+        applied tip first so the joints fold in a chain."""
+        out = {}
+        p = self.world
+        for side, name in (("Left", "handClose_L"), ("Right", "handClose_R")):
+            wrist = self.joint_pos[side + "Hand"]
+            w = (self.jw * (self.ji == self.slot[side + "Hand"])).sum(1)
+            on = w > 0.05
+            fore = wrist - self.joint_pos[side + "ForeArm"]
+            s0 = (p[on] - wrist) @ (fore / np.linalg.norm(fore))
+            tips = p[on][s0 > np.percentile(s0, 90)].mean(0)
+            axis = (tips - wrist) / np.linalg.norm(tips - wrist)
+            length = float(np.percentile((p[on] - wrist) @ axis, 99))
+            c = p[on & (w > 0.5)] - p[on & (w > 0.5)].mean(0)
+            normal = np.linalg.svd(c, full_matrices=False)[2][2]
+            normal -= axis * (normal @ axis)
+            normal /= np.linalg.norm(normal)
+            # The palm faces the body's middle and down in the A-pose.
+            if normal @ np.array([-np.sign(wrist[0]), -1.0, 0.0]) < 0:
+                normal = -normal
+            k = np.cross(axis, normal)
+            k /= np.linalg.norm(k)
+            s = (p - wrist) @ axis
+            d = p.copy()
+            for frac, deg in reversed(list(zip(cfg.get("hinges", [0.5, 0.68, 0.84]), cfg.get("degrees", [70, 80, 45])))):
+                h = frac * length
+                ang = np.radians(deg) * smooth(h - 0.006, h + 0.006, s) * np.clip(w, 0, 1) * on
+                o = wrist + axis * h
+                v = d - o
+                cos, sin = np.cos(ang)[:, None], np.sin(ang)[:, None]
+                d = o + v * cos + np.cross(k, v) * sin + k * (v @ k)[:, None] * (1 - cos)
+            out[name] = d - p
+        self.extra_shapes = out
+        return {n: int((np.linalg.norm(v, axis=1) > 1e-4).sum()) for n, v in out.items()}
 
     # --- 3. clips --------------------------------------------------------------------
     def add_clip(self, path, name):
@@ -226,6 +279,53 @@ class Builder:
                                     "target": {"node": self.names.index(target), "path": ch["target"]["path"]}})
         self.j.setdefault("animations", []).append(out)
         return float(ins.max())
+
+    def hold_clip(self, name, cfg):
+        """Turns a clip into one held pose with slow breathing.
+
+        Meshy's library idle looks round over the shoulder; a guard should
+        stand still. The pose is the clip's frame where the head faces most
+        nearly straight ahead (or cfg["time"]); `breathe` maps bone names to
+        degrees of a slow pitch about the bone's own X axis."""
+        anim = next(a for a in self.j["animations"] if a["name"] == name)
+        b = bytes(self.bin)
+        ts = R.acc(self.j, b, anim["samplers"][0]["input"])[:, 0]
+        head = self.names.index("Head")
+        if "time" in cfg:
+            t = float(cfg["time"])
+        else:
+            best = None
+            for tt in np.linspace(ts[0], ts[-1], 60):
+                W = R.world_mats(self.j, R.sample(self.j, b, anim, tt))
+                fwd = W[head][:3, :3] @ np.array([0.0, 0.0, 1.0])
+                hips = W[self.names.index("Hips")][:3, :3] @ np.array([0.0, 0.0, 1.0])
+                yaw = abs(np.arctan2(fwd[0], fwd[2]) - np.arctan2(hips[0], hips[2]))
+                if best is None or yaw < best[0]:
+                    best = (yaw, tt)
+            t = best[1]
+        pose = R.sample(self.j, b, anim, t)
+        length = float(cfg.get("length", 4.0))
+        breathe = cfg.get("breathe", {})
+        keys = np.array([0.0, length * 0.5, length], np.float32)
+        out = {"name": name, "channels": [], "samplers": []}
+        for node, paths in pose.items():
+            for path, v in paths.items():
+                vals = np.array([v, v, v], np.float32)
+                bone = self.names[node]
+                if path == "rotation" and bone in breathe:
+                    a = np.radians(float(breathe[bone])) * 0.5
+                    dq = np.array([np.sin(a * 0.5), 0.0, 0.0, np.cos(a * 0.5)])
+                    x1, y1, z1, w1 = v
+                    x2, y2, z2, w2 = dq
+                    mid = np.array([w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2, w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
+                                    w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2, w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2])
+                    vals[1] = mid / np.linalg.norm(mid)
+                out["samplers"].append({"input": self._add(keys, 5126, "SCALAR", minmax=True),
+                                        "output": self._add(vals, 5126, "VEC4" if path == "rotation" else "VEC3"),
+                                        "interpolation": "LINEAR"})
+                out["channels"].append({"sampler": len(out["samplers"]) - 1, "target": {"node": node, "path": path}})
+        self.j["animations"][self.j["animations"].index(anim)] = out
+        return t
 
     # --- 4. tears ----------------------------------------------------------------------
     def remove_torn(self, max_stretch, frames):
@@ -293,6 +393,39 @@ class Builder:
         vals = np.frombuffer(bytes(self.bin[off:off + a["count"] * 12]), np.float32).reshape(-1, 3) + shift
         self.bin[off:off + a["count"] * 12] = vals.astype(np.float32).tobytes()
         return ref
+
+    def centre_hips(self, clips, ref_clip="idle"):
+        """Keeps standing clips in place: moves each clip's root sideways so
+        its average hip position (seen from above) is where `ref_clip` has it.
+
+        Some Meshy clips are recorded off the origin; the guard's talk_3 had
+        the hips 0.65 m to one side, so the guard jumped aside every time it
+        started that talk clip. Height is left alone."""
+        b = bytes(self.bin)
+        hips = self.names.index("Hips")
+        parent = next(i for i, n in enumerate(self.j["nodes"]) if hips in n.get("children", []))
+        to_local = np.linalg.inv(R.world_mats(self.j, {})[parent][:3, :3])
+
+        def track(name):
+            anim = next(a for a in self.j["animations"] if a["name"] == name)
+            ch = next(c for c in anim["channels"] if c["target"]["node"] == hips and c["target"]["path"] == "translation")
+            s = anim["samplers"][ch["sampler"]]
+            tmax = float(R.acc(self.j, b, s["input"]).max())
+            pts = [R.world_mats(self.j, R.sample(self.j, b, anim, t))[hips][:3, 3] for t in np.linspace(0, tmax, 24)]
+            return s, np.mean(pts, 0)
+
+        ref = track(ref_clip)[1]
+        moved = {}
+        for name in clips:
+            s, mean = track(name)
+            shift_w = np.array([ref[0] - mean[0], 0.0, ref[2] - mean[2]])
+            a = self.j["accessors"][s["output"]]
+            bv = self.j["bufferViews"][a["bufferView"]]
+            off = bv.get("byteOffset", 0) + a.get("byteOffset", 0)
+            vals = np.frombuffer(bytes(self.bin[off:off + a["count"] * 12]), np.float32).reshape(-1, 3) + to_local @ shift_w
+            self.bin[off:off + a["count"] * 12] = vals.astype(np.float32).tobytes()
+            moved[name] = round(float(np.linalg.norm(shift_w)), 3)
+        return moved
 
     # --- 6. hand reach -----------------------------------------------------------
     def reach(self, cfg):
@@ -559,9 +692,15 @@ def main():
         b.j["animations"] = []
     if "cloth" in cfg:
         print("cloth repair: %d vertices handed from the arms to the torso" % b.fix_cloth(cfg["cloth"]))
+    if "hands" in cfg:
+        print("hand shapes (vertices moved):", b.hand_shapes(cfg["hands"]))
     print("face shapes (vertices moved):", b.face(cfg["face"]))
     for name, f in cfg["clips"].items():
         print("clip %-9s %5.2f s  <- %s" % (name, b.add_clip(base + f, name), f))
+    for name, hold in cfg.get("hold_still", {}).items():
+        print("held %-9s at %.2f s of the original clip, with breathing" % (name, b.hold_clip(name, hold)))
+    if "centre_hips" in cfg:
+        print("hips recentred (metres moved):", b.centre_hips(cfg["centre_hips"]))
     meta = {"clips": list(cfg["clips"]), "face_shapes": cfg["face"]["shapes"]}
     seat = cfg.get("seated")
     if seat:

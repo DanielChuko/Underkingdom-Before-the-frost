@@ -2,6 +2,25 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-11-29: Guards no longer jump aside when they start talking (`claude/project-thread-q47oqu`)
+- Cause: the guard's third Meshy talk clip (`talk_3`, "stand and chat") was recorded with the hips 0.57 m off to one side. Talking picks one of three talk clips at random, so a guard sometimes slid sideways out of place for the length of the line and back. Nothing in the voice or dialogue code moved the NPC.
+- New `"centre_hips"` step in `build_skinned_character.py`: listed clips are shifted (seen from above, height untouched) so their average hip position matches the idle. Used for the guard's and cook's talk clips; it moved the guard's `talk_3` by 0.57 m, the others by 1 cm or less.
+- Checked the clip data of the cook and the king: their talk clips stay within 2 cm of the idle, so they did not have the jump. No credits, no code changes.
+
+## 2026-11-29: Guard fixes from DanielC's playtest (`claude/project-thread-q47oqu`)
+- Guards stood looking back over their shoulder: Meshy's library idle looks round. The idle is now held on its first, front-facing frame with slow breathing (new `"hold_still"` step in `build_skinned_character.py`, used for the guard and the cook). No credits.
+- The shield floated beside the hand. It now rides on the left hand bone, centred over the fist and pushed out in front of it, so the hand is hidden behind it as if gripping (`"shield_grip"` in the look tunes it).
+- Fixed a load error after the merge with the king's goblet code (two variables named `_props`).
+- Checked in a real Godot 4.3 run in the cloud (xvfb, OpenGL): riding on the hand bone turned the shield flat, because the hand's own twist differs between rest and the idle. It rides on the forearm again, centred past the wrist over the closed fist; the render shows it upright with the fist behind it. The body no longer needs the Dialogue autoload to compile (looked up at run time).
+- Closed hands: Meshy's rig has no finger bones, so the build tool now adds `handClose_L` and `handClose_R` blend shapes that curl the fingers into a fist (new `"hands"` step, used for the guard and cook). A guard's shield hand closes on its own; any look can list `"closed_hands"` (for example `["handClose_R"]` for a drawn sword, or the king's goblet hand once his model is rebuilt with the step).
+
+## 2026-11-28: Meshy guard and cook, on trial (`claude/project-thread-q47oqu`)
+- Meshy, 125 credits approved by DanielC: for each of the guard (from `weathered_medieval_guard_in_chainmail.png`) and the cook (from `Cook.png`) an A-pose reference made from DanielC's image (image-to-image, 9; the guard without weapons), a textured model (image-to-3D, 4K, 30), remesh to about 51k triangles (5), rig (5; guard 1.82 m with helmet, cook 1.76 m with cap; walk and run included) and clips at 3 each. Guard: `idle`, `talk_1` (right hand open), `talk_2` (hands open), `talk_3` (stand and chat). Cook: `idle`, `talk_1` (hands open), `talk_2` (right hand open), `talk_3` (hand on hip), `work` (bends over and picks something up; Meshy has no stirring or chopping clip).
+- Built with `tools/build_skinned_character.py` (configs `tools/characters/guard.json`, `cook.json`) into `assets/models/meshy/guard/guard.glb` and `assets/models/meshy/cook/cook.glb`, with face shapes; blinking checked in renders. The build tool's eyelid shape now has an `eye_depth` limit so the guard's helmet brim doesn't blink with his eyes, and it prints where each face shape moved vertices.
+- `skinned_character.gd`: looks can carry `"sword"` and `"shield"` like the old guards. The same sword and kingdom shield `humanoid.gd` builds now ride on the hips and left forearm bones of the skinned model. Optional `"work_clip"` plays when the character has stood still outside dialogue.
+- New looks `guard_meshy`, `guard_patrol_meshy`, `gate_guard_meshy` (same shields as before) and `cook_meshy`. Switches, all off by default: `GUARD_MESHY` and `COOK_MESHY` in `castle_builder.gd`, `GUARD_MESHY` in `gate_builder.gd`. With the Meshy cook on, he stands 7 s at each corner of his round (`patrol_pause`, new in `npc.gd`, default unchanged at 1.5 s) so his work clip plays.
+- No gameplay changes while the switches are off.
+
 ## 2026-11-29: The king closes his hand round the goblet (`claude/project-thread-qrg67o`)
 - New `grips` step in `build_skinned_character.py`: a hand-tuned blend shape (`handClose_L`, the same name the guards' `hands` step uses) that curls the fingers round a held item and turns the thumb in over them. Meshy's rig has no finger bones, so this is how a Meshy hand closes.
 - The goblet now sits in his fist: the stem runs through it, the base rests on his ring finger, the bowl sits above his forefinger. The `hold` step was re-run with the new grip, so the rim still meets his lips.

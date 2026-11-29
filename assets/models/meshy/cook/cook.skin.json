@@ -1,0 +1,18 @@
+{
+ "clips": [
+  "idle",
+  "walk",
+  "run",
+  "talk_1",
+  "talk_2",
+  "talk_3",
+  "work"
+ ],
+ "face_shapes": [
+  "jawOpen",
+  "mouthWide",
+  "eyeBlink"
+ ],
+ "height": 1.76,
+ "facing": "+Z"
+}

@@ -176,5 +176,48 @@
         ]
       }
     ]
+  },
+  "guard_meshy": {
+    "_comment": "Meshy kingdom guard (skinned model + clips), same sword and shield as the 'guard' look. Built by tools/build_skinned_character.py tools/characters/guard.json; see docs/MESHY_WORKFLOW.md.",
+    "skinned": "res://assets/models/meshy/guard/guard.glb",
+    "walk_speed": 1.2,
+    "sword": true,
+    "sword_belt": [
+      0.02,
+      0.17
+    ],
+    "shield": "shield_sun_bend",
+    "speech_style": "Talk_Normal"
+  },
+  "guard_patrol_meshy": {
+    "_comment": "Meshy kingdom guard (skinned model + clips), same sword and shield as the 'guard_patrol' look. Built by tools/build_skinned_character.py tools/characters/guard.json; see docs/MESHY_WORKFLOW.md.",
+    "skinned": "res://assets/models/meshy/guard/guard.glb",
+    "walk_speed": 1.2,
+    "sword": true,
+    "sword_belt": [
+      0.02,
+      0.17
+    ],
+    "shield": "shield_sun_pale",
+    "speech_style": "Talk_Normal"
+  },
+  "gate_guard_meshy": {
+    "_comment": "Meshy kingdom guard (skinned model + clips), same sword and shield as the 'gate_guard' look. Built by tools/build_skinned_character.py tools/characters/guard.json; see docs/MESHY_WORKFLOW.md.",
+    "skinned": "res://assets/models/meshy/guard/guard.glb",
+    "walk_speed": 1.2,
+    "sword": true,
+    "sword_belt": [
+      0.02,
+      0.17
+    ],
+    "shield": "shield_sun_bend",
+    "speech_style": "Talk_Normal"
+  },
+  "cook_meshy": {
+    "_comment": "Meshy castle cook (skinned model + clips). Built by tools/build_skinned_character.py tools/characters/cook.json; see docs/MESHY_WORKFLOW.md.",
+    "skinned": "res://assets/models/meshy/cook/cook.glb",
+    "walk_speed": 1.2,
+    "work_clip": "work",
+    "speech_style": "Talk_Normal"
   }
 }
