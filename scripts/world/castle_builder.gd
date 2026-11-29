@@ -20,6 +20,8 @@ const D := preload("res://scripts/world/decor.gd")
 const P := preload("res://scripts/world/props.gd")
 const F := preload("res://scripts/world/furniture.gd")
 const H := preload("res://scripts/world/heraldry.gd")
+const A := preload("res://scripts/world/architecture.gd")
+const ST := preload("res://scripts/world/study.gd")
 
 ## Which look the king uses: "king_regent" is the Meshy Crimson Regent
 ## (default since DanielC's playtest, 2026-11-28); "king" is the old rig.
@@ -28,6 +30,25 @@ const KING_LOOK := "king_regent"
 ## current rigs. The gate guard follows GateBuilder.GUARD_MESHY.
 const GUARD_MESHY := false
 const COOK_MESHY := false
+## What flanks the throne under the great shield: "banners" (hanging wall
+## banners, the default) or "standards" (the older flags on oak poles).
+const THRONE_FLAGS := "banners"
+## Castle stone: "meshy" (the wall and floor textures made from Meshy
+## reference images, tools/make_tileable.py) or "classic" (the older
+## generated stone_wall / flagstone textures).
+const CASTLE_SURFACES := "meshy"
+## Meshy stone pilasters, oak ceiling beams on corbels, an arched entrance and
+## lancet windows in the king's hall. false leaves the hall as it was.
+const HALL_ARCHITECTURE := true
+## Casimir's study corner: "polished" (the joined writing desk, carved chair,
+## leather-bound bookcase and the painted sigil in a moulded frame, from
+## scripts/world/study.gd) or "classic" (the supplied kitchen table and chair,
+## the plain shelf and the pixel painting).
+const STUDY := "polished"
+## Which throne stands in the king's hall. "regent" is the Meshy oak throne
+## sized to the Crimson Regent's sitting clips (seat 0.72 m, arms 0.86 m
+## apart); "royal" is the earlier supplied throne (kept as the fallback).
+const THRONE := "regent"
 const CORRIDOR_H := 4.0
 const CORRIDOR_C_H := 5.0
 const ROOM_H := 3.5
@@ -45,6 +66,7 @@ var entrance_doors
 var stone: Material
 var stone_dark: Material
 var floor_mat: Material
+var hall_floor_mat: Material
 var ceiling_mat: Material
 var wood: Material
 var wood_dark: Material
@@ -99,6 +121,15 @@ func _materials() -> void:
 	stone = D.stone()
 	stone_dark = S.get_material("stone_wall", Color(0.46, 0.44, 0.42), 1.6)
 	floor_mat = S.get_material("flagstone", Color(0.66, 0.63, 0.6), 3.0)
+	hall_floor_mat = S.get_material("flagstone", Color(0.7, 0.66, 0.62), 4.0)
+	if CASTLE_SURFACES == "meshy":
+		# One texture repeat covers about 3.5 m of wall (about a dozen
+		# courses) and 3 m of floor. The floor photo is cool grey, so it is
+		# warmed a little to sit with the torchlight.
+		stone = S.get_material("castle_wall", Color(0.9, 0.87, 0.83), 3.5)
+		stone_dark = S.get_material("castle_wall", Color(0.62, 0.6, 0.57), 2.2)
+		floor_mat = S.get_material("castle_floor", Color(0.86, 0.8, 0.72), 3.0)
+		hall_floor_mat = S.get_material("castle_floor", Color(0.9, 0.84, 0.76), 3.6)
 	ceiling_mat = S.get_material("wood_dark", Color(0.42, 0.4, 0.38), 2.5)
 	wood = D.wood()
 	wood_dark = D.wood_dark()
@@ -171,7 +202,7 @@ func _corridors() -> void:
 
 
 func _kings_hall() -> void:
-	G.floor_and_ceiling(root, 2.5, 22.5, -34.0, -58.0, HALL_H, S.get_material("flagstone", Color(0.7, 0.66, 0.62), 4.0), ceiling_mat)
+	G.floor_and_ceiling(root, 2.5, 22.5, -34.0, -58.0, HALL_H, hall_floor_mat, ceiling_mat)
 	G.wall(root, Vector2(2.35, -34), Vector2(22.65, -34), HALL_H, stone, [[12.5, 3.0, 3.4]])
 	G.wall(root, Vector2(2.35, -58), Vector2(22.65, -58), HALL_H, stone)
 	G.wall(root, Vector2(2.5, -34), Vector2(2.5, -58), HALL_H, stone)
@@ -185,23 +216,22 @@ func _kings_hall() -> void:
 	if not D.carpet(root, "royal", Vector3(12.5, 0, -45.0), 21.0, 2.4):
 		D.rug(root, Vector3(12.5, 0, -45.0), Vector2(2.6, 21.0), Color(0.6, 0.07, 0.08), Color(0.85, 0.62, 0.22))
 
-	# The great shield of the kingdom on the far wall, flanked by two
-	# standing flags.
+	# The great shield of the kingdom on the far wall, flanked by two long
+	# banners hanging from iron rods (or the older standing flags).
 	H.shield(root, Vector3(12.5, 5.8, -57.85), Vector3(0, 0, 1), "shield_sun_bend", 3.2)
-	H.standard(root, Vector3(8.0, 0, -57.35), 0.0, 1.6)
-	H.standard(root, Vector3(14.3, 0, -57.35), 0.0, 1.6)
+	if THRONE_FLAGS == "standards":
+		H.standard(root, Vector3(8.0, 0, -57.35), 0.0, 1.6)
+		H.standard(root, Vector3(14.3, 0, -57.35), 0.0, 1.6)
+	else:
+		# 1.6 m wide, about 3.9 m long: from 7.4 m down to about 3.5 m,
+		# clear of the throne, the braziers and the stair landing.
+		for x in [8.6, 16.4]:
+			H.banner(root, Vector3(x, 7.4, -57.85), Vector3(0, 0, 1), 1.6)
 
 	# Throne under the crest.
 	G.box(root, Vector3(2.0, 0.4, 1.8), Vector3(12.5, 0.2, -55.9), stone_dark)
-	# The supplied throne model faces +Z (down the hall). At 80% scale its
-	# cushion is 0.6 m high, which is humanoid.gd's SEAT_HEIGHT.
-	if D.model(root, "royal_throne", Vector3(12.5, 0.4, -55.85), 0.0, Vector3.ONE * 0.8) != null:
-		G.solid(root, Vector3(1.0, 0.6, 0.75), Vector3(12.5, 0.7, -55.8))
-		G.solid(root, Vector3(1.0, 1.9, 0.25), Vector3(12.5, 1.35, -56.15))
-	else:
-		F.throne(root, Vector3(12.5, 0.4, -55.95), PI, Color(0.42, 0.08, 0.1))
-	# A low cushioned footstool for the king's feet.
-	F.footstool(root, Vector3(12.5, 0.4, -55.28), PI, Color(0.42, 0.08, 0.1))
+	if not _throne_regent():
+		_throne_royal()
 
 	# The kingdom's banners on both side walls, hanging still.
 	for z in [-38.0, -44.0, -50.0]:
@@ -231,6 +261,9 @@ func _kings_hall() -> void:
 	G.box(root, Vector3(3.35, rise, 3.85), Vector3(20.675, rise * 0.5, -55.925), stone_dark)
 	G.box(root, Vector3(0.15, 1.0, 3.85), Vector3(19.075, rise + 0.5, -55.925), wood_dark)
 	_locked(Vector3(20.15, rise, -57.78), Vector3(1, 0, 0))
+
+	if HALL_ARCHITECTURE:
+		_hall_architecture()
 
 	# Light: two chandeliers and two braziers by the throne.
 	D.chandelier(root, Vector3(12.5, 6.2, -40.0), HALL_H)
@@ -278,12 +311,17 @@ func _player_room() -> void:
 		G.dust(root, Vector3(-4.5, 1.6, -7.0), Vector3(2.6, 1.3, 2.6), 90)
 
 	# Writing table with a lit candle, and a chair.
-	F.joined_table(root, Vector3(-2.6, 0, -9.3), Vector3(1.2, 0.78, 0.7))
-	P.candle_holder(root, Vector3(-2.3, 0.78, -9.45))
-	P.inkwell_and_quill(root, Vector3(-2.75, 0.78, -9.5))
-	P.book_stack(root, Vector3(-3.0, 0.78, -9.2), 3)
+	if STUDY == "polished":
+		ST.writing_desk(root, Vector3(-2.6, 0, -9.42), Vector3(1.2, 0.78, 0.62))
+		ST.papers(root, Vector3(-2.62, 0.78, -9.3), 0.1)
+		ST.chair(root, Vector3(-2.55, 0, -8.5), 0.08)
+	else:
+		F.joined_table(root, Vector3(-2.6, 0, -9.3), Vector3(1.2, 0.78, 0.7))
+		F.chair(root, Vector3(-2.55, 0, -8.45), 0.08)
+	P.candle_holder(root, Vector3(-2.3, 0.78, -9.55))
+	P.inkwell_and_quill(root, Vector3(-2.4, 0.78, -9.3) if STUDY == "polished" else Vector3(-2.75, 0.78, -9.5))
+	P.book_stack(root, Vector3(-3.0, 0.78, -9.35), 3)
 	G.light(root, Vector3(-2.3, 1.15, -9.2), Color(1.0, 0.75, 0.45), 1.2, 5.0, true, 0.12)
-	F.chair(root, Vector3(-2.55, 0, -8.45), 0.08)
 
 	# Mirror on the north wall.
 	G.box(root, Vector3(0.85, 1.45, 0.03), Vector3(-4.6, 1.6, -9.84), wood_dark, false)
@@ -295,20 +333,25 @@ func _player_room() -> void:
 	P.potted_flower(root, Vector3(-6.9, 0.72, -9.4), 0.0)
 	G.prop(root, Vector3(0.5, 0.9, 0.5), Vector3(-6.9, 0.85, -9.4), null, "Look at the flower", "A single flower, in full bloom.")
 
-	# Painting of a snowy mountain above the bed.
-	G.box(root, Vector3(1.25, 0.95, 0.04), Vector3(-5.6, 2.2, -4.17), wood_dark, false)
-	var painting := MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(1.1, 0.8)
-	painting.mesh = quad
-	var pm := StandardMaterial3D.new()
-	pm.albedo_texture = _mountain_texture()
-	pm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	painting.material_override = pm
-	painting.position = Vector3(-5.6, 2.2, -4.2)
-	painting.rotation.y = PI
-	root.add_child(painting)
-	G.prop(root, Vector3(1.25, 0.95, 0.2), Vector3(-5.6, 2.2, -4.25), null, "Look at the painting", "A painting of a snowy mountain.")
+	# Painting of the snowy peak with the sun over it (the kingdom's sigil)
+	# above the bed.
+	if STUDY == "polished":
+		ST.painting(root, Vector3(-5.6, 2.15, -4.15), PI, Vector2(1.04, 0.78), _mountain_texture())
+		G.prop(root, Vector3(1.3, 1.0, 0.2), Vector3(-5.6, 2.15, -4.25), null, "Look at the painting", "The sun rising over the snowy peak: the kingdom's arms, painted as a landscape.")
+	else:
+		G.box(root, Vector3(1.25, 0.95, 0.04), Vector3(-5.6, 2.2, -4.17), wood_dark, false)
+		var painting := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(1.1, 0.8)
+		painting.mesh = quad
+		var pm := StandardMaterial3D.new()
+		pm.albedo_texture = _mountain_texture()
+		pm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		painting.material_override = pm
+		painting.position = Vector3(-5.6, 2.2, -4.2)
+		painting.rotation.y = PI
+		root.add_child(painting)
+		G.prop(root, Vector3(1.25, 0.95, 0.2), Vector3(-5.6, 2.2, -4.25), null, "Look at the painting", "A painting of a snowy mountain.")
 
 
 func _kitchen() -> void:
@@ -524,12 +567,15 @@ func _dressing() -> void:
 			P.apple(root, Vector3(tx + cos(a) * 0.045, 0.83, -40.6 + sin(a) * 0.045), Color(0.72, 0.1, 0.08) if i % 2 else Color(0.55, 0.65, 0.15))
 		P.item(root, "grapes", Vector3(tx, 0.86, -40.6), 0.4)
 		# Tankards and table knives at the places, plums and a platter of
-		# drumsticks between the candles.
+		# drumsticks between the candles. Each knife lies to the right of its
+		# plate as the diner sees it, handle toward the diner and tip toward
+		# the middle of the table (the knife model's tip is its +x end). West
+		# diners face +x, so their right is +z; east diners face -x.
 		for i in 6:
 			var z := -38.5 - i * 1.4
-			P.item(root, "tankard_wood", Vector3(tx - 0.33, 0.8, z + 0.2), PI if i % 2 else 0.0)
-			P.item(root, "knife_table", Vector3(tx - 0.1, 0.8, z - 0.05), PI * 0.5)
-			P.item(root, "knife_table", Vector3(tx + 0.44, 0.8, z + 0.05), PI * 0.5)
+			P.item(root, "tankard_wood", Vector3(tx - 0.36, 0.8, z + 0.34), PI if i % 2 else 0.0)
+			P.item(root, "knife_table", Vector3(tx - 0.3, 0.8, z + 0.18), 0.0)
+			P.item(root, "knife_table", Vector3(tx + 0.3, 0.8, z - 0.18), PI)
 		for i in 3:
 			P.item(root, "plum", Vector3(tx + 0.12 + i * 0.05, 0.8, -41.2 + (i % 2) * 0.04))
 		P.item(root, "plate_ceramic", Vector3(tx, 0.8, -45.3))
@@ -545,7 +591,10 @@ func _dressing() -> void:
 	if not D.carpet(root, "side", Vector3(-4.4, 0, -7.0), 2.3, 1.4, PI * 0.5):
 		D.rug(root, Vector3(-4.4, 0, -7.0), Vector2(2.4, 1.7), Color(0.5, 0.12, 0.1), Color(0.75, 0.6, 0.3))
 	F.chest(root, Vector3(-5.07, 0, -4.75), -PI * 0.5, Vector3(0.95, 0.48, 0.5))
-	D.shelf(root, Vector3(-2.6, 0.75, -9.85), Vector3(0, 0, 1), 1.2, 2, 7)
+	if STUDY == "polished":
+		ST.bookcase(root, Vector3(-2.6, 1.32, -9.85), 0.0, 1.25, 2, 7)
+	else:
+		D.shelf(root, Vector3(-2.6, 0.75, -9.85), Vector3(0, 0, 1), 1.2, 2, 7)
 
 	# Kitchen: barrels, sacks, a crate and a shelf of jars.
 	D.barrel(root, Vector3(8.85, 0, -3.7), 0.9, true)
@@ -578,7 +627,7 @@ func _characters() -> void:
 		king.dialogue_id = "king_prelude"
 	else:
 		# Act 1: the king sits on his throne under the crest.
-		king = G.npc(root, NpcScript, "King", Vector3(12.5, 0.4, -55.95), PI, KING_LOOK)
+		king = G.npc(root, NpcScript, "King", _throne_seat, PI, KING_LOOK)
 		king.seated = true
 		king.dialogue_id = "king_act1"
 		king.done_flag = "act1_briefed"
@@ -593,6 +642,47 @@ func _characters() -> void:
 		cook.patrol_points = [Vector3(3.2, 0, -5.5), Vector3(7.8, 0, -5.5), Vector3(7.8, 0, -11.8), Vector3(3.2, 0, -11.8)]
 		npcs["cook"] = cook
 	npcs["king"] = king
+
+
+## Where the seated king's origin goes. The bodies put the hips 0.6 m above
+## their origin (SEAT_HEIGHT), so the origin sits that far below the seat.
+var _throne_seat := Vector3(12.5, 0.4, -55.95)
+
+
+## The Meshy oak throne (assets/models/props/throne_regent.glb, made by
+## tools/normalize_prop.py: faces +Z, feet at 0, seat top 0.72 m, inner arm
+## span 0.86 m, seat front 0.29 m ahead of centre). Returns false when the
+## model is missing or THRONE says otherwise.
+func _throne_regent() -> bool:
+	if THRONE != "regent":
+		return false
+	var pos := Vector3(12.5, 0.4, -55.85)
+	if D.model(root, "throne_regent", pos, 0.0) == null:
+		return false
+	# Seat, arms and back for the player to bump into.
+	G.solid(root, Vector3(1.24, 0.72, 0.62), pos + Vector3(0, 0.36, -0.03))
+	G.solid(root, Vector3(1.24, 1.9, 0.12), pos + Vector3(0, 0.95, -0.3))
+	# The Regent's seated clips put his hips 0.04 m ahead of the throne's
+	# centre; his feet rest on a low, wide footstool.
+	_throne_seat = pos + Vector3(0, 0.72 - 0.6, 0.04)
+	var stool := F.footstool(root, pos + Vector3(0, 0, 0.52), PI, Color(0.42, 0.08, 0.1))
+	stool.scale = Vector3(1.6, 0.7, 1.4)
+	return true
+
+
+## The earlier supplied throne (royal_throne.glb at 80%: cushion 0.6 m), or
+## the code-built one when that model is missing.
+func _throne_royal() -> void:
+	# The supplied throne model faces +Z (down the hall). At 80% scale its
+	# cushion is 0.6 m high, which is humanoid.gd's SEAT_HEIGHT.
+	if D.model(root, "royal_throne", Vector3(12.5, 0.4, -55.85), 0.0, Vector3.ONE * 0.8) != null:
+		G.solid(root, Vector3(1.0, 0.6, 0.75), Vector3(12.5, 0.7, -55.8))
+		G.solid(root, Vector3(1.0, 1.9, 0.25), Vector3(12.5, 1.35, -56.15))
+	else:
+		F.throne(root, Vector3(12.5, 0.4, -55.95), PI, Color(0.42, 0.08, 0.1))
+	# A low cushioned footstool for the king's feet.
+	F.footstool(root, Vector3(12.5, 0.4, -55.28), PI, Color(0.42, 0.08, 0.1))
+	_throne_seat = Vector3(12.5, 0.4, -55.95)
 
 
 func _mountain_texture() -> ImageTexture:
@@ -614,3 +704,31 @@ func _mountain_texture() -> ImageTexture:
 		for x in w:
 			img.set_pixel(x, y, Color(0.92, 0.94, 0.97))
 	return ImageTexture.create_from_image(img)
+
+
+## Meshy stone and timber in the king's hall (scripts/world/architecture.gd).
+## Three oak beams cross under the ceiling, each end resting on a carved
+## corbel. On the west wall the corbels sit on full-height pilasters between
+## the banners; on the east wall the stairs run along the wall, so only the
+## northmost corbel has a pilaster. The entrance gets a pointed stone arch and
+## two lancet windows.
+func _hall_architecture() -> void:
+	var west := 2.5 + G.WALL_THICKNESS * 0.5
+	var east := 22.5 - G.WALL_THICKNESS * 0.5
+	var corbel := 1.95
+	var corbel_base := HALL_H - corbel
+	var beam_reach := 0.945 * corbel / 0.863
+	for z in [-41.0, -47.0, -53.0]:
+		A.pilaster(root, Vector3(west, 0, z), Vector3(1, 0, 0), corbel_base)
+		if z == -41.0:
+			A.pilaster(root, Vector3(east, 0, z), Vector3(-1, 0, 0), corbel_base)
+		A.beam_corbel(root, Vector3(west, 0, z), Vector3(1, 0, 0), HALL_H, corbel, (east - west) - beam_reach * 2.0, wood_dark)
+		A.beam_corbel(root, Vector3(east, 0, z), Vector3(-1, 0, 0), HALL_H, corbel)
+
+	# The entrance: a pointed arch around the open doors (2.9 m) on the hall
+	# side, and a tall lancet window on each side of it.
+	var entrance := -34.0 - G.WALL_THICKNESS * 0.5
+	A.archway(root, Vector3(12.5, 0, entrance), Vector3(0, 0, -1), 3.1, 7.2)
+	for x in [6.5, 18.5]:
+		A.lancet_window(root, Vector3(x, 3.2, entrance), Vector3(0, 0, -1), Vector2(2.1, 3.8))
+

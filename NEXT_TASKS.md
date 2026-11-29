@@ -21,6 +21,17 @@ Prioritised. Owner in brackets. Tick a task off (and note the PR) when it's done
 11. ~~[Claude] Same pipeline as the king: Meshy rig and clips, face shapes, `skinned_character.gd`.~~ Done, 125 credits (looks `guard_meshy`, `guard_patrol_meshy`, `gate_guard_meshy`, `cook_meshy`).
 12. [DanielC] Playtest: set `GUARD_MESHY` (castle_builder.gd and gate_builder.gd) and `COOK_MESHY` to true. Check the sword on the left hip, the shield on the left forearm, the patrol walk, talking, the cook's work clip at each corner of his round. Then say "switch".
 
+## King's hall dressing
+- ~~[Claude] Meshy throne the Regent sits on without sinking (44 credits).~~ Done (branch `claude/project-thread-kw725g`).
+- [DanielC] Playtest the throne in Act 1: hips on the seat, arms clear of the armrests while he talks, feet on the footstool. Report clipping; the fix is a few numbers in `_throne_regent()`.
+- ~~[Claude] Banners instead of pole flags beside the throne; Meshy wall/floor textures; Meshy pilasters, beams, arch and windows (96 credits).~~ Done (branch `claude/project-thread-mwvyds`).
+- [DanielC] Playtest the hall: banners, new stone, pilasters, beams, arch, windows. Report anything that floats, clips or looks wrong.
+- [Claude, later] The same pieces could dress the corridors and the other rooms once the hall is approved.
+
+## Casimir's room and feast tables (2026-11-29)
+- ~~[Claude] Knives to the right of the plates; polish the study's bookcase, desk and chair; repaint the mountain-and-sun picture.~~ Done (branch `claude/project-thread-kol71s`).
+- [DanielC] Playtest Act 1 in Casimir's room and the king's hall tables. `STUDY := "classic"` brings back the old furniture.
+
 ## Later
 - Voice lines and audio-driven lip-sync (visemes) once there is dialogue audio.
 - Sound pass (fire, footsteps, ambience).

@@ -2,6 +2,16 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-11-29: Table knives, Casimir's study and the sigil painting (`claude/project-thread-kol71s`)
+- Built on the guard/cook branch (PR 14) with the throne and hall branch (PR 13) merged in, so it carries everything in DanielC's game folder.
+- **Feast tables:** each table knife now lies to the right of its plate as the diner sees it, handle toward the diner and tip toward the middle of the table (DanielC asked; before, they lay across the bottom of the plate). The tankards moved a little further right so they don't touch the knives. Checked in a Godot render.
+- **Casimir's study:** new `scripts/world/study.gd` with a hanging oak bookcase (boarded back, curved brackets, shelf lips, a cornice, leather-bound books with raised bands and gilt labels, a lying pile, a scroll, a leaning last book, an hourglass and a rolled map on top), a joined writing desk (breadboard ends, a drawer with an iron ring pull, turned legs on square blocks, H stretcher), loose written pages, and a carved back-stool with a studded leather seat, arched crest rail and finials.
+- New seamless oak texture (`tools/gen_oak.py`, `assets/textures/oak_*` and `oak_v_*` for upright pieces) so desk, chair and shelves read as solid timber, not as the plank-floor texture.
+- **The painting:** the blocky 48x36 pixel picture is now a painted landscape of the kingdom's sigil, the sun with wavy rays rising over the snowy peak, at 1024x768 with brushwork and a canvas normal map (`tools/gen_painting.py`, `assets/textures/painting_sun_peak_*`), in a moulded oak frame with a gilt slip, hung on a cord.
+- `STUDY := "classic"` in `castle_builder.gd` brings back the old table, chair, shelf and picture.
+- New `tools/preview/shots.tscn`: builds the castle in Godot and saves screenshots from fixed cameras (Godot now runs in Claude's cloud container with a software renderer).
+- No gameplay changes.
+
 ## 2026-11-29: Guard fixes from DanielC's playtest (`claude/project-thread-q47oqu`)
 - Guards stood looking back over their shoulder: Meshy's library idle looks round. The idle is now held on its first, front-facing frame with slow breathing (new `"hold"` step in `build_skinned_character.py`, used for the guard and the cook). No credits.
 - The shield floated beside the hand. It now rides on the left hand bone, centred over the fist and pushed out in front of it, so the hand is hidden behind it as if gripping (`"shield_grip"` in the look tunes it).
@@ -13,6 +23,19 @@ Newest first. One entry per pull request or significant change.
 - `skinned_character.gd`: looks can carry `"sword"` and `"shield"` like the old guards. The same sword and kingdom shield `humanoid.gd` builds now ride on the hips and left forearm bones of the skinned model. Optional `"work_clip"` plays when the character has stood still outside dialogue.
 - New looks `guard_meshy`, `guard_patrol_meshy`, `gate_guard_meshy` (same shields as before) and `cook_meshy`. Switches, all off by default: `GUARD_MESHY` and `COOK_MESHY` in `castle_builder.gd`, `GUARD_MESHY` in `gate_builder.gd`. With the Meshy cook on, he stands 7 s at each corner of his round (`patrol_pause`, new in `npc.gd`, default unchanged at 1.5 s) so his work clip plays.
 - No gameplay changes while the switches are off.
+
+## 2026-11-28: A new throne the Regent sits on properly (`claude/project-thread-kw725g`)
+- The Regent sank into the old throne: its puffy cushion rose over his thighs and its arms were narrower than his elbows when he gestures. New Meshy throne (`assets/models/props/throne_regent.glb`): dark carved oak, flat crimson seat, wide flat armrests, the sun over the snowy peak carved and gilded on the crest. Reference by Meshy text-to-image (shown to DanielC first), then image-to-3D with 2k PBR textures and a remesh to 20k triangles.
+- Sized to his clips, measured with `tools/render_glb.py`: scaled 1.15 wide, 0.72 deep so the seat is 0.72 m high, 0.86 m between the arms and 0.58 m deep. His legs now hang in front of the seat instead of inside it; a wider, lower footstool sits under his feet. The king's origin sits 0.6 m below the seat (the bodies' `SEAT_HEIGHT`), so the old king rig works on it too. Regent `sit_offset` 0.09 -> 0.12 so his hips rest on the seat, not 3 cm into it.
+- New `tools/normalize_prop.py` puts a Meshy prop on the floor, centred and scaled, without touching its mesh.
+- `THRONE := "royal"` in `castle_builder.gd` brings back the old throne. Meshy: 44 credits (reference 9, model 30, remesh 5), approved by DanielC.
+
+## 2026-11-28: The king's hall dressed in stone and timber (`claude/project-thread-mwvyds`)
+- The two pole flags beside the throne are now long banners hanging from iron rods on the far wall, either side of the great shield (DanielC asked). `THRONE_FLAGS` in `castle_builder.gd` brings the pole flags back.
+- New castle stone: Meshy text-to-image made a wall and a floor texture; new `tools/make_tileable.py` evens their lighting, makes them repeat seamlessly and derives normal and roughness maps (`assets/textures/castle_wall_*`, `castle_floor_*`). Every castle wall and floor uses them; `CASTLE_SURFACES := "classic"` goes back to the old generated stone.
+- New Meshy architecture (image-to-3D, smart topology, about 8k triangles and 2k PBR textures each) in `assets/models/architecture/`, placed by new `scripts/world/architecture.gd`: stone pilasters on the hall walls, three oak ceiling beams resting on carved corbels, a pointed stone arch around the hall doors and two lancet windows either side of it. `HALL_ARCHITECTURE := false` removes them.
+- Meshy: 96 credits (6 reference images at 6, 4 models at 15), approved by DanielC.
+- No gameplay changes.
 
 ## 2026-11-28: The king drinks; sprint only while Shift is held (`claude/project-thread-qrg67o`)
 - The Crimson Regent is now the default king (`KING_LOOK := "king_regent"`), after DanielC's playtest.
