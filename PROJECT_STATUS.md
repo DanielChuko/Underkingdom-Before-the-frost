@@ -22,6 +22,13 @@ _Last updated: 2026-11-28 by Claude (developer)._
 
 Replace the king with the **Crimson Regent**, a realistic model generated in Meshy, with natural standing, walking, sitting, talking and blinking, and keep every bit of the king's dialogue and behaviour. Then do the guards and the cook the same way. The plan is in `docs/MESHY_WORKFLOW.md`; the ordered task list is in `NEXT_TASKS.md`.
 
+## Throne (2026-11-28)
+The king sits on a new Meshy oak throne sized to the Regent's sitting clips (seat 0.72 m, wide arms, his legs in front). Old throne one line away (`THRONE` in `castle_builder.gd`). Awaiting DanielC's playtest.
+
+## King's hall dressing (2026-11-28)
+
+- Banners hang either side of the throne instead of the pole flags; new Meshy-made wall and floor stone throughout the castle; Meshy pilasters, ceiling beams on corbels, an arched entrance and lancet windows in the king's hall. Branch `claude/project-thread-mwvyds`, stacked on #11. Waiting for DanielC's playtest. Each part has a one-line switch at the top of `castle_builder.gd` (`THRONE_FLAGS`, `CASTLE_SURFACES`, `HALL_ARCHITECTURE`).
+
 ## Crimson Regent: where it stands
 
 - Rebuilt in an A-pose so his hands and cape stay clean in every gesture (101 Meshy credits in all, approved by DanielC; 1,059 left).

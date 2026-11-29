@@ -22,9 +22,13 @@ Add an entry when a bug or limitation is found; move it to "Fixed" with the date
 - **Meshy guard and cook: sword and shield placement is calculated, not seen.** They ride on the hips and left forearm bones at offsets worked out from the rig; nobody has looked at them in Godot yet. The shield follows the forearm, so it tilts as the elbow bends. Offsets are in `skinned_character.gd` (`_build_equipment`) and `"sword_belt"` in the look.
 - **All three Meshy guards share one face and body** (only the shield design differs). More guard variants would each cost about 49 credits plus clips.
 - **The cook's work clip is a bend-and-pick-up**, because Meshy's animation catalog has no stirring or chopping motion.
-- **Seated pose is hand-tuned to the throne.** The seat height (0.6 m) and the forearms resting on the armrests are tuned for the current king and `royal_throne.glb` at 80% scale. A new king needs the same tuning.
+- **Seated pose is hand-tuned to the throne.** The new Meshy throne was measured against the Regent's `sit_idle`/`sit_talk` clips (seat 0.72 m, king 0.04 m ahead of its centre). The old code-rig king was tuned for `royal_throne.glb`; on the new throne his forearms may not meet the (higher, wider) armrests.
+- **The Regent's two seated clips put his feet at different heights.** `sit_idle` holds the feet about 12 cm higher than `sit_talk`, so the footstool (top 0.12 m) is a compromise: in `sit_talk` his boots dip a few centimetres into its cushion. Not tested in Godot yet.
 
 ### World
+- **New hall architecture is untested in Godot.** Sizes and positions are worked out from the models' measured bounds; check that the pilasters sit flush on the walls, the beams meet in the middle, the door leaves clear the new arch, and the windows read well. Each piece is placed from `_hall_architecture()` in `castle_builder.gd`.
+- **The new floor texture repeats visibly from high up** (one picture every 3-3.6 m). At eye level under torchlight it should be fine; if not, a second floor picture can be mixed in.
+- **Meshy texture memory:** each architecture piece carries three 2048 textures (about 12 MB of files each). Fine for four pieces; if many more are added, shrink them to 1024.
 - `wall_arch_4m.glb` is not used yet (meant for future outdoor walls).
 
 ## Fixed
