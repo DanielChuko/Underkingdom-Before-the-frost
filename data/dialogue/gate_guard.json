@@ -13,7 +13,7 @@
     },
     "casimir_intro": {
       "speaker": "Casimir",
-      "text": "Stand down, guard. My name is Casimir Vael of Hollowmere. I am an envoy from the Arcane University, bearing news for the king. My quest is of grave importance.",
+      "text": "Stand down, guard. My name is Casimir Vael of Hollowmere. I am an envoy from the Arcane University, bearing news to the king. My quest is of grave importance.",
       "next": "guard_lets_pass"
     },
     "casimir_seal": {
@@ -24,13 +24,13 @@
     },
     "guard_lets_pass": {
       "speaker": "Guard",
-      "text": "An envoy with a message, you say? Then I won't delay you any further, m'lord. Go right ahead.",
+      "text": "An envoy with a message, you say? Then I will not delay, me lord, any further. Go right ahead.",
       "next": "guard_shouts"
     },
     "guard_shouts": {
       "speaker": "Guard",
       "action": "He turns and shouts up at the gatehouse.",
-      "text": "Open the gates!",
+      "text": "Open the gate!",
       "next": "end"
     }
   }
