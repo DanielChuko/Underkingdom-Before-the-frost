@@ -33,7 +33,7 @@ extends Node3D
 ##   "closed_hands": ["handClose_R"]    optional: hands curled into a fist to
 ##                                      hold something (a shield closes the
 ##                                      left hand on its own)
-##   "shield_grip": [0.05, 0.08]        shield centre below the wrist, and in
+##   "shield_grip": [0.06, 0.08]        shield centre below the wrist, and in
 ##                                      front of the fist, in metres
 ##   "sword": true                      optional: sheathed on the left hip
 ##   "sword_belt": [0.02, 0.17]         belt height above the hips bone, and
@@ -193,7 +193,7 @@ func _update_body(delta: float, instant: bool) -> void:
 			want = "walk"
 		elif _talk > 0.0:
 			want = _talk_clip_body
-		elif look.has("work_clip") and _still > 0.4 and not Dialogue.is_active():
+		elif look.has("work_clip") and _still > 0.4 and not _in_dialogue():
 			want = str(look["work_clip"])
 		else:
 			want = _stand_idle
@@ -255,6 +255,13 @@ func _update_head(delta: float) -> void:
 	_head_look.yaw = lerpf(_head_look.yaw, yaw, clampf(delta * 3.0, 0.0, 1.0))
 
 
+## True while a conversation is running (looked up at run time, so the body
+## also works in scenes without the Dialogue autoload).
+func _in_dialogue() -> bool:
+	var d = get_node_or_null("/root/Dialogue")
+	return d != null and d.is_active()
+
+
 ## Curls the fingers of a hand that holds something into a fist, using the
 ## handClose_L / handClose_R blend shapes the build tool adds (Meshy's rig has
 ## no finger bones). A shield closes the left hand; "closed_hands" in the
@@ -296,21 +303,24 @@ func _build_equipment() -> void:
 	var design := str(look.get("shield", ""))
 	if design == "":
 		return
-	# The shield is gripped: it rides on the hand bone, in a frame where the
-	# forearm points straight down (in the A-pose rest that frame is turned
-	# onto the forearm), its centre over the fist and pushed out along its
-	# face so the hand is hidden behind it. "shield_grip": [down past the
-	# wrist, out in front of the fist], metres.
+	# The shield is gripped: it rides on the forearm bone (the hand bone's own
+	# twist differs from clip to clip), in a frame where the forearm points
+	# straight down (in the A-pose rest that frame is turned onto the
+	# forearm). Its centre is over the fist, past the wrist, and pushed out
+	# along its face so the closed hand is hidden behind it. "shield_grip":
+	# [down past the wrist, out in front of the fist], metres.
+	var elbow := _Prop.bone_rest(self, _skeleton, fore).origin
 	var wrist := _Prop.bone_rest(self, _skeleton, hand).origin
-	var along := (wrist - _Prop.bone_rest(self, _skeleton, fore).origin).normalized()
-	var hand_holder := _Prop.new(self, _skeleton, hand, Basis(Quaternion(Vector3.DOWN, along)))
-	var grip = look.get("shield_grip", [0.05, 0.08])
+	var along := (wrist - elbow).normalized()
+	var fore_holder := _Prop.new(self, _skeleton, fore, Basis(Quaternion(Vector3.DOWN, along)))
+	var grip = look.get("shield_grip", [0.06, 0.08])
 	# Face out to his left and forward, as humanoid.gd carries it.
 	var face := Vector3(-0.72, 0.0, -0.69).normalized()
-	var centre := Vector3(0.0, -float(grip[0]), 0.0) + face * float(grip[1])
+	var down := elbow.distance_to(wrist) + float(grip[0])
+	var centre := Vector3(0.0, -down, 0.0) + face * float(grip[1])
 	# Carried shields are darker and duller than the display ones in the hall.
-	H.shield(hand_holder.node, centre, face, design, 0.66, Color(0.5, 0.46, 0.43))
-	_equipment.append(hand_holder)
+	H.shield(fore_holder.node, centre, face, design, 0.66, Color(0.5, 0.46, 0.43))
+	_equipment.append(fore_holder)
 
 
 ## A node that rides on one bone. Positions are taken with the bone's scale

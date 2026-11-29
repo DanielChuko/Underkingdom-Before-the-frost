@@ -6,6 +6,7 @@ Newest first. One entry per pull request or significant change.
 - Guards stood looking back over their shoulder: Meshy's library idle looks round. The idle is now held on its first, front-facing frame with slow breathing (new `"hold_still"` step in `build_skinned_character.py`, used for the guard and the cook). No credits.
 - The shield floated beside the hand. It now rides on the left hand bone, centred over the fist and pushed out in front of it, so the hand is hidden behind it as if gripping (`"shield_grip"` in the look tunes it).
 - Fixed a load error after the merge with the king's goblet code (two variables named `_props`).
+- Checked in a real Godot 4.3 run in the cloud (xvfb, OpenGL): riding on the hand bone turned the shield flat, because the hand's own twist differs between rest and the idle. It rides on the forearm again, centred past the wrist over the closed fist; the render shows it upright with the fist behind it. The body no longer needs the Dialogue autoload to compile (looked up at run time).
 - Closed hands: Meshy's rig has no finger bones, so the build tool now adds `handClose_L` and `handClose_R` blend shapes that curl the fingers into a fist (new `"hands"` step, used for the guard and cook). A guard's shield hand closes on its own; any look can list `"closed_hands"` (for example `["handClose_R"]` for a drawn sword, or the king's goblet hand once his model is rebuilt with the step).
 
 ## 2026-11-28: Meshy guard and cook, on trial (`claude/project-thread-q47oqu`)
