@@ -100,7 +100,7 @@
     },
     "c_service": {
       "speaker": "Casimir",
-      "text": "An envoy such as myself has been sent to each kingdom under the Emperor's light, and we will give our hand in the helping to save humanity. I am under your full discretion, sire.",
+      "text": "An envoy such as myself has been sent to each kingdom under the Emperor's light, and we will give our hand in the helping to save humanity. I am under your full disposal, sire.",
       "next": "k_dying_date"
     },
     "k_dying_date": {
