@@ -12,6 +12,11 @@ Newest first. One entry per pull request or significant change.
 - New `tools/preview/shots.tscn`: builds the castle in Godot and saves screenshots from fixed cameras (Godot now runs in Claude's cloud container with a software renderer).
 - No gameplay changes.
 
+## 2026-11-29: Guard fixes from DanielC's playtest (`claude/project-thread-q47oqu`)
+- Guards stood looking back over their shoulder: Meshy's library idle looks round. The idle is now held on its first, front-facing frame with slow breathing (new `"hold"` step in `build_skinned_character.py`, used for the guard and the cook). No credits.
+- The shield floated beside the hand. It now rides on the left hand bone, centred over the fist and pushed out in front of it, so the hand is hidden behind it as if gripping (`"shield_grip"` in the look tunes it).
+- Fixed a load error after the merge with the king's goblet code (two variables named `_props`).
+
 ## 2026-11-28: Meshy guard and cook, on trial (`claude/project-thread-q47oqu`)
 - Meshy, 125 credits approved by DanielC: for each of the guard (from `weathered_medieval_guard_in_chainmail.png`) and the cook (from `Cook.png`) an A-pose reference made from DanielC's image (image-to-image, 9; the guard without weapons), a textured model (image-to-3D, 4K, 30), remesh to about 51k triangles (5), rig (5; guard 1.82 m with helmet, cook 1.76 m with cap; walk and run included) and clips at 3 each. Guard: `idle`, `talk_1` (right hand open), `talk_2` (hands open), `talk_3` (stand and chat). Cook: `idle`, `talk_1` (hands open), `talk_2` (right hand open), `talk_3` (hand on hip), `work` (bends over and picks something up; Meshy has no stirring or chopping clip).
 - Built with `tools/build_skinned_character.py` (configs `tools/characters/guard.json`, `cook.json`) into `assets/models/meshy/guard/guard.glb` and `assets/models/meshy/cook/cook.glb`, with face shapes; blinking checked in renders. The build tool's eyelid shape now has an `eye_depth` limit so the guard's helmet brim doesn't blink with his eyes, and it prints where each face shape moved vertices.
