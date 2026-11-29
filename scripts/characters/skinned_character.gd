@@ -69,7 +69,8 @@ var _talk_clip := "Talk_Normal"
 var _talk_time := 0.0
 var _idle_time := 0.0
 var _still := 0.0
-var _props: Array = []
+## Sword and shield holders (_Prop), moved onto their bones every frame.
+var _equipment: Array = []
 
 
 func build(look_id: String) -> void:
@@ -147,8 +148,8 @@ func _process(delta: float) -> void:
 	_talk = maxf(_talk - delta, 0.0)
 	_update_body(delta, false)
 	_update_head(delta)
-	for prop in _props:
-		prop.follow()
+	for holder in _equipment:
+		holder.follow()
 	if _face_mi != null and not _face_clips.is_empty():
 		_play_face_clips(delta)
 
@@ -255,7 +256,7 @@ func _build_equipment() -> void:
 		maker._build_sword(float(belt[0]), float(belt[1]))
 	maker._build_shield()
 	maker.free()
-	_props = [hips_holder, elbow_holder]
+	_equipment = [hips_holder, elbow_holder]
 
 
 ## A node that rides on one bone. Positions are taken with the bone's scale
