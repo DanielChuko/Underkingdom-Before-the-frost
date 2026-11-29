@@ -1,0 +1,74 @@
+{
+  "_note": "Build: python3 tools/build_skinned_character.py tools/characters/king_regent.json (run from the repo root). Sources are the Meshy downloads, kept in the git-ignored Models/ folder.",
+  "source_dir": "Models/characters/king_regent_meshy/",
+  "rig": "rigged.glb",
+  "output": "assets/models/source/king_regent_v1.glb",
+  "clips": {
+    "idle": "king_regent_idle.glb",
+    "walk": "walking.glb",
+    "run": "running.glb",
+    "talk_1": "king_regent_talk_1.glb",
+    "talk_2": "king_regent_talk_2.glb",
+    "talk_3": "king_regent_talk_3.glb",
+    "sit_down": "king_regent_sit_down.glb",
+    "sit_idle": "king_regent_sit_idle.glb",
+    "sit_talk": "king_regent_sit_talk.glb"
+  },
+  "seated": {
+    "hips_y": 0.62,
+    "clips": {
+      "sit_idle": "mean",
+      "sit_talk": "mean",
+      "sit_down": "end"
+    }
+  },
+  "max_stretch": 2.2,
+  "stretch_frames": 12,
+  "cloth": {
+    "torso_bones": [
+      "Hips",
+      "Spine02",
+      "Spine01",
+      "Spine"
+    ],
+    "upper_arm_radius": 0.085,
+    "forearm_radius": 0.07,
+    "hand_radius": 0.06,
+    "hand_length": 0.2,
+    "fade": 0.04
+  },
+  "face": {
+    "shapes": [
+      "jawOpen",
+      "mouthWide",
+      "eyeBlink"
+    ],
+    "mouth": [
+      0.019,
+      1.657,
+      0.2
+    ],
+    "mouth_half_width": 0.026,
+    "jaw_hinge": [
+      1.68,
+      0.11
+    ],
+    "jaw_half_width": 0.075,
+    "jaw_degrees": 9.0,
+    "chin_y": 1.609,
+    "eyes": [
+      [
+        -0.018,
+        1.722,
+        0.17
+      ],
+      [
+        0.056,
+        1.722,
+        0.17
+      ]
+    ],
+    "eye_half_height": 0.007,
+    "eye_half_width": 0.013
+  }
+}

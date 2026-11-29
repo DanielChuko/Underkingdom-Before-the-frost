@@ -73,4 +73,12 @@ Checklist for each character:
 Report what fails with a screenshot; Claude fixes it; then DanielC says "switch" and the new look becomes the default.
 
 ## 9. Godot version note
-Godot 4.3 works for all of this. Godot 4.4+ adds `LookAtModifier3D`, which would make the head look-at simpler; the code will use a manual bone override so 4.3 still works.
+Godot 4.3 works for all of this. The head turn is a small `SkeletonModifier3D` (4.3+) in `skinned_character.gd`, so it works during any clip.
+
+## 10. What we learned on the Crimson Regent (2026-11-28)
+- **Doing it:** the Meshy CLI (`npm exec --yes --package=meshy-cli@0.4.0 -- meshy`), signed in with the device code DanielC approves in the browser. Prices (read 2026-11-28): remesh 5, rigging 5 (walk and run included), animation 3 per clip, image-to-3D with textures 30.
+- **Pose matters most.** A model with its arms down and hands touching the robe comes out of the remesh as one welded surface. Meshy then skins the robe and cape to the arms, and every gesture drags cloth with it. `tools/build_skinned_character.py` repairs most of it (cloth weights back to the body, welds cut), but the hands still tear up close. Always generate characters in an A-pose with clear space between arms and body (step 1).
+- **One build step.** `python3 tools/build_skinned_character.py tools/characters/<name>.json` turns the Meshy downloads (kept in `Models/characters/<name>_meshy/`, git-ignored) into the game file, adds the face shapes from landmarks in the config, merges the clips and seats the sitting clips' hips at one height. Check the result with `python3 tools/render_glb.py <glb> out.png --clip N --times 1.0` (add `--focus x,y,z,h` for a close-up, `--morph jawOpen=1`).
+- **Closing a hand.** No finger bones either: a fist is a blend shape. `hands` (automatic, both hands, `handClose_L/_R`) or `grips` (hand-tuned in the hand bone's frame, with the thumb, for a held item); a `hand_props` entry's `"grip"` closes it while the prop shows, and `"closed_hands"` in a look keeps it closed.
+- **Props in a hand.** Meshy's rig has no finger bones, and library clips are made for an empty hand. Pick the grip in the hand bone's frame (`tools/render_glb.py` close-ups), then use the same numbers in the builder's `hold` step (brings a cup to the lips: two-bone IK plus a hand turn) and in the look's `hand_props`. Gestures that swing the hand get a `keep_arm` copy that holds the arm still (e.g. `talk_1_cup`).
+- **In the game:** a look with `"skinned"` gets `scripts/characters/skinned_character.gd`. Clip names it uses: `idle`, `walk`, `talk_1..3`, `sit_down`, `sit_idle`, `sit_talk`.

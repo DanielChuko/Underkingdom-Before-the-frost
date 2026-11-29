@@ -131,5 +131,50 @@
     "face": "ruddy",
     "model": "res://assets/models/cook_talking_rigged.glb",
     "speech_style": "Talk_Normal"
+  },
+  "king_regent": {
+    "_comment": "Meshy Crimson Regent (skinned model + clips). Built by tools/build_skinned_character.py; see docs/MESHY_WORKFLOW.md.",
+    "skinned": "res://assets/models/meshy/king_regent/king_regent.glb",
+    "walk_speed": 1.2,
+    "sit_offset": [
+      0.0,
+      0.09,
+      0.0
+    ],
+    "speech_style": "Talk_Calm",
+    "stand_idle": "drink",
+    "talk_clips": [
+      "talk_1_cup",
+      "talk_2_cup",
+      "talk_3_cup"
+    ],
+    "hand_props": [
+      {
+        "_comment": "Goblet gripped in his closed left hand: the stem runs through his fist, the base rests on his ring finger and the bowl sits above his forefinger; full size. Same grip as the 'hold' and 'grips' steps in tools/characters/king_regent.json. transform = bone-space basis x, y, z columns then origin (the hand bone's units are cm). 'grip' = the blend shape that closes the hand while the goblet shows.",
+        "model": "res://assets/models/props/goblet_royal.glb",
+        "bone": "LeftHand",
+        "grip": "handClose_L",
+        "transform": [
+          0.0,
+          100.0,
+          0.0,
+          60.3267,
+          -0.0,
+          79.7539,
+          79.7539,
+          0.0,
+          -60.3267,
+          2.1902,
+          18.0,
+          -2.409
+        ],
+        "clips": [
+          "drink",
+          "talk_1_cup",
+          "talk_2_cup",
+          "talk_3_cup"
+        ]
+      }
+    ]
   }
 }

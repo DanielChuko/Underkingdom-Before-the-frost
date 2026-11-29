@@ -1,0 +1,162 @@
+{
+  "_note": "Build: python3 tools/build_skinned_character.py tools/characters/king_regent.json (run from the repo root). Sources are the Meshy downloads of the A-pose Regent, kept in the git-ignored Models/ folder. v1 (arms-down) is king_regent_v1.json.",
+  "source_dir": "Models/characters/king_regent_apose_meshy/",
+  "rig": "rigged.glb",
+  "output": "assets/models/meshy/king_regent/king_regent.glb",
+  "clips": {
+    "idle": "king_regent_idle.glb",
+    "walk": "walking.glb",
+    "run": "running.glb",
+    "talk_1": "king_regent_talk_1.glb",
+    "talk_2": "king_regent_talk_2.glb",
+    "talk_3": "king_regent_talk_3.glb",
+    "sit_down": "king_regent_sit_down.glb",
+    "sit_idle": "king_regent_sit_idle.glb",
+    "sit_talk": "king_regent_sit_talk.glb",
+    "drink": "king_regent_drink.glb"
+  },
+  "seated": {
+    "hips_y": 0.62,
+    "clips": {
+      "sit_idle": "mean",
+      "sit_talk": "mean",
+      "sit_down": "end"
+    }
+  },
+  "face": {
+    "shapes": [
+      "jawOpen",
+      "mouthWide",
+      "eyeBlink"
+    ],
+    "mouth": [
+      0.0,
+      1.655,
+      0.16
+    ],
+    "mouth_half_width": 0.03,
+    "jaw_hinge": [
+      1.68,
+      0.07
+    ],
+    "jaw_half_width": 0.075,
+    "jaw_degrees": 9.0,
+    "chin_y": 1.609,
+    "eyes": [
+      [
+        -0.036,
+        1.722,
+        0.125
+      ],
+      [
+        0.036,
+        1.722,
+        0.125
+      ]
+    ],
+    "eye_half_height": 0.007,
+    "eye_half_width": 0.013
+  },
+  "grips": [
+    {
+      "name": "handClose_L",
+      "bone": "LeftHand",
+      "palm": [
+        0.798,
+        0.0,
+        -0.603
+      ],
+      "thumb_side": [
+        0.603,
+        0.0,
+        0.798
+      ],
+      "knuckle": [
+        18.0,
+        0.08
+      ],
+      "centre": 0.5,
+      "fingers_up_to": 7.3,
+      "joints": [
+        [
+          0.0,
+          80
+        ],
+        [
+          4.5,
+          75
+        ],
+        [
+          7.0,
+          40
+        ]
+      ],
+      "thumb": {
+        "pivot": [
+          6.0,
+          1.0
+        ],
+        "from_y": 8.0,
+        "to_y": 19.0,
+        "degrees": 40
+      },
+      "_comment": "Curls his left fingers round the goblet's stem (handClose_L, same name as the 'hands' step's shapes); the stem sits in the hole of the fist."
+    }
+  ],
+  "hold": [
+    {
+      "clip": "drink",
+      "arm": "LeftArm",
+      "forearm": "LeftForeArm",
+      "hand": "LeftHand",
+      "head": "Head",
+      "grip": [
+        2.192,
+        18.0,
+        -2.408
+      ],
+      "axis": [
+        0.603,
+        0.0,
+        0.798
+      ],
+      "palm": [
+        0.798,
+        0.0,
+        -0.603
+      ],
+      "rim_height": 15.8,
+      "rim_radius": 5.0,
+      "lips": [
+        0.0,
+        1.655,
+        0.175
+      ],
+      "tilt_degrees": 55,
+      "from_y": 1.38,
+      "to_y": 1.52,
+      "palm_to": [
+        -0.8,
+        -1.0,
+        0.0
+      ]
+    }
+  ],
+  "keep_arm": [
+    {
+      "from": "drink",
+      "time": 1.0,
+      "bones": [
+        "LeftShoulder",
+        "LeftArm",
+        "LeftForeArm",
+        "LeftHand"
+      ],
+      "clips": {
+        "talk_1": "talk_1_cup",
+        "talk_2": "talk_2_cup",
+        "talk_3": "talk_3_cup"
+      }
+    }
+  ]
+}

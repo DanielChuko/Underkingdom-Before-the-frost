@@ -21,6 +21,9 @@ const P := preload("res://scripts/world/props.gd")
 const F := preload("res://scripts/world/furniture.gd")
 const H := preload("res://scripts/world/heraldry.gd")
 
+## Which look the king uses: "king_regent" is the Meshy Crimson Regent
+## (default since DanielC's playtest, 2026-11-28); "king" is the old rig.
+const KING_LOOK := "king_regent"
 const CORRIDOR_H := 4.0
 const CORRIDOR_C_H := 5.0
 const ROOM_H := 3.5
@@ -567,11 +570,11 @@ func _characters() -> void:
 	var king
 	if act == 0:
 		# Prelude: the king stands in the middle of his hall.
-		king = G.npc(root, NpcScript, "King", Vector3(12.5, 0, -46.0), PI, "king")
+		king = G.npc(root, NpcScript, "King", Vector3(12.5, 0, -46.0), PI, KING_LOOK)
 		king.dialogue_id = "king_prelude"
 	else:
 		# Act 1: the king sits on his throne under the crest.
-		king = G.npc(root, NpcScript, "King", Vector3(12.5, 0.4, -55.95), PI, "king")
+		king = G.npc(root, NpcScript, "King", Vector3(12.5, 0.4, -55.95), PI, KING_LOOK)
 		king.seated = true
 		king.dialogue_id = "king_act1"
 		king.done_flag = "act1_briefed"

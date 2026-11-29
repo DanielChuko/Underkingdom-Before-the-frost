@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-11-28 by Claude (developer)._
+_Last updated: 2026-11-29 by Claude (developer)._
 
 ## Team and roles
 
@@ -22,9 +22,11 @@ _Last updated: 2026-11-28 by Claude (developer)._
 
 Replace the king with the **Crimson Regent**, a realistic model generated in Meshy, with natural standing, walking, sitting, talking and blinking, and keep every bit of the king's dialogue and behaviour. Then do the guards and the cook the same way. The plan is in `docs/MESHY_WORKFLOW.md`; the ordered task list is in `NEXT_TASKS.md`.
 
-## Blockers right now
+## Crimson Regent: where it stands
 
-1. The cloud environment Claude runs in blocks `meshy.ai`, so Claude cannot use the Meshy CLI until the domains are allowed (see KNOWN_ISSUES.md). Until then the Crimson Regent files have to be exported from Meshy by DanielC and uploaded.
-2. The Crimson Regent's Meshy files (rigged GLB plus animation clips) have not been received yet. The original export `Meshy_AI_The_Crimson_Regent_20261128_texture.glb` (about 1.14M triangles, no skeleton) is not in DanielC's `Models/` folder; it needs to be located.
+- Rebuilt in an A-pose so his hands and cape stay clean in every gesture (101 Meshy credits in all, approved by DanielC; 1,059 left).
+- Remeshed, rigged and animated in Meshy, built into `assets/models/meshy/king_regent/king_regent.glb` with face shapes and nine clips, and wired into the game as look `king_regent` with `scripts/characters/skinned_character.gd`. Branch `claude/project-thread-qrg67o`, stacked on #10.
+- He drinks from a goblet gripped in his left hand when you meet him, and keeps it at his chest while he talks (2026-11-29 fix).
+- DanielC playtested him and he is now the default king. The old king stays available: set `KING_LOOK := "king"` in `scripts/world/castle_builder.gd`.
 
 ChatGPT's brief is `MEDIEVAL_KINGDOM_PROJECT.md`; Claude's rules are `CLAUDE.md`. Both are in the project root.

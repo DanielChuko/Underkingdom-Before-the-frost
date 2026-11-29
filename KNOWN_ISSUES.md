@@ -6,20 +6,30 @@ Add an entry when a bug or limitation is found; move it to "Fixed" with the date
 
 ### Workflow and tooling
 - **Claude can't run Godot.** The cloud environment can't download the Godot binary, so Claude checks scripts with `gdparse` (gdtoolkit), data with `tools/validate_data.py`, and models with `tools/inspect_glb.py`. Everything visual and every animation must be playtested by DanielC in the Godot editor before it counts as done.
-- **Meshy is blocked from Claude's environment.** The network policy denies `meshy.ai`, `api.meshy.ai` and `assets.meshy.ai`, so the Meshy CLI can't sign in. Fix: in the project's settings, add a cloud environment that allows those domains (keep "Allow package managers" on). Workaround: DanielC exports models from Meshy and uploads them.
+- **Each new Claude thread signs in to Meshy again.** The Meshy CLI keeps its sign-in in the thread's own container, so a new thread shows DanielC a code to approve at meshy.ai. `docs.meshy.ai` is still blocked from the container (pricing is read in the browser).
 - **Nothing is merged.** PRs #1 to #9 are stacked and open; `main` is still the initial commit. New work stacks on `claude/dark-castle`.
 
 ### Characters
 - **The current NPCs are static models on a code skeleton.** Parts are rigid (no skin weights), so elbows, knees and the waist bend as hinged pieces, and long clothing is split into panels that swing. Good enough at a distance; visible up close. Meshy-rigged, skinned models fix this.
 - **Face animation is text-timed, not audio lip-sync.** The face plays a looping talk clip for as long as the line is on screen (the emphatic clip for lines with "!"). There is no voice audio, so there's nothing to sync visemes to yet.
 - **Heavy character models.** The king is about 200k triangles with a 4096x2048 texture, which is a lot for one NPC. Meshy remesh to 30k-50k triangles is planned for the new models.
-- **The Crimson Regent export is far too dense to rig.** About 1.14M triangles, 42.9 MB (per the brief; to recheck). Meshy rigging accepts at most 300k faces, so it must be remeshed (target 30k-60k) first.
-- **Meshy rigs have no face rig.** Meshy's auto-rigging gives a body skeleton only (no jaw bone, no blend shapes). Talking and blinking need a face rig added after rigging (see `docs/MESHY_WORKFLOW.md`, step 5).
+- **The Regent's idle keeps his arms a little away from his body.** The A-pose model is animated by Meshy's generic idle, which holds the hands slightly out. Check in the playtest; a different idle clip costs 3 credits.
+- **The Regent's hands are paler than his face** on the A-pose model (texture). Can be tinted later without a new model.
+- **The Regent's mouth doesn't open.** `jawOpen` drops the chin and beard, but the lips are one surface with no mouth interior, so it reads as chewing rather than an open mouth. A real mouth needs a face rig made in Blender (see `docs/MESHY_WORKFLOW.md`, step 5). Blinking works.
+- **The Regent's fist is a blend shape, not finger bones.** Meshy's rig has no fingers, so `handClose_L` curls them all together (one pose, tuned for the goblet's stem). Individually posed fingers would need a finger rig in Blender. If he walks while holding the goblet, it hides until he stops.
+- **The Regent's face is low-poly.** After the 51k remesh the face has few vertices, which is why the blend shapes are simple. A hero close-up could use a 60k-80k remesh.
+- **Meshy's seated clips each sit somewhere else.** The build tool puts every seated clip's hips at the same place (0.62 m), so `sit_talk` (originally 0.74 m) sits lower than Meshy made it and his feet may dip into the floor in front of the throne. Check in the playtest.
+- **Not tested in Godot yet.** `skinned_character.gd` parses and lints, and the model was checked with `inspect_glb.py` and rendered with `render_glb.py`, but nobody has run it in Godot. The head turn uses `SkeletonModifier3D` (Godot 4.3+).
 - **Seated pose is hand-tuned to the throne.** The seat height (0.6 m) and the forearms resting on the armrests are tuned for the current king and `royal_throne.glb` at 80% scale. A new king needs the same tuning.
 
 ### World
 - `wall_arch_4m.glb` is not used yet (meant for future outdoor walls).
 
 ## Fixed
+- 2026-11-28: Meshy access: threads now run in a cloud environment that allows `meshy.ai`, `api.meshy.ai`, `assets.meshy.ai`.
+- 2026-11-28: the Crimson Regent was remeshed (1.14M to 41k triangles), rigged and animated in Meshy.
+- 2026-11-28: the Regent's hands were welded to his robe and tore in gestures; rebuilt in an A-pose, now clean.
 - 2026-11-28 (#10): ChatGPT's brief `MEDIEVAL_KINGDOM_PROJECT.md` and `CLAUDE.md` added to the project root.
+- 2026-11-29: the king's hand stayed open round the goblet; it now closes into a fist round the stem.
+- 2026-11-29: the king's goblet floated beside his hand; it is now gripped in his palm, reaches his lips when he sips and stays upright while he talks.
 - 2026-11-28 (#9): the seated king's hands floated above the throne; his forearms now rest on the armrests.
