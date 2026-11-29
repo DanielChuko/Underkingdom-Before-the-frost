@@ -14,6 +14,7 @@ Prioritised. Owner in brackets. Tick a task off (and note the PR) when it's done
 7. ~~[Claude] New `scripts/characters/skinned_character.gd` that plays a Meshy-rigged model with the same interface as the current rig (walk by speed, sit, talk, turn, head look-at, face). New look `king_regent` in `data/characters.json`. The old king stays as the default until the new one passes.~~ Done.
 8. ~~[Claude] Seat the Regent on the throne.~~ Done (hips on the cushion; his feet rest on the floor in front of the footstool).
 9. ~~[DanielC] Playtest both king scenes~~ Done; the Regent is the default. Follow-ups: the standing king drinks (done), throne model, banners, guards, cook and castle pieces are in other threads.
+9c. [DanielC] Playtest the king's goblet: in his closed left hand while he stands, at his lips when he sips, upright at his chest while he talks.
 9b. (old) [DanielC] Playtest both king scenes with the checklist in `docs/MESHY_WORKFLOW.md`, then say "switch" to make the Regent the default. The old king is kept as a backup.
 
 ## Next: guards and cook

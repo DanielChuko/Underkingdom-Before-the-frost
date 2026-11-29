@@ -18,10 +18,15 @@ extends Node3D
 ##   "speech_style": "Talk_Calm"        face clip for normal lines
 ##   "stand_idle": "drink"              clip played standing when not talking
 ##                                      (default "idle")
-##   "hand_props": [{"model", "bone", "transform", "clips"}]
+##   "talk_clips": ["talk_1_cup", ...]  standing talk gestures to pick from
+##                                      (default talk_1..3); the king's keep
+##                                      the goblet hand still at his chest
+##   "hand_props": [{"model", "bone", "transform", "clips", "grip"}]
 ##                                      props held in a hand (bone space,
 ##                                      12 numbers: basis x, y, z, origin),
-##                                      shown only while one of "clips" plays
+##                                      shown only while one of "clips" plays;
+##                                      "grip" = blend shape (e.g. handClose_L)
+##                                      that closes the hand while it shows
 ##   "work_clip": "work"                optional: played when he has stood still
 ##                                      a moment outside dialogue (the cook)
 ##   "shield": "shield_sun_bend"        optional: gripped in the left hand
@@ -65,6 +70,7 @@ var _talk := 0.0
 var _talk_clip_body := "talk_1"
 var _sitting_down := 0.0
 var _stand_idle := "idle"
+var _talk_clips: Array = ["talk_1", "talk_2", "talk_3"]
 ## [{"node": Node3D, "clips": Array}] for each hand prop.
 var _props: Array = []
 
@@ -92,6 +98,10 @@ func build(look_id: String) -> void:
 		_sit_offset = Vector3(float(so[0]), float(so[1]), float(so[2]))
 	_talk_clip = str(look.get("speech_style", "Talk_Normal"))
 	_stand_idle = str(look.get("stand_idle", "idle"))
+	var tc = look.get("talk_clips", [])
+	if typeof(tc) == TYPE_ARRAY and not tc.is_empty():
+		_talk_clips = tc
+	_talk_clip_body = str(_talk_clips[0])
 	var meta := _read_json(path.get_basename() + ".skin.json")
 	_sit_hips_y = float(meta.get("sit_hips_y", _sit_hips_y))
 
@@ -112,6 +122,7 @@ func build(look_id: String) -> void:
 	if _anim != null:
 		var loops := ["idle", "walk", "run", "talk_1", "talk_2", "talk_3", "sit_idle", "sit_talk"]
 		loops.append(_stand_idle)
+		loops.append_array(_talk_clips)
 		for clip in loops:
 			if _anim.has_animation(clip):
 				_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
@@ -138,8 +149,7 @@ func build(look_id: String) -> void:
 ## Starts the talking animation for `duration` seconds.
 func speak(duration: float, text := "") -> void:
 	if _talk <= 0.0:
-		var choices := ["talk_1", "talk_2", "talk_3"]
-		_talk_clip_body = choices[randi() % choices.size()]
+		_talk_clip_body = str(_talk_clips[randi() % _talk_clips.size()])
 	_talk = maxf(_talk, duration)
 	var style := str(look.get("speech_style", "Talk_Normal"))
 	if text.contains("!") and _face_clips.has("Talk_Emphatic"):
@@ -193,7 +203,9 @@ func _update_body(delta: float, instant: bool) -> void:
 		_anim.play(want, 0.0 if instant else BLEND)
 		_state = want
 		for p in _props:
-			(p["node"] as Node3D).visible = (p["clips"] as Array).has(want)
+			var shown: bool = (p["clips"] as Array).has(want)
+			(p["node"] as Node3D).visible = shown
+			_set_shape(str(p["grip"]), 1.0 if shown else 0.0)
 	# Walk at the pace the NPC actually moves, so the feet don't slide.
 	_anim.speed_scale = clampf(speed / _walk_speed, 0.6, 1.6) if want == "walk" else 1.0
 
@@ -216,7 +228,15 @@ func _build_props() -> void:
 				Vector3(t[0], t[1], t[2]), Vector3(t[3], t[4], t[5]),
 				Vector3(t[6], t[7], t[8]), Vector3(t[9], t[10], t[11]))
 		att.add_child(prop)
-		_props.append({"node": prop, "clips": entry.get("clips", [])})
+		_props.append({"node": prop, "clips": entry.get("clips", []), "grip": entry.get("grip", "")})
+
+
+func _set_shape(shape: String, weight: float) -> void:
+	if _face_mi == null or shape == "":
+		return
+	var i := _face_mi.find_blend_shape_by_name(shape)
+	if i >= 0:
+		_face_mi.set_blend_shape_value(i, weight)
 
 
 func _update_head(delta: float) -> void:

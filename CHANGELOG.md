@@ -3,7 +3,7 @@
 Newest first. One entry per pull request or significant change.
 
 ## 2026-11-29: Guard fixes from DanielC's playtest (`claude/project-thread-q47oqu`)
-- Guards stood looking back over their shoulder: Meshy's library idle looks round. The idle is now held on its first, front-facing frame with slow breathing (new `"hold"` step in `build_skinned_character.py`, used for the guard and the cook). No credits.
+- Guards stood looking back over their shoulder: Meshy's library idle looks round. The idle is now held on its first, front-facing frame with slow breathing (new `"hold_still"` step in `build_skinned_character.py`, used for the guard and the cook). No credits.
 - The shield floated beside the hand. It now rides on the left hand bone, centred over the fist and pushed out in front of it, so the hand is hidden behind it as if gripping (`"shield_grip"` in the look tunes it).
 - Fixed a load error after the merge with the king's goblet code (two variables named `_props`).
 - Closed hands: Meshy's rig has no finger bones, so the build tool now adds `handClose_L` and `handClose_R` blend shapes that curl the fingers into a fist (new `"hands"` step, used for the guard and cook). A guard's shield hand closes on its own; any look can list `"closed_hands"` (for example `["handClose_R"]` for a drawn sword, or the king's goblet hand once his model is rebuilt with the step).
@@ -14,6 +14,18 @@ Newest first. One entry per pull request or significant change.
 - `skinned_character.gd`: looks can carry `"sword"` and `"shield"` like the old guards. The same sword and kingdom shield `humanoid.gd` builds now ride on the hips and left forearm bones of the skinned model. Optional `"work_clip"` plays when the character has stood still outside dialogue.
 - New looks `guard_meshy`, `guard_patrol_meshy`, `gate_guard_meshy` (same shields as before) and `cook_meshy`. Switches, all off by default: `GUARD_MESHY` and `COOK_MESHY` in `castle_builder.gd`, `GUARD_MESHY` in `gate_builder.gd`. With the Meshy cook on, he stands 7 s at each corner of his round (`patrol_pause`, new in `npc.gd`, default unchanged at 1.5 s) so his work clip plays.
 - No gameplay changes while the switches are off.
+
+## 2026-11-29: The king closes his hand round the goblet (`claude/project-thread-qrg67o`)
+- New `grips` step in `build_skinned_character.py`: a hand-tuned blend shape (`handClose_L`, the same name the guards' `hands` step uses) that curls the fingers round a held item and turns the thumb in over them. Meshy's rig has no finger bones, so this is how a Meshy hand closes.
+- The goblet now sits in his fist: the stem runs through it, the base rests on his ring finger, the bowl sits above his forefinger. The `hold` step was re-run with the new grip, so the rim still meets his lips.
+- `hand_props` entries take a `"grip"` blend shape that `skinned_character.gd` sets while the prop shows (his hand opens again when the goblet hides, e.g. while he walks).
+- Checked in Godot 4.3 itself (cloud, software renderer): holding, sipping, talking and walking.
+
+## 2026-11-29: The king's goblet is held in his hand (`claude/project-thread-qrg67o`)
+- Fixed: the goblet floated beside the king's hand. It was pinned near his wrist, because Meshy's "Stand and Drink" raises an empty, palm-down hand under his chin, and a cup gripped in the palm couldn't reach his mouth. Now the stem lies across his palm with the bowl above his forefinger, at full size (`hand_props` in `data/characters.json`).
+- New `hold` step in `build_skinned_character.py` (replaces `reach` for the king): while he sips, it turns his hand so the cup tips toward his face and bends shoulder and elbow (two-bone IK) so the rim rests on his lips. It uses the same grip numbers as the game.
+- New `keep_arm` step: `talk_1_cup`, `talk_2_cup` and `talk_3_cup` are copies of the talk gestures with the left arm held at his chest, so the cup stays upright while he talks and he gestures with his right hand. `skinned_character.gd` reads them from the look's new `talk_clips` key.
+- No new Meshy credits; no gameplay changes.
 
 ## 2026-11-28: The king drinks; sprint only while Shift is held (`claude/project-thread-qrg67o`)
 - The Crimson Regent is now the default king (`KING_LOOK := "king_regent"`), after DanielC's playtest.

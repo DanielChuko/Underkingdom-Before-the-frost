@@ -57,19 +57,106 @@
     "eye_half_height": 0.007,
     "eye_half_width": 0.013
   },
-  "reach": [
+  "grips": [
+    {
+      "name": "handClose_L",
+      "bone": "LeftHand",
+      "palm": [
+        0.798,
+        0.0,
+        -0.603
+      ],
+      "thumb_side": [
+        0.603,
+        0.0,
+        0.798
+      ],
+      "knuckle": [
+        18.0,
+        0.08
+      ],
+      "centre": 0.5,
+      "fingers_up_to": 7.3,
+      "joints": [
+        [
+          0.0,
+          80
+        ],
+        [
+          4.5,
+          75
+        ],
+        [
+          7.0,
+          40
+        ]
+      ],
+      "thumb": {
+        "pivot": [
+          6.0,
+          1.0
+        ],
+        "from_y": 8.0,
+        "to_y": 19.0,
+        "degrees": 40
+      },
+      "_comment": "Curls his left fingers round the goblet's stem (handClose_L, same name as the 'hands' step's shapes); the stem sits in the hole of the fist."
+    }
+  ],
+  "hold": [
     {
       "clip": "drink",
       "arm": "LeftArm",
+      "forearm": "LeftForeArm",
       "hand": "LeftHand",
       "head": "Head",
-      "target": [
-        0.05,
-        -0.035,
-        0.16
+      "grip": [
+        2.192,
+        18.0,
+        -2.408
       ],
+      "axis": [
+        0.603,
+        0.0,
+        0.798
+      ],
+      "palm": [
+        0.798,
+        0.0,
+        -0.603
+      ],
+      "rim_height": 15.8,
+      "rim_radius": 5.0,
+      "lips": [
+        0.0,
+        1.655,
+        0.175
+      ],
+      "tilt_degrees": 55,
       "from_y": 1.38,
-      "to_y": 1.52
+      "to_y": 1.52,
+      "palm_to": [
+        -0.8,
+        -1.0,
+        0.0
+      ]
+    }
+  ],
+  "keep_arm": [
+    {
+      "from": "drink",
+      "time": 1.0,
+      "bones": [
+        "LeftShoulder",
+        "LeftArm",
+        "LeftForeArm",
+        "LeftHand"
+      ],
+      "clips": {
+        "talk_1": "talk_1_cup",
+        "talk_2": "talk_2_cup",
+        "talk_3": "talk_3_cup"
+      }
     }
   ]
 }
