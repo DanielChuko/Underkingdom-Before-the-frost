@@ -26,6 +26,8 @@ See `docs/MESHY_WORKFLOW.md`, steps 1-4, for the full spec. In short: A-pose or 
 ## Environment
 The king's hall now has the kingdom's banners either side of the throne, new stone walls and floor, and Meshy-made pilasters, oak ceiling beams on corbels, a pointed entrance arch and lancet windows (references in the project files `meshy/hall_architecture/`). For more environment pieces, the same kind of input works best: one isolated object, three-quarter view, plain background, weathered limestone and dark oak.
 
+Casimir's room (2026-11-29): an oak hanging bookcase of leather-bound books, a joined writing desk and a carved chair with a leather seat, all built in code with a new seamless oak texture; the picture over his bed is the kingdom's sigil painted as a landscape (sun with wavy rays over the snowy peak, evening sky, pines). If you want a different painting, send a picture and it can be swapped in directly.
+
 The throne is now a Meshy oak throne (reference `assets/models/source/throne_meshy/throne_regent_reference.png`): flat crimson seat, wide flat armrests, gilded sun-over-peak crest. Furniture a character sits on must be sized to that character's seated clips: a flat seat, arms set wide, and an open front so the legs can hang.
 
 ## What Claude needs from you for each character

@@ -21,6 +21,7 @@ const P := preload("res://scripts/world/props.gd")
 const F := preload("res://scripts/world/furniture.gd")
 const H := preload("res://scripts/world/heraldry.gd")
 const A := preload("res://scripts/world/architecture.gd")
+const ST := preload("res://scripts/world/study.gd")
 
 ## Which look the king uses: "king_regent" is the Meshy Crimson Regent
 ## (default since DanielC's playtest, 2026-11-28); "king" is the old rig.
@@ -39,6 +40,11 @@ const CASTLE_SURFACES := "meshy"
 ## Meshy stone pilasters, oak ceiling beams on corbels, an arched entrance and
 ## lancet windows in the king's hall. false leaves the hall as it was.
 const HALL_ARCHITECTURE := true
+## Casimir's study corner: "polished" (the joined writing desk, carved chair,
+## leather-bound bookcase and the painted sigil in a moulded frame, from
+## scripts/world/study.gd) or "classic" (the supplied kitchen table and chair,
+## the plain shelf and the pixel painting).
+const STUDY := "polished"
 ## Which throne stands in the king's hall. "regent" is the Meshy oak throne
 ## sized to the Crimson Regent's sitting clips (seat 0.72 m, arms 0.86 m
 ## apart); "royal" is the earlier supplied throne (kept as the fallback).
@@ -305,12 +311,17 @@ func _player_room() -> void:
 		G.dust(root, Vector3(-4.5, 1.6, -7.0), Vector3(2.6, 1.3, 2.6), 90)
 
 	# Writing table with a lit candle, and a chair.
-	F.joined_table(root, Vector3(-2.6, 0, -9.3), Vector3(1.2, 0.78, 0.7))
-	P.candle_holder(root, Vector3(-2.3, 0.78, -9.45))
-	P.inkwell_and_quill(root, Vector3(-2.75, 0.78, -9.5))
-	P.book_stack(root, Vector3(-3.0, 0.78, -9.2), 3)
+	if STUDY == "polished":
+		ST.writing_desk(root, Vector3(-2.6, 0, -9.42), Vector3(1.2, 0.78, 0.62))
+		ST.papers(root, Vector3(-2.62, 0.78, -9.3), 0.1)
+		ST.chair(root, Vector3(-2.55, 0, -8.5), 0.08)
+	else:
+		F.joined_table(root, Vector3(-2.6, 0, -9.3), Vector3(1.2, 0.78, 0.7))
+		F.chair(root, Vector3(-2.55, 0, -8.45), 0.08)
+	P.candle_holder(root, Vector3(-2.3, 0.78, -9.55))
+	P.inkwell_and_quill(root, Vector3(-2.4, 0.78, -9.3) if STUDY == "polished" else Vector3(-2.75, 0.78, -9.5))
+	P.book_stack(root, Vector3(-3.0, 0.78, -9.35), 3)
 	G.light(root, Vector3(-2.3, 1.15, -9.2), Color(1.0, 0.75, 0.45), 1.2, 5.0, true, 0.12)
-	F.chair(root, Vector3(-2.55, 0, -8.45), 0.08)
 
 	# Mirror on the north wall.
 	G.box(root, Vector3(0.85, 1.45, 0.03), Vector3(-4.6, 1.6, -9.84), wood_dark, false)
@@ -322,20 +333,25 @@ func _player_room() -> void:
 	P.potted_flower(root, Vector3(-6.9, 0.72, -9.4), 0.0)
 	G.prop(root, Vector3(0.5, 0.9, 0.5), Vector3(-6.9, 0.85, -9.4), null, "Look at the flower", "A single flower, in full bloom.")
 
-	# Painting of a snowy mountain above the bed.
-	G.box(root, Vector3(1.25, 0.95, 0.04), Vector3(-5.6, 2.2, -4.17), wood_dark, false)
-	var painting := MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(1.1, 0.8)
-	painting.mesh = quad
-	var pm := StandardMaterial3D.new()
-	pm.albedo_texture = _mountain_texture()
-	pm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	painting.material_override = pm
-	painting.position = Vector3(-5.6, 2.2, -4.2)
-	painting.rotation.y = PI
-	root.add_child(painting)
-	G.prop(root, Vector3(1.25, 0.95, 0.2), Vector3(-5.6, 2.2, -4.25), null, "Look at the painting", "A painting of a snowy mountain.")
+	# Painting of the snowy peak with the sun over it (the kingdom's sigil)
+	# above the bed.
+	if STUDY == "polished":
+		ST.painting(root, Vector3(-5.6, 2.15, -4.15), PI, Vector2(1.04, 0.78), _mountain_texture())
+		G.prop(root, Vector3(1.3, 1.0, 0.2), Vector3(-5.6, 2.15, -4.25), null, "Look at the painting", "The sun rising over the snowy peak: the kingdom's arms, painted as a landscape.")
+	else:
+		G.box(root, Vector3(1.25, 0.95, 0.04), Vector3(-5.6, 2.2, -4.17), wood_dark, false)
+		var painting := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(1.1, 0.8)
+		painting.mesh = quad
+		var pm := StandardMaterial3D.new()
+		pm.albedo_texture = _mountain_texture()
+		pm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		painting.material_override = pm
+		painting.position = Vector3(-5.6, 2.2, -4.2)
+		painting.rotation.y = PI
+		root.add_child(painting)
+		G.prop(root, Vector3(1.25, 0.95, 0.2), Vector3(-5.6, 2.2, -4.25), null, "Look at the painting", "A painting of a snowy mountain.")
 
 
 func _kitchen() -> void:
@@ -551,12 +567,15 @@ func _dressing() -> void:
 			P.apple(root, Vector3(tx + cos(a) * 0.045, 0.83, -40.6 + sin(a) * 0.045), Color(0.72, 0.1, 0.08) if i % 2 else Color(0.55, 0.65, 0.15))
 		P.item(root, "grapes", Vector3(tx, 0.86, -40.6), 0.4)
 		# Tankards and table knives at the places, plums and a platter of
-		# drumsticks between the candles.
+		# drumsticks between the candles. Each knife lies to the right of its
+		# plate as the diner sees it, handle toward the diner and tip toward
+		# the middle of the table (the knife model's tip is its +x end). West
+		# diners face +x, so their right is +z; east diners face -x.
 		for i in 6:
 			var z := -38.5 - i * 1.4
-			P.item(root, "tankard_wood", Vector3(tx - 0.33, 0.8, z + 0.2), PI if i % 2 else 0.0)
-			P.item(root, "knife_table", Vector3(tx - 0.1, 0.8, z - 0.05), PI * 0.5)
-			P.item(root, "knife_table", Vector3(tx + 0.44, 0.8, z + 0.05), PI * 0.5)
+			P.item(root, "tankard_wood", Vector3(tx - 0.36, 0.8, z + 0.34), PI if i % 2 else 0.0)
+			P.item(root, "knife_table", Vector3(tx - 0.3, 0.8, z + 0.18), 0.0)
+			P.item(root, "knife_table", Vector3(tx + 0.3, 0.8, z - 0.18), PI)
 		for i in 3:
 			P.item(root, "plum", Vector3(tx + 0.12 + i * 0.05, 0.8, -41.2 + (i % 2) * 0.04))
 		P.item(root, "plate_ceramic", Vector3(tx, 0.8, -45.3))
@@ -572,7 +591,10 @@ func _dressing() -> void:
 	if not D.carpet(root, "side", Vector3(-4.4, 0, -7.0), 2.3, 1.4, PI * 0.5):
 		D.rug(root, Vector3(-4.4, 0, -7.0), Vector2(2.4, 1.7), Color(0.5, 0.12, 0.1), Color(0.75, 0.6, 0.3))
 	F.chest(root, Vector3(-5.07, 0, -4.75), -PI * 0.5, Vector3(0.95, 0.48, 0.5))
-	D.shelf(root, Vector3(-2.6, 0.75, -9.85), Vector3(0, 0, 1), 1.2, 2, 7)
+	if STUDY == "polished":
+		ST.bookcase(root, Vector3(-2.6, 1.32, -9.85), 0.0, 1.25, 2, 7)
+	else:
+		D.shelf(root, Vector3(-2.6, 0.75, -9.85), Vector3(0, 0, 1), 1.2, 2, 7)
 
 	# Kitchen: barrels, sacks, a crate and a shelf of jars.
 	D.barrel(root, Vector3(8.85, 0, -3.7), 0.9, true)

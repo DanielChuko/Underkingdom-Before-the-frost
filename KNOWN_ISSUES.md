@@ -5,7 +5,7 @@ Add an entry when a bug or limitation is found; move it to "Fixed" with the date
 ## Open
 
 ### Workflow and tooling
-- **Claude can't run Godot.** The cloud environment can't download the Godot binary, so Claude checks scripts with `gdparse` (gdtoolkit), data with `tools/validate_data.py`, and models with `tools/inspect_glb.py`. Everything visual and every animation must be playtested by DanielC in the Godot editor before it counts as done.
+- **Claude's Godot is a software renderer.** Since 2026-11-29 the cloud container can download Godot 4.3, so Claude imports the project and renders stills with `tools/preview/shots.tscn` (slow, about a minute a shot, no real GPU). It can show placement and materials, not frame rate or the feel of play: DanielC still playtests every visual and animation change.
 - **Each new Claude thread signs in to Meshy again.** The Meshy CLI keeps its sign-in in the thread's own container, so a new thread shows DanielC a code to approve at meshy.ai. `docs.meshy.ai` is still blocked from the container (pricing is read in the browser).
 - **Nothing is merged.** PRs #1 to #9 are stacked and open; `main` is still the initial commit. New work stacks on `claude/dark-castle`.
 
@@ -26,6 +26,7 @@ Add an entry when a bug or limitation is found; move it to "Fixed" with the date
 - **The Regent's two seated clips put his feet at different heights.** `sit_idle` holds the feet about 12 cm higher than `sit_talk`, so the footstool (top 0.12 m) is a compromise: in `sit_talk` his boots dip a few centimetres into its cushion. Not tested in Godot yet.
 
 ### World
+- **The study books are built from boxes** (about 70 books, each a few meshes). Fine for one room; if bookcases are wanted in many rooms, they should become one merged mesh or a Meshy model.
 - **New hall architecture is untested in Godot.** Sizes and positions are worked out from the models' measured bounds; check that the pilasters sit flush on the walls, the beams meet in the middle, the door leaves clear the new arch, and the windows read well. Each piece is placed from `_hall_architecture()` in `castle_builder.gd`.
 - **The new floor texture repeats visibly from high up** (one picture every 3-3.6 m). At eye level under torchlight it should be fine; if not, a second floor picture can be mixed in.
 - **Meshy texture memory:** each architecture piece carries three 2048 textures (about 12 MB of files each). Fine for four pieces; if many more are added, shrink them to 1024.

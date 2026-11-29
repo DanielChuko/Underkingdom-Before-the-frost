@@ -22,6 +22,9 @@ _Last updated: 2026-11-28 by Claude (developer)._
 
 Replace the king with the **Crimson Regent**, a realistic model generated in Meshy, with natural standing, walking, sitting, talking and blinking, and keep every bit of the king's dialogue and behaviour. Then do the guards and the cook the same way. The plan is in `docs/MESHY_WORKFLOW.md`; the ordered task list is in `NEXT_TASKS.md`.
 
+## Casimir's room and the feast tables (2026-11-29)
+Knives sit to the right of each plate; Casimir's study has a new bookcase, writing desk and chair, and the painting above the bed is now a painted sun-over-peak landscape in a proper frame. Branch `claude/project-thread-kol71s` (stacked on PR 14 with PR 13 merged in). Switch back with `STUDY := "classic"`. Awaiting DanielC's playtest.
+
 ## Throne (2026-11-28)
 The king sits on a new Meshy oak throne sized to the Regent's sitting clips (seat 0.72 m, wide arms, his legs in front). Old throne one line away (`THRONE` in `castle_builder.gd`). Awaiting DanielC's playtest.
 

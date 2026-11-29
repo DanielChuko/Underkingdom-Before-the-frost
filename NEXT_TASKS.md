@@ -28,6 +28,10 @@ Prioritised. Owner in brackets. Tick a task off (and note the PR) when it's done
 - [DanielC] Playtest the hall: banners, new stone, pilasters, beams, arch, windows. Report anything that floats, clips or looks wrong.
 - [Claude, later] The same pieces could dress the corridors and the other rooms once the hall is approved.
 
+## Casimir's room and feast tables (2026-11-29)
+- ~~[Claude] Knives to the right of the plates; polish the study's bookcase, desk and chair; repaint the mountain-and-sun picture.~~ Done (branch `claude/project-thread-kol71s`).
+- [DanielC] Playtest Act 1 in Casimir's room and the king's hall tables. `STUDY := "classic"` brings back the old furniture.
+
 ## Later
 - Voice lines and audio-driven lip-sync (visemes) once there is dialogue audio.
 - Sound pass (fire, footsteps, ambience).

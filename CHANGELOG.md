@@ -2,6 +2,16 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-11-29: Table knives, Casimir's study and the sigil painting (`claude/project-thread-kol71s`)
+- Built on the guard/cook branch (PR 14) with the throne and hall branch (PR 13) merged in, so it carries everything in DanielC's game folder.
+- **Feast tables:** each table knife now lies to the right of its plate as the diner sees it, handle toward the diner and tip toward the middle of the table (DanielC asked; before, they lay across the bottom of the plate). The tankards moved a little further right so they don't touch the knives. Checked in a Godot render.
+- **Casimir's study:** new `scripts/world/study.gd` with a hanging oak bookcase (boarded back, curved brackets, shelf lips, a cornice, leather-bound books with raised bands and gilt labels, a lying pile, a scroll, a leaning last book, an hourglass and a rolled map on top), a joined writing desk (breadboard ends, a drawer with an iron ring pull, turned legs on square blocks, H stretcher), loose written pages, and a carved back-stool with a studded leather seat, arched crest rail and finials.
+- New seamless oak texture (`tools/gen_oak.py`, `assets/textures/oak_*` and `oak_v_*` for upright pieces) so desk, chair and shelves read as solid timber, not as the plank-floor texture.
+- **The painting:** the blocky 48x36 pixel picture is now a painted landscape of the kingdom's sigil, the sun with wavy rays rising over the snowy peak, at 1024x768 with brushwork and a canvas normal map (`tools/gen_painting.py`, `assets/textures/painting_sun_peak_*`), in a moulded oak frame with a gilt slip, hung on a cord.
+- `STUDY := "classic"` in `castle_builder.gd` brings back the old table, chair, shelf and picture.
+- New `tools/preview/shots.tscn`: builds the castle in Godot and saves screenshots from fixed cameras (Godot now runs in Claude's cloud container with a software renderer).
+- No gameplay changes.
+
 ## 2026-11-28: Meshy guard and cook, on trial (`claude/project-thread-q47oqu`)
 - Meshy, 125 credits approved by DanielC: for each of the guard (from `weathered_medieval_guard_in_chainmail.png`) and the cook (from `Cook.png`) an A-pose reference made from DanielC's image (image-to-image, 9; the guard without weapons), a textured model (image-to-3D, 4K, 30), remesh to about 51k triangles (5), rig (5; guard 1.82 m with helmet, cook 1.76 m with cap; walk and run included) and clips at 3 each. Guard: `idle`, `talk_1` (right hand open), `talk_2` (hands open), `talk_3` (stand and chat). Cook: `idle`, `talk_1` (hands open), `talk_2` (right hand open), `talk_3` (hand on hip), `work` (bends over and picks something up; Meshy has no stirring or chopping clip).
 - Built with `tools/build_skinned_character.py` (configs `tools/characters/guard.json`, `cook.json`) into `assets/models/meshy/guard/guard.glb` and `assets/models/meshy/cook/cook.glb`, with face shapes; blinking checked in renders. The build tool's eyelid shape now has an `eye_depth` limit so the guard's helmet brim doesn't blink with his eyes, and it prints where each face shape moved vertices.
