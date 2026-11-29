@@ -46,7 +46,19 @@
     "eye_half_width": 0.013,
     "eye_depth": 0.03
   },
-  "hold": {
+  "hands": {
+    "hinges": [
+      0.5,
+      0.68,
+      0.84
+    ],
+    "degrees": [
+      70,
+      80,
+      45
+    ]
+  },
+  "hold_still": {
     "idle": {
       "length": 4.0,
       "breathe": {
@@ -55,5 +67,10 @@
       },
       "time": 0.0
     }
-  }
+  },
+  "centre_hips": [
+    "talk_1",
+    "talk_2",
+    "talk_3"
+  ]
 }

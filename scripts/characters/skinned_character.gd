@@ -18,14 +18,22 @@ extends Node3D
 ##   "speech_style": "Talk_Calm"        face clip for normal lines
 ##   "stand_idle": "drink"              clip played standing when not talking
 ##                                      (default "idle")
-##   "hand_props": [{"model", "bone", "transform", "clips"}]
+##   "talk_clips": ["talk_1_cup", ...]  standing talk gestures to pick from
+##                                      (default talk_1..3); the king's keep
+##                                      the goblet hand still at his chest
+##   "hand_props": [{"model", "bone", "transform", "clips", "grip"}]
 ##                                      props held in a hand (bone space,
 ##                                      12 numbers: basis x, y, z, origin),
-##                                      shown only while one of "clips" plays
+##                                      shown only while one of "clips" plays;
+##                                      "grip" = blend shape (e.g. handClose_L)
+##                                      that closes the hand while it shows
 ##   "work_clip": "work"                optional: played when he has stood still
 ##                                      a moment outside dialogue (the cook)
 ##   "shield": "shield_sun_bend"        optional: gripped in the left hand
-##   "shield_grip": [0.05, 0.08]        shield centre below the wrist, and in
+##   "closed_hands": ["handClose_R"]    optional: hands curled into a fist to
+##                                      hold something (a shield closes the
+##                                      left hand on its own)
+##   "shield_grip": [0.06, 0.08]        shield centre below the wrist, and in
 ##                                      front of the fist, in metres
 ##   "sword": true                      optional: sheathed on the left hip
 ##   "sword_belt": [0.02, 0.17]         belt height above the hips bone, and
@@ -62,6 +70,7 @@ var _talk := 0.0
 var _talk_clip_body := "talk_1"
 var _sitting_down := 0.0
 var _stand_idle := "idle"
+var _talk_clips: Array = ["talk_1", "talk_2", "talk_3"]
 ## [{"node": Node3D, "clips": Array}] for each hand prop.
 var _props: Array = []
 
@@ -89,6 +98,10 @@ func build(look_id: String) -> void:
 		_sit_offset = Vector3(float(so[0]), float(so[1]), float(so[2]))
 	_talk_clip = str(look.get("speech_style", "Talk_Normal"))
 	_stand_idle = str(look.get("stand_idle", "idle"))
+	var tc = look.get("talk_clips", [])
+	if typeof(tc) == TYPE_ARRAY and not tc.is_empty():
+		_talk_clips = tc
+	_talk_clip_body = str(_talk_clips[0])
 	var meta := _read_json(path.get_basename() + ".skin.json")
 	_sit_hips_y = float(meta.get("sit_hips_y", _sit_hips_y))
 
@@ -105,9 +118,11 @@ func build(look_id: String) -> void:
 		var mi := node as MeshInstance3D
 		if mi.mesh != null and mi.mesh.get_blend_shape_count() > 0:
 			_face_mi = mi
+	_close_hands()
 	if _anim != null:
 		var loops := ["idle", "walk", "run", "talk_1", "talk_2", "talk_3", "sit_idle", "sit_talk"]
 		loops.append(_stand_idle)
+		loops.append_array(_talk_clips)
 		for clip in loops:
 			if _anim.has_animation(clip):
 				_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
@@ -134,8 +149,7 @@ func build(look_id: String) -> void:
 ## Starts the talking animation for `duration` seconds.
 func speak(duration: float, text := "") -> void:
 	if _talk <= 0.0:
-		var choices := ["talk_1", "talk_2", "talk_3"]
-		_talk_clip_body = choices[randi() % choices.size()]
+		_talk_clip_body = str(_talk_clips[randi() % _talk_clips.size()])
 	_talk = maxf(_talk, duration)
 	var style := str(look.get("speech_style", "Talk_Normal"))
 	if text.contains("!") and _face_clips.has("Talk_Emphatic"):
@@ -179,7 +193,7 @@ func _update_body(delta: float, instant: bool) -> void:
 			want = "walk"
 		elif _talk > 0.0:
 			want = _talk_clip_body
-		elif look.has("work_clip") and _still > 0.4 and not Dialogue.is_active():
+		elif look.has("work_clip") and _still > 0.4 and not _in_dialogue():
 			want = str(look["work_clip"])
 		else:
 			want = _stand_idle
@@ -189,7 +203,9 @@ func _update_body(delta: float, instant: bool) -> void:
 		_anim.play(want, 0.0 if instant else BLEND)
 		_state = want
 		for p in _props:
-			(p["node"] as Node3D).visible = (p["clips"] as Array).has(want)
+			var shown: bool = (p["clips"] as Array).has(want)
+			(p["node"] as Node3D).visible = shown
+			_set_shape(str(p["grip"]), 1.0 if shown else 0.0)
 	# Walk at the pace the NPC actually moves, so the feet don't slide.
 	_anim.speed_scale = clampf(speed / _walk_speed, 0.6, 1.6) if want == "walk" else 1.0
 
@@ -212,7 +228,15 @@ func _build_props() -> void:
 				Vector3(t[0], t[1], t[2]), Vector3(t[3], t[4], t[5]),
 				Vector3(t[6], t[7], t[8]), Vector3(t[9], t[10], t[11]))
 		att.add_child(prop)
-		_props.append({"node": prop, "clips": entry.get("clips", [])})
+		_props.append({"node": prop, "clips": entry.get("clips", []), "grip": entry.get("grip", "")})
+
+
+func _set_shape(shape: String, weight: float) -> void:
+	if _face_mi == null or shape == "":
+		return
+	var i := _face_mi.find_blend_shape_by_name(shape)
+	if i >= 0:
+		_face_mi.set_blend_shape_value(i, weight)
 
 
 func _update_head(delta: float) -> void:
@@ -229,6 +253,29 @@ func _update_head(delta: float) -> void:
 			if absf(a) < 1.9:
 				yaw = clampf(a, -1.0, 1.0)
 	_head_look.yaw = lerpf(_head_look.yaw, yaw, clampf(delta * 3.0, 0.0, 1.0))
+
+
+## True while a conversation is running (looked up at run time, so the body
+## also works in scenes without the Dialogue autoload).
+func _in_dialogue() -> bool:
+	var d = get_node_or_null("/root/Dialogue")
+	return d != null and d.is_active()
+
+
+## Curls the fingers of a hand that holds something into a fist, using the
+## handClose_L / handClose_R blend shapes the build tool adds (Meshy's rig has
+## no finger bones). A shield closes the left hand; "closed_hands" in the
+## look lists others, e.g. ["handClose_R"] for a drawn sword.
+func _close_hands() -> void:
+	if _face_mi == null:
+		return
+	var shapes: Array = look.get("closed_hands", []).duplicate()
+	if str(look.get("shield", "")) != "" and not shapes.has("handClose_L"):
+		shapes.append("handClose_L")
+	for shape in shapes:
+		var i := _face_mi.find_blend_shape_by_name(str(shape))
+		if i >= 0:
+			_face_mi.set_blend_shape_value(i, 1.0)
 
 
 # --- Equipment (sword and shield) ---------------------------------------------------
@@ -256,21 +303,24 @@ func _build_equipment() -> void:
 	var design := str(look.get("shield", ""))
 	if design == "":
 		return
-	# The shield is gripped: it rides on the hand bone, in a frame where the
-	# forearm points straight down (in the A-pose rest that frame is turned
-	# onto the forearm), its centre over the fist and pushed out along its
-	# face so the hand is hidden behind it. "shield_grip": [down past the
-	# wrist, out in front of the fist], metres.
+	# The shield is gripped: it rides on the forearm bone (the hand bone's own
+	# twist differs from clip to clip), in a frame where the forearm points
+	# straight down (in the A-pose rest that frame is turned onto the
+	# forearm). Its centre is over the fist, past the wrist, and pushed out
+	# along its face so the closed hand is hidden behind it. "shield_grip":
+	# [down past the wrist, out in front of the fist], metres.
+	var elbow := _Prop.bone_rest(self, _skeleton, fore).origin
 	var wrist := _Prop.bone_rest(self, _skeleton, hand).origin
-	var along := (wrist - _Prop.bone_rest(self, _skeleton, fore).origin).normalized()
-	var hand_holder := _Prop.new(self, _skeleton, hand, Basis(Quaternion(Vector3.DOWN, along)))
-	var grip = look.get("shield_grip", [0.05, 0.08])
+	var along := (wrist - elbow).normalized()
+	var fore_holder := _Prop.new(self, _skeleton, fore, Basis(Quaternion(Vector3.DOWN, along)))
+	var grip = look.get("shield_grip", [0.06, 0.08])
 	# Face out to his left and forward, as humanoid.gd carries it.
 	var face := Vector3(-0.72, 0.0, -0.69).normalized()
-	var centre := Vector3(0.0, -float(grip[0]), 0.0) + face * float(grip[1])
+	var down := elbow.distance_to(wrist) + float(grip[0])
+	var centre := Vector3(0.0, -down, 0.0) + face * float(grip[1])
 	# Carried shields are darker and duller than the display ones in the hall.
-	H.shield(hand_holder.node, centre, face, design, 0.66, Color(0.5, 0.46, 0.43))
-	_equipment.append(hand_holder)
+	H.shield(fore_holder.node, centre, face, design, 0.66, Color(0.5, 0.46, 0.43))
+	_equipment.append(fore_holder)
 
 
 ## A node that rides on one bone. Positions are taken with the bone's scale
