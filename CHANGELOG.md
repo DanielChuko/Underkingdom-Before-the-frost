@@ -2,6 +2,11 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-11-29: Guards no longer jump aside when they start talking (`claude/project-thread-q47oqu`)
+- Cause: the guard's third Meshy talk clip (`talk_3`, "stand and chat") was recorded with the hips 0.57 m off to one side. Talking picks one of three talk clips at random, so a guard sometimes slid sideways out of place for the length of the line and back. Nothing in the voice or dialogue code moved the NPC.
+- New `"centre_hips"` step in `build_skinned_character.py`: listed clips are shifted (seen from above, height untouched) so their average hip position matches the idle. Used for the guard's and cook's talk clips; it moved the guard's `talk_3` by 0.57 m, the others by 1 cm or less.
+- Checked the clip data of the cook and the king: their talk clips stay within 2 cm of the idle, so they did not have the jump. No credits, no code changes.
+
 ## 2026-11-29: Guard fixes from DanielC's playtest (`claude/project-thread-q47oqu`)
 - Guards stood looking back over their shoulder: Meshy's library idle looks round. The idle is now held on its first, front-facing frame with slow breathing (new `"hold_still"` step in `build_skinned_character.py`, used for the guard and the cook). No credits.
 - The shield floated beside the hand. It now rides on the left hand bone, centred over the fist and pushed out in front of it, so the hand is hidden behind it as if gripping (`"shield_grip"` in the look tunes it).

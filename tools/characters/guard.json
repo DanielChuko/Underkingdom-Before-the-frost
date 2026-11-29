@@ -67,5 +67,10 @@
       },
       "time": 0.0
     }
-  }
+  },
+  "centre_hips": [
+    "talk_1",
+    "talk_2",
+    "talk_3"
+  ]
 }

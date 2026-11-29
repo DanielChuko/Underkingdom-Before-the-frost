@@ -394,6 +394,39 @@ class Builder:
         self.bin[off:off + a["count"] * 12] = vals.astype(np.float32).tobytes()
         return ref
 
+    def centre_hips(self, clips, ref_clip="idle"):
+        """Keeps standing clips in place: moves each clip's root sideways so
+        its average hip position (seen from above) is where `ref_clip` has it.
+
+        Some Meshy clips are recorded off the origin; the guard's talk_3 had
+        the hips 0.65 m to one side, so the guard jumped aside every time it
+        started that talk clip. Height is left alone."""
+        b = bytes(self.bin)
+        hips = self.names.index("Hips")
+        parent = next(i for i, n in enumerate(self.j["nodes"]) if hips in n.get("children", []))
+        to_local = np.linalg.inv(R.world_mats(self.j, {})[parent][:3, :3])
+
+        def track(name):
+            anim = next(a for a in self.j["animations"] if a["name"] == name)
+            ch = next(c for c in anim["channels"] if c["target"]["node"] == hips and c["target"]["path"] == "translation")
+            s = anim["samplers"][ch["sampler"]]
+            tmax = float(R.acc(self.j, b, s["input"]).max())
+            pts = [R.world_mats(self.j, R.sample(self.j, b, anim, t))[hips][:3, 3] for t in np.linspace(0, tmax, 24)]
+            return s, np.mean(pts, 0)
+
+        ref = track(ref_clip)[1]
+        moved = {}
+        for name in clips:
+            s, mean = track(name)
+            shift_w = np.array([ref[0] - mean[0], 0.0, ref[2] - mean[2]])
+            a = self.j["accessors"][s["output"]]
+            bv = self.j["bufferViews"][a["bufferView"]]
+            off = bv.get("byteOffset", 0) + a.get("byteOffset", 0)
+            vals = np.frombuffer(bytes(self.bin[off:off + a["count"] * 12]), np.float32).reshape(-1, 3) + to_local @ shift_w
+            self.bin[off:off + a["count"] * 12] = vals.astype(np.float32).tobytes()
+            moved[name] = round(float(np.linalg.norm(shift_w)), 3)
+        return moved
+
     # --- 6. hand reach -----------------------------------------------------------
     def reach(self, cfg):
         """Bends one arm of one clip so the hand arrives where it should.
@@ -666,6 +699,8 @@ def main():
         print("clip %-9s %5.2f s  <- %s" % (name, b.add_clip(base + f, name), f))
     for name, hold in cfg.get("hold_still", {}).items():
         print("held %-9s at %.2f s of the original clip, with breathing" % (name, b.hold_clip(name, hold)))
+    if "centre_hips" in cfg:
+        print("hips recentred (metres moved):", b.centre_hips(cfg["centre_hips"]))
     meta = {"clips": list(cfg["clips"]), "face_shapes": cfg["face"]["shapes"]}
     seat = cfg.get("seated")
     if seat:
