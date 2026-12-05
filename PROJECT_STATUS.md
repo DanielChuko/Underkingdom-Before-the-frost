@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-11-28 by Claude (developer)._
+_Last updated: 2026-11-29 by Claude (developer)._
 
 ## Team and roles
 
@@ -18,6 +18,12 @@ _Last updated: 2026-11-28 by Claude (developer)._
 - **Branches:** all work is in a stack of open pull requests, #1 to #9, none merged into `main` yet (`main` holds only the initial commit). The newest game code is on `claude/dark-castle` (PR #9). This shared-workflow work is on `claude/project-thread-uhbbc9`, stacked on top of it.
 - **Characters today:** the king, the guards and the cook are DanielC's own static models (made of separate parts, with face blend shapes) carried on a skeleton built in code (`scripts/characters/humanoid.gd`). Their walking, sitting, turning, gestures and head turns are procedural; their faces talk and blink from the blend-shape clips in the models.
 
+
+## More natural movement (2026-12-05)
+The Meshy king, guards and cook breathe and shift their weight from foot to foot while standing (feet planted), step round when they turn on the spot, and look at you with a natural, moving gaze. Code only (`skinned_character.gd`), same branch. Awaiting DanielC's playtest.
+
+## Eyes and mouths (2026-11-29)
+The Meshy king, guards and cook now blink with real eyelids that slide down over their eyes, and their mouths open dark with teeth and tongue when they talk, instead of patches of face skin moving. Branch `claude/project-thread-r8wr0v` (stacked on PR 16, with PR 14's latest merged in). Awaiting DanielC's playtest.
 
 ## Subtitles (2026-11-29)
 Every dialogue subtitle now uses DanielC's scenario word for word, so DanielC's voice recordings and the subtitles match.
@@ -40,6 +46,7 @@ The king sits on a new Meshy oak throne sized to the Regent's sitting clips (sea
 
 - Rebuilt in an A-pose so his hands and cape stay clean in every gesture (101 Meshy credits in all, approved by DanielC; 1,059 left).
 - Remeshed, rigged and animated in Meshy, built into `assets/models/meshy/king_regent/king_regent.glb` with face shapes and nine clips, and wired into the game as look `king_regent` with `scripts/characters/skinned_character.gd`. Branch `claude/project-thread-qrg67o`, stacked on #10.
+- He drinks from a goblet gripped in his left hand when you meet him, and keeps it at his chest while he talks (2026-11-29 fix).
 - DanielC playtested him and he is now the default king. The old king stays available: set `KING_LOOK := "king"` in `scripts/world/castle_builder.gd`.
 
 ## Guards and cook: where they stand

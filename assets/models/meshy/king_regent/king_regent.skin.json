@@ -9,7 +9,10 @@
   "sit_down",
   "sit_idle",
   "sit_talk",
-  "drink"
+  "drink",
+  "talk_1_cup",
+  "talk_2_cup",
+  "talk_3_cup"
  ],
  "face_shapes": [
   "jawOpen",

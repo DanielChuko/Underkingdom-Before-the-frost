@@ -29,7 +29,7 @@
       0.0
     ],
     "jaw_half_width": 0.07,
-    "jaw_degrees": 11.0,
+    "jaw_degrees": 6.5,
     "chin_y": 1.535,
     "eyes": [
       [
@@ -45,9 +45,24 @@
     ],
     "eye_half_height": 0.007,
     "eye_half_width": 0.013,
-    "eye_depth": 0.03
+    "eye_depth": 0.03,
+    "jaw_fix": true,
+    "lids": true,
+    "mouth_overlay": true
   },
-  "hold": {
+  "hands": {
+    "hinges": [
+      0.5,
+      0.68,
+      0.84
+    ],
+    "degrees": [
+      70,
+      80,
+      45
+    ]
+  },
+  "hold_still": {
     "idle": {
       "length": 4.0,
       "breathe": {
@@ -56,5 +71,10 @@
       },
       "time": 0.0
     }
-  }
+  },
+  "centre_hips": [
+    "talk_1",
+    "talk_2",
+    "talk_3"
+  ]
 }

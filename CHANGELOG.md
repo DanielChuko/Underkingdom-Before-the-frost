@@ -2,6 +2,26 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-12-05: The king, guards and cook move more naturally (`claude/project-thread-r8wr0v`)
+- DanielC asked for more natural, realistic movement. Filmed in Godot first: standing guards and the cook stood dead still (their idle is held on one frame, because Meshy's idle clip swings the whole body round), and turning on the spot spun them on frozen feet.
+- `scripts/characters/skinned_character.gd`, on top of every clip, no new models or credits:
+  - **Life** (a skeleton modifier): slow breathing (chest and shoulders), irregular weight shifts from foot to foot with the pelvis dropping on the free side and the chest leaning back over the feet, and a little arm sway. The feet stay planted: a two-bone leg IK bends the knees to keep each foot where the clip put it. Full strength standing, about a third while talking, faded out while walking; seated he only breathes. Each character gets his own breathing pace, rhythm and a slightly different clip tempo, and starts his loops at a random point, so two guards never move in step.
+  - **Stepping round:** turning quickly on the spot plays short walking steps at the pace of the turn instead of pivoting. Not while the king holds his goblet (it belongs to his standing clip and would vanish), so he turns as before.
+  - **Gaze:** the head (with neck and a touch of upper spine) turns and now also tilts toward you when you're within 4 m, or 6 m in conversation, and moves on a smooth spring instead of a fixed-rate slide. Now and then he glances aside (often when alone, briefly in conversation), keeps his head mostly ahead while walking, and always has a slight drift.
+  - Smoother cross-fades: into walking 0.3 s, back to standing 0.5 s, between talk gestures 0.45 s.
+  - Sword and shield now follow the bones after these adjustments.
+- New `tools/preview/motion.tscn`: films a look through stand, turn, walk and talk (`view=feet` for a close-up to check the feet stay planted). Checked for the guard, cook and king in Godot 4.3 (cloud, OpenGL).
+- No dialogue, voice or gameplay changes.
+
+## 2026-11-29: Real eyelids and an open mouth for the king, guards and cook (`claude/project-thread-r8wr0v`)
+- DanielC saw patches of the face open and close when the Meshy characters blinked. Cause: Meshy heads are one textured surface with the eyes painted on and only about ten vertices round each eye, so the old `eyeBlink` shape dragged whole triangles of face texture (brows and cheeks) down over the eye. The talk shape had a second fault: `jawOpen` swung the chin the wrong way, pushing the lower lip up into the upper lip, and with no mouth inside nothing dark ever showed.
+- New `tools/face_overlays.py`, used by `build_skinned_character.py` when the face config has `"lids": true` / `"mouth_overlay": true`. It adds a small second surface to each character, skinned to the Head bone:
+  - **Eyelids:** a fine curved lid (24 x 12 vertices) per eye that follows the face just in front of the painted eye. Open, it is folded flat along the upper lash line and can't be seen; `eyeBlink` unfolds it down to the lower lash line like a real upper lid. Its colour is taken from that character's own skin round the eye, with a soft crease, darker toward the edge, and a lash line with lashes; the top and sides fade into the face. The skin itself no longer moves when blinking.
+  - **Mouth:** a mouth opening (dark inside, upper teeth, tongue) lying on the band the jaw stretches. Shut, it is a flat line; `jawOpen` opens it exactly as far as the jaw drops the lower lip.
+- `jawOpen` now drops the chin (`"jaw_fix": true`; older configs keep the old direction so they still rebuild byte for byte) at 6.5 degrees instead of 11/9, about 1 cm at full weight.
+- Rebuilt `king_regent.glb`, `guard.glb` and `cook.glb` from the same Meshy downloads (the previous builds rebuilt byte for byte before the change, so nothing else in them changed: clips, cup grip, closed hands, centred hips are as before). The game's face player, clips and blend shape names are unchanged; no game code or gameplay changes. No Meshy credits.
+- Checked in Godot 4.3 (cloud, OpenGL): new `tools/preview/faces.tscn` renders face close-ups at any blend shape weights, and `tools/preview/talk.tscn` films a character talking with the game's own face player.
+
 ## 2026-11-29: Subtitles match DanielC's scenario word for word (`claude/project-thread-widb68`)
 - Why they differed: when the prelude was first built (PR 1), the scenario's lines were copy-edited for grammar and flow (for example "I have been noted about your arrival from the guards. I fear that you're enjoying your stay?" became "The guards told me of your arrival. I trust you're enjoying your stay?"). DanielC then recorded the voices by reading the scenario itself, so the voiced king lines no longer matched the subtitles.
 - Every scripted line in `data/dialogue/gate_guard.json`, `king_prelude.json` and `king_act1.json` now uses the scenario's own words. Only spelling slips were fixed: fare -> fear (the recording says "fear"), baring -> bearing, starts -> stars, front -> frost, though -> thought, rid up -> rid us, Eye -> Aye, derestriction -> disposal (DanielC confirmed, as was parole -> peril), parole -> peril, plus apostrophes. Grammar is kept as written.
@@ -19,10 +39,17 @@ Newest first. One entry per pull request or significant change.
 - New `tools/preview/shots.tscn`: builds the castle in Godot and saves screenshots from fixed cameras (Godot now runs in Claude's cloud container with a software renderer).
 - No gameplay changes.
 
+## 2026-11-29: Guards no longer jump aside when they start talking (`claude/project-thread-q47oqu`)
+- Cause: the guard's third Meshy talk clip (`talk_3`, "stand and chat") was recorded with the hips 0.57 m off to one side. Talking picks one of three talk clips at random, so a guard sometimes slid sideways out of place for the length of the line and back. Nothing in the voice or dialogue code moved the NPC.
+- New `"centre_hips"` step in `build_skinned_character.py`: listed clips are shifted (seen from above, height untouched) so their average hip position matches the idle. Used for the guard's and cook's talk clips; it moved the guard's `talk_3` by 0.57 m, the others by 1 cm or less.
+- Checked the clip data of the cook and the king: their talk clips stay within 2 cm of the idle, so they did not have the jump. No credits, no code changes.
+
 ## 2026-11-29: Guard fixes from DanielC's playtest (`claude/project-thread-q47oqu`)
-- Guards stood looking back over their shoulder: Meshy's library idle looks round. The idle is now held on its first, front-facing frame with slow breathing (new `"hold"` step in `build_skinned_character.py`, used for the guard and the cook). No credits.
+- Guards stood looking back over their shoulder: Meshy's library idle looks round. The idle is now held on its first, front-facing frame with slow breathing (new `"hold_still"` step in `build_skinned_character.py`, used for the guard and the cook). No credits.
 - The shield floated beside the hand. It now rides on the left hand bone, centred over the fist and pushed out in front of it, so the hand is hidden behind it as if gripping (`"shield_grip"` in the look tunes it).
 - Fixed a load error after the merge with the king's goblet code (two variables named `_props`).
+- Checked in a real Godot 4.3 run in the cloud (xvfb, OpenGL): riding on the hand bone turned the shield flat, because the hand's own twist differs between rest and the idle. It rides on the forearm again, centred past the wrist over the closed fist; the render shows it upright with the fist behind it. The body no longer needs the Dialogue autoload to compile (looked up at run time).
+- Closed hands: Meshy's rig has no finger bones, so the build tool now adds `handClose_L` and `handClose_R` blend shapes that curl the fingers into a fist (new `"hands"` step, used for the guard and cook). A guard's shield hand closes on its own; any look can list `"closed_hands"` (for example `["handClose_R"]` for a drawn sword, or the king's goblet hand once his model is rebuilt with the step).
 
 ## 2026-11-28: Meshy guard and cook, on trial (`claude/project-thread-q47oqu`)
 - Meshy, 125 credits approved by DanielC: for each of the guard (from `weathered_medieval_guard_in_chainmail.png`) and the cook (from `Cook.png`) an A-pose reference made from DanielC's image (image-to-image, 9; the guard without weapons), a textured model (image-to-3D, 4K, 30), remesh to about 51k triangles (5), rig (5; guard 1.82 m with helmet, cook 1.76 m with cap; walk and run included) and clips at 3 each. Guard: `idle`, `talk_1` (right hand open), `talk_2` (hands open), `talk_3` (stand and chat). Cook: `idle`, `talk_1` (hands open), `talk_2` (right hand open), `talk_3` (hand on hip), `work` (bends over and picks something up; Meshy has no stirring or chopping clip).
@@ -43,6 +70,18 @@ Newest first. One entry per pull request or significant change.
 - New Meshy architecture (image-to-3D, smart topology, about 8k triangles and 2k PBR textures each) in `assets/models/architecture/`, placed by new `scripts/world/architecture.gd`: stone pilasters on the hall walls, three oak ceiling beams resting on carved corbels, a pointed stone arch around the hall doors and two lancet windows either side of it. `HALL_ARCHITECTURE := false` removes them.
 - Meshy: 96 credits (6 reference images at 6, 4 models at 15), approved by DanielC.
 - No gameplay changes.
+
+## 2026-11-29: The king closes his hand round the goblet (`claude/project-thread-qrg67o`)
+- New `grips` step in `build_skinned_character.py`: a hand-tuned blend shape (`handClose_L`, the same name the guards' `hands` step uses) that curls the fingers round a held item and turns the thumb in over them. Meshy's rig has no finger bones, so this is how a Meshy hand closes.
+- The goblet now sits in his fist: the stem runs through it, the base rests on his ring finger, the bowl sits above his forefinger. The `hold` step was re-run with the new grip, so the rim still meets his lips.
+- `hand_props` entries take a `"grip"` blend shape that `skinned_character.gd` sets while the prop shows (his hand opens again when the goblet hides, e.g. while he walks).
+- Checked in Godot 4.3 itself (cloud, software renderer): holding, sipping, talking and walking.
+
+## 2026-11-29: The king's goblet is held in his hand (`claude/project-thread-qrg67o`)
+- Fixed: the goblet floated beside the king's hand. It was pinned near his wrist, because Meshy's "Stand and Drink" raises an empty, palm-down hand under his chin, and a cup gripped in the palm couldn't reach his mouth. Now the stem lies across his palm with the bowl above his forefinger, at full size (`hand_props` in `data/characters.json`).
+- New `hold` step in `build_skinned_character.py` (replaces `reach` for the king): while he sips, it turns his hand so the cup tips toward his face and bends shoulder and elbow (two-bone IK) so the rim rests on his lips. It uses the same grip numbers as the game.
+- New `keep_arm` step: `talk_1_cup`, `talk_2_cup` and `talk_3_cup` are copies of the talk gestures with the left arm held at his chest, so the cup stays upright while he talks and he gestures with his right hand. `skinned_character.gd` reads them from the look's new `talk_clips` key.
+- No new Meshy credits; no gameplay changes.
 
 ## 2026-11-28: The king drinks; sprint only while Shift is held (`claude/project-thread-qrg67o`)
 - The Crimson Regent is now the default king (`KING_LOOK := "king_regent"`), after DanielC's playtest.
