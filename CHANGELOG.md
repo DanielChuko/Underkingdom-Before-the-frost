@@ -2,6 +2,17 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-12-05: The king, guards and cook move more naturally (`claude/project-thread-r8wr0v`)
+- DanielC asked for more natural, realistic movement. Filmed in Godot first: standing guards and the cook stood dead still (their idle is held on one frame, because Meshy's idle clip swings the whole body round), and turning on the spot spun them on frozen feet.
+- `scripts/characters/skinned_character.gd`, on top of every clip, no new models or credits:
+  - **Life** (a skeleton modifier): slow breathing (chest and shoulders), irregular weight shifts from foot to foot with the pelvis dropping on the free side and the chest leaning back over the feet, and a little arm sway. The feet stay planted: a two-bone leg IK bends the knees to keep each foot where the clip put it. Full strength standing, about a third while talking, faded out while walking; seated he only breathes. Each character gets his own breathing pace, rhythm and a slightly different clip tempo, and starts his loops at a random point, so two guards never move in step.
+  - **Stepping round:** turning quickly on the spot plays short walking steps at the pace of the turn instead of pivoting. Not while the king holds his goblet (it belongs to his standing clip and would vanish), so he turns as before.
+  - **Gaze:** the head (with neck and a touch of upper spine) turns and now also tilts toward you when you're within 4 m, or 6 m in conversation, and moves on a smooth spring instead of a fixed-rate slide. Now and then he glances aside (often when alone, briefly in conversation), keeps his head mostly ahead while walking, and always has a slight drift.
+  - Smoother cross-fades: into walking 0.3 s, back to standing 0.5 s, between talk gestures 0.45 s.
+  - Sword and shield now follow the bones after these adjustments.
+- New `tools/preview/motion.tscn`: films a look through stand, turn, walk and talk (`view=feet` for a close-up to check the feet stay planted). Checked for the guard, cook and king in Godot 4.3 (cloud, OpenGL).
+- No dialogue, voice or gameplay changes.
+
 ## 2026-11-29: Real eyelids and an open mouth for the king, guards and cook (`claude/project-thread-r8wr0v`)
 - DanielC saw patches of the face open and close when the Meshy characters blinked. Cause: Meshy heads are one textured surface with the eyes painted on and only about ten vertices round each eye, so the old `eyeBlink` shape dragged whole triangles of face texture (brows and cheeks) down over the eye. The talk shape had a second fault: `jawOpen` swung the chin the wrong way, pushing the lower lip up into the upper lip, and with no mouth inside nothing dark ever showed.
 - New `tools/face_overlays.py`, used by `build_skinned_character.py` when the face config has `"lids": true` / `"mouth_overlay": true`. It adds a small second surface to each character, skinned to the Head bone:
