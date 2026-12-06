@@ -2,6 +2,16 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-12-06: Opening title and the walk through the gates (`claude/project-thread-n5t034`)
+- DanielC asked for a small cutscene for the opening screen and Casimir entering the gates. The scenario says: "A clip showing Casimir entering the gates and going straight for the small castle through a muddy path surrounded by medieval houses. The player gains control over Casimir when he is already in the castle." Until now that clip was a caption on a black screen.
+- **Opening screen** (`main.gd` `_opening_title`): the game starts on a slow, endless drift of the camera around the walled town and its keep, with "UNDERKINGDOM / Before the Frost" and "Press any key to begin". A key or click fades to black and the prelude starts as before (map, "Looks like I've arrived!", the gate guard).
+- **Through the gates** (`_through_the_gates`), after the guard's "Open the gate!": the guard turns to the gate, the two gate leaves swing open, and Casimir's view walks through the gateway and up the muddy street between timber-framed houses (head bob and sway, glances at the houses), dips to black, then climbs the steps to the keep between two door guards, looks up at the towers and banners, and the great doors open. Fade to black, and the player is in the castle as before. Cinema bars while it runs; Space skips it. About 35 seconds.
+- **The town** (new `scripts/world/town_builder.gd`, built behind the gate in `gate_builder.gd`): a muddy street with wheel ruts, about 25 timber-framed houses (plaster, dark beams, jetties, shutters, slate or shingle roofs, chimneys, some smoking), barrels, crates, sacks, handcarts, fences, a well in the square, side and back town walls with the supplied wall pieces, and a small keep (round corner towers with slate cones, battlements, the Meshy archway and lancet windows from the hall, the kingdom's banners and shield, torches, oak double doors). No collision: only the camera goes there.
+- The gate leaves now hang on hinge pivots (same models, same closed look). Trees outside the gate have rounded crowns instead of cones, the ground is larger, and the sky's lower half matches the haze, all because the opening shot looks down on them.
+- New `scripts/cutscene/cinematic.gd` (smooth camera moves through points, walking bob, door swings, orbit, skip) and `scripts/cutscene/cutscene_overlay.gd` (title, cinema bars, skip hint, its own fade, drawn above the HUD; the HUD is hidden during the cutscenes). `hud.gd` is untouched.
+- No new dialogue or subtitles; no voiced lines added. No Meshy credits. Gameplay unchanged once in the castle.
+- New `tools/preview/opening.tscn` plays the real game start with keys pressed automatically and saves every frame. Checked in Godot 4.3 (cloud, OpenGL, software): runs from the title to player control without script errors.
+
 ## 2026-12-05: The king, guards and cook move more naturally (`claude/project-thread-r8wr0v`)
 - DanielC asked for more natural, realistic movement. Filmed in Godot first: standing guards and the cook stood dead still (their idle is held on one frame, because Meshy's idle clip swings the whole body round), and turning on the spot spun them on frozen feet.
 - `scripts/characters/skinned_character.gd`, on top of every clip, no new models or credits:

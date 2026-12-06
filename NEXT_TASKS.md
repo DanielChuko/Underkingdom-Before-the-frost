@@ -33,6 +33,11 @@ Prioritised. Owner in brackets. Tick a task off (and note the PR) when it's done
 - ~~[Claude] Knives to the right of the plates; polish the study's bookcase, desk and chair; repaint the mountain-and-sun picture.~~ Done (branch `claude/project-thread-kol71s`).
 - [DanielC] Playtest Act 1 in Casimir's room and the king's hall tables. `STUDY := "classic"` brings back the old furniture.
 
+## Opening (2026-12-06)
+- ~~[Claude] Opening screen and the clip of Casimir entering the gates and walking to the castle.~~ Done (branch `claude/project-thread-n5t034`).
+- [DanielC] Playtest from the start: title drift, the gates opening, the walk, the keep doors, Space to skip. Say if any shot should be longer, shorter or framed differently.
+- [Later] Sound for the cutscene (gate creak, footsteps in mud, town ambience) with the sound pass; townsfolk in the street once there are models for them.
+
 ## Later
 - Voice lines and audio-driven lip-sync (visemes) once there is dialogue audio.
 - Sound pass (fire, footsteps, ambience).

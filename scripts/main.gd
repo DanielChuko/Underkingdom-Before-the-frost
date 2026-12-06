@@ -1,7 +1,9 @@
 extends Node3D
 ## Story flow for the vertical slice:
-##   Prelude: gate (fixed camera) -> guard dialogue -> castle corridor (player
-##   control) -> king's hall -> king dialogue -> title card
+##   Prelude: opening title over the walled town -> gate (fixed camera) ->
+##   guard dialogue -> the gates open and Casimir walks the muddy street up to
+##   the castle doors (cutscene) -> castle corridor (player control) ->
+##   king's hall -> king dialogue -> title card
 ##   Act 1:   "Two months later" -> wake in Casimir's room -> roam the castle ->
 ##   king's briefing -> leave through the entrance doors -> end of slice.
 
@@ -9,6 +11,8 @@ const HudScript := preload("res://scripts/ui/hud.gd")
 const PlayerScript := preload("res://scripts/player/player.gd")
 const CastleBuilder := preload("res://scripts/world/castle_builder.gd")
 const GateBuilder := preload("res://scripts/world/gate_builder.gd")
+const Cinematic := preload("res://scripts/cutscene/cinematic.gd")
+const CutsceneOverlay := preload("res://scripts/cutscene/cutscene_overlay.gd")
 
 var hud
 var player
@@ -17,6 +21,9 @@ var castle: Dictionary = {}
 var world_env: WorldEnvironment
 var _awaiting_restart := false
 var _leaving := false
+var cine
+var overlay
+var _clip_skippable := false
 
 
 func _ready() -> void:
@@ -27,11 +34,20 @@ func _ready() -> void:
 	Dialogue.dialogue_started.connect(_on_dialogue_started)
 	Dialogue.dialogue_ended.connect(_on_dialogue_ended)
 	Dialogue.cue.connect(_on_cue)
+	cine = Cinematic.new()
+	add_child(cine)
+	overlay = CutsceneOverlay.new()
+	add_child(overlay)
 	_play_prelude()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("release_mouse"):
+	if _clip_skippable and event.is_action_pressed("advance"):
+		get_viewport().set_input_as_handled()
+		_clip_skippable = false
+		overlay.skip_hint(false)
+		cine.skip()
+	elif event.is_action_pressed("release_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif _awaiting_restart and event.is_action_pressed("advance"):
 		GameState.reset()
@@ -48,8 +64,13 @@ func _play_prelude() -> void:
 	_set_world(gate["root"])
 	var cam: Camera3D = gate["camera"]
 	cam.make_current()
-	cam.rotation.x = -1.15  # looking down at the map
+	var eye := cam.position
+	await _opening_title(cam)
+	cam.position = eye
+	cam.rotation = Vector3(-1.15, 0.0, 0.0)  # looking down at the map
 	hud.set_black(1.0)
+	hud.visible = true
+	overlay.set_black(0.0)
 	await hud.caption("Envoy Casimir Vael of Hollowmere checks his map one last time...", 3.0)
 	await hud.fade_to(0.0, 1.5)
 	var look_up := create_tween()
@@ -62,13 +83,78 @@ func _play_prelude() -> void:
 	Dialogue.start("gate_guard")
 	await Dialogue.dialogue_ended
 
-	await hud.fade_to(1.0, 1.2)
-	await hud.caption("The gates groan open. Casimir follows the muddy path between the houses, up to the castle.", 3.5)
+	await _through_the_gates(gate, eye)
+	hud.set_black(1.0)
+	hud.visible = true
+	overlay.set_black(0.0)
 	_enter_castle(0)
 	Quests.start("q_prelude")
 	await hud.fade_to(0.0, 1.2)
 	_give_control()
 	hud.toast("WASD to move, mouse to look, E to interact, J for your journal.", 6.0)
+
+
+# --- Opening cutscenes -----------------------------------------------------------
+
+## The opening screen: the camera drifts slowly around the walled town and
+## its keep while the game's title shows, until a key is pressed.
+func _opening_title(cam: Camera3D) -> void:
+	hud.visible = false
+	overlay.set_black(1.0)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	cine.start_orbit(cam, Vector3(0, 0, -27), 46.0, 15.0, 34.0, -1.0, Vector3(0, 5.0, 0))
+	overlay.fade_to(0.0, 3.0)
+	await overlay.show_title()
+	overlay.hide_title(1.0)
+	await overlay.fade_to(1.0, 1.6)
+	cine.stop_orbit()
+
+
+## Shown after the guard shouts to open the gates: the leaves swing in, the
+## envoy walks through and along the muddy street between the houses, then
+## (after a short dip to black) climbs the steps to the castle's great doors,
+## which open. Space skips it.
+func _through_the_gates(gate: Dictionary, eye: Vector3) -> void:
+	var cam: Camera3D = gate["camera"]
+	hud.visible = false
+	overlay.bars(1.0, 1.2)
+	get_tree().create_timer(1.0).timeout.connect(func() -> void:
+		if not cine.skipping:
+			_clip_skippable = true
+			overlay.skip_hint(true))
+	var start := cam.position
+	var guard = gate["guard"]
+	if guard != null and guard.has_method("turn_to"):
+		guard.turn_to(Vector3(0, 0, -6), 0.9)
+	await cine.hold(0.9)
+	# The gates groan open while the envoy watches.
+	var leaves: Array = gate["gate_leaves"]
+	cine.swing(leaves, [deg_to_rad(84.0), deg_to_rad(-84.0)], 5.0)
+	await cine.move(cam, [start, start + Vector3(0, 0, -0.5)], [start + Vector3(0, 0.15, -10), Vector3(0, 2.4, -30)], 5.0)
+	# Through the gateway and along the street.
+	var y := eye.y
+	var walk := [start + Vector3(0, 0, -0.5), Vector3(0, y, 0.2), Vector3(0.1, y, -4.4), Vector3(0.2, y, -9.0), Vector3(0.0, y, -13.6), Vector3(-0.3, y, -18.2), Vector3(-0.2, y, -22.6)]
+	var looks := [Vector3(0, 2.4, -30), Vector3(0, 2.6, -30), Vector3(0, 3.5, -34), Vector3(-4.0, 3.2, -17), Vector3(0, 4.0, -40), Vector3(3.0, 3.6, -30), Vector3(0, 5.0, -52)]
+	await cine.move(cam, walk, looks, 13.0, true)
+	if not cine.skipping:
+		await overlay.fade_to(1.0, 0.7)
+	# Later, at the foot of the keep: eyes up at the banners, then the doors.
+	var door: Vector3 = gate["keep_door_point"]
+	var top := door.y + y
+	var climb := [Vector3(0, y, door.z + 16.0), Vector3(0, y, door.z + 12.2), Vector3(0, y, door.z + 8.4), Vector3(0, y + 0.15, door.z + 4.6), Vector3(0, top, door.z + 1.2)]
+	var up := [Vector3(0, 9.5, door.z), Vector3(0, 9.0, door.z), Vector3(0, 6.5, door.z), Vector3(0, 3.6, door.z - 1.0), Vector3(0, top - 0.1, door.z - 6.0)]
+	if not cine.skipping:
+		overlay.fade_to(0.0, 0.7)
+	await cine.move(cam, climb, up, 9.0, true)
+	await cine.swing(gate["keep_doors"], [deg_to_rad(80.0), deg_to_rad(-80.0)], 2.6)
+	var inside := Vector3(0, top, door.z - 0.6)
+	cine.move(cam, [Vector3(0, top, door.z + 1.2), inside], [Vector3(0, top - 0.1, door.z - 6.0)], 2.0, true)
+	await overlay.fade_to(1.0, 1.4 if not cine.skipping else 0.6)
+	cine.stop()
+	_clip_skippable = false
+	overlay.skip_hint(false)
+	overlay.bars(0.0, 0.3)
+	cine.skipping = false
 
 
 func _to_act_one() -> void:
@@ -170,7 +256,10 @@ func _use_exterior_environment() -> void:
 	var sky_mat := ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = Color(0.3, 0.44, 0.66)
 	sky_mat.sky_horizon_color = Color(0.78, 0.74, 0.68)
-	sky_mat.ground_horizon_color = Color(0.5, 0.45, 0.4)
+	# The ground half of the sky matches the haze, so no dark band shows on
+	# the horizon in the high opening shot.
+	sky_mat.ground_horizon_color = Color(0.74, 0.72, 0.68)
+	sky_mat.ground_bottom_color = Color(0.6, 0.57, 0.52)
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 	var env := Environment.new()

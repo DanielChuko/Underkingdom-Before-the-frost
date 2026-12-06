@@ -30,6 +30,8 @@ Casimir's room (2026-11-29): an oak hanging bookcase of leather-bound books, a j
 
 The throne is now a Meshy oak throne (reference `assets/models/source/throne_meshy/throne_regent_reference.png`): flat crimson seat, wide flat armrests, gilded sun-over-peak crest. Furniture a character sits on must be sized to that character's seated clips: a flat seat, arms set wide, and an open front so the legs can hang.
 
+Opening cutscene (2026-12-06): the town inside the gate and a small castle keep are built in code from boxes (timber-framed houses, slate and shingle roofs, round towers with slate cones), seen only from the cutscene camera. Good next pieces for Meshy, if wanted: a timber-framed house or two, a handcart, a well, and townsfolk (a few simple A-pose villagers).
+
 ## What Claude needs from you for each character
 1. The final reference images (front, side, back if possible) and the spec.
 2. The Meshy prompt or settings used, so it can be regenerated.

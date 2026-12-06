@@ -22,7 +22,7 @@ Which file each NPC uses is set by `"model"` in `data/characters.json`. If a mod
 
 ## Props and architecture (DanielC's packs)
 
-`assets/models/props/` holds 49 models: barrels, carpets, the royal throne (used at 80% scale so the cushion is at 0.6 m), doors and gate leaves, tables, chairs, stools, benches, food, tableware, candles, a flower in five stages, and the 4 m wall, arch and battlement pieces. `assets/models/kingdom_flag_clean.glb` is the standing flag. Loaded by `scripts/world/models.gd`, `decor.gd`, `furniture.gd`, `props.gd`. `wall_arch_4m.glb` is not used yet.
+`assets/models/props/` holds 49 models: barrels, carpets, the royal throne (used at 80% scale so the cushion is at 0.6 m), doors and gate leaves, tables, chairs, stools, benches, food, tableware, candles, a flower in five stages, and the 4 m wall, arch and battlement pieces. `assets/models/kingdom_flag_clean.glb` is the standing flag. Loaded by `scripts/world/models.gd`, `decor.gd`, `furniture.gd`, `props.gd`. `wall_arch_4m.glb` is not used yet. Since 2026-12-06 the opening cutscene also uses `gate_left` (on hinge pivots), `door_oak` (the keep's double doors), `wall_4m` and `wall_battlements_4m` (town walls and the keep) and the hall's Meshy archway and lancet windows (keep front). The town's houses, carts and well are generated in code (`scripts/world/town_builder.gd`), no new model files.
 
 ## Throne (Meshy, 2026-11-28)
 

@@ -9,6 +9,11 @@ Add an entry when a bug or limitation is found; move it to "Fixed" with the date
 - **Each new Claude thread signs in to Meshy again.** The Meshy CLI keeps its sign-in in the thread's own container, so a new thread shows DanielC a code to approve at meshy.ai. `docs.meshy.ai` is still blocked from the container (pricing is read in the browser).
 - **Nothing is merged.** PRs #1 to #9 are stacked and open; `main` is still the initial commit. New work stacks on `claude/dark-castle`.
 
+### Opening cutscene
+- **The town is empty and silent.** No townsfolk and no sound yet; the only people are the gate guard and two guards at the keep doors. Houses are built from boxes in code (plaster, timber and roof textures), fine at walking distance, plain up close.
+- **The gate leaves open into the tower walls.** Each leaf swings about 84 degrees and its outer edge sits slightly inside the tower stone; it can't be seen from the camera's path.
+- **The keep outside doesn't match the castle inside.** The cutscene keep is a small stand-in; the castle interior is a separate level loaded behind the fade.
+
 ### Characters
 - **The current NPCs are static models on a code skeleton.** Parts are rigid (no skin weights), so elbows, knees and the waist bend as hinged pieces, and long clothing is split into panels that swing. Good enough at a distance; visible up close. Meshy-rigged, skinned models fix this.
 - **Face animation is text-timed, not audio lip-sync.** The face plays a looping talk clip for as long as the line is on screen (the emphatic clip for lines with "!"). There is no voice audio, so there's nothing to sync visemes to yet.
