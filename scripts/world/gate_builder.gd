@@ -11,12 +11,15 @@ const F := preload("res://scripts/world/furniture.gd")
 const P := preload("res://scripts/world/props.gd")
 const H := preload("res://scripts/world/heraldry.gd")
 const M := preload("res://scripts/world/models.gd")
+const TownBuilder := preload("res://scripts/world/town_builder.gd")
 
 ## Meshy gate guard (playtest by setting this to true); false keeps the current rig.
 const GUARD_MESHY := false
 
 
-## Returns {"root", "camera", "guard"}.
+## Returns {"root", "camera", "guard", "gate_leaves", "keep_doors", "keep_door_point"}.
+## gate_leaves and keep_doors are hinge pivots [left, right]: turning the left
+## one by +90 degrees and the right one by -90 degrees opens them inward.
 func build() -> Dictionary:
 	var root := Node3D.new()
 	root.name = "Gate"
@@ -26,10 +29,10 @@ func build() -> Dictionary:
 	var wood := S.get_material("wood_dark", Color.WHITE, 2.0, false)
 	var iron := D.iron()
 	var red := S.get_material("cloth", Color(0.62, 0.08, 0.09), 1.0)
-	var leaf := G.mat(Color(0.2, 0.36, 0.18))
+	var leaf := G.mat(Color(0.17, 0.26, 0.12))
 	var bark := G.mat(Color(0.3, 0.22, 0.14))
 
-	G.box(root, Vector3(140, 0.2, 140), Vector3(0, -0.1, 0), mud)
+	G.box(root, Vector3(1200, 0.2, 1200), Vector3(0, -0.1, 0), mud)
 	G.box(root, Vector3(4.6, 0.04, 60.0), Vector3(0, 0.01, 24.0), road, false)
 	G.box(root, Vector3(5.6, 0.03, 60.0), Vector3(0, 0.005, 24.0), S.get_material("mud", Color(0.8, 0.75, 0.7), 2.0), false)
 
@@ -74,13 +77,18 @@ func build() -> Dictionary:
 
 	# The closed gate: two of the supplied gate leaves at 125%, the right one
 	# mirrored, or a plank gate with iron bands.
-	if M.place(root, "gate_left", Vector3(-2.25, 0, -5.2), Vector3.ZERO, Vector3.ONE * 1.25) != null:
-		M.place(root, "gate_left", Vector3(2.25, 0, -5.2), Vector3.ZERO, Vector3(-1.25, 1.25, 1.25))
-	else:
-		G.box(root, Vector3(4.3, 4.9, 0.3), Vector3(0, 2.45, -5.4), wood)
-		G.box(root, Vector3(0.06, 4.9, 0.34), Vector3(0, 2.45, -5.4), iron, false)
-		for y in [1.0, 2.6, 4.2]:
-			G.box(root, Vector3(4.3, 0.14, 0.36), Vector3(0, y, -5.4), iron, false)
+	# Each leaf hangs on a hinge pivot so the opening cutscene can swing it.
+	var gate_leaves := []
+	for side in [-1.0, 1.0]:
+		var hinge := Node3D.new()
+		hinge.name = "GateLeafL" if side < 0.0 else "GateLeafR"
+		hinge.position = Vector3(side * 2.25, 0, -5.2)
+		root.add_child(hinge)
+		gate_leaves.append(hinge)
+		if M.place(hinge, "gate_left", Vector3.ZERO, Vector3.ZERO, Vector3(-side * 1.25, 1.25, 1.25)) == null:
+			G.box(hinge, Vector3(2.15, 4.9, 0.3), Vector3(-side * 1.075, 2.45, -0.2), wood, false)
+			for y in [1.0, 2.6, 4.2]:
+				G.box(hinge, Vector3(2.15, 0.14, 0.36), Vector3(-side * 1.075, y, -0.2), iron, false)
 	G.torch(root, Vector3(-2.6, 3.0, -3.65), Vector3(0, 0, 1), 1.2, 6.0, false)
 	G.torch(root, Vector3(2.6, 3.0, -3.65), Vector3(0, 0, 1), 1.2, 6.0, false)
 
@@ -118,9 +126,19 @@ func build() -> Dictionary:
 
 	# A few trees along the road outside the walls.
 	var trees := [Vector2(-9, 4), Vector2(-13, 12), Vector2(-8, 20), Vector2(10, 6), Vector2(14, 15), Vector2(9, 24), Vector2(-18, 2), Vector2(19, 3)]
+	# Trunk and a rounded crown of a few overlapping clumps (seen from above
+	# on the opening title, so no cones).
+	var leaf_dark := G.mat(Color(0.1, 0.18, 0.08))
+	var k := 0
 	for t in trees:
-		G.cylinder(root, 0.25, 2.0, Vector3(t.x, 1.0, t.y), bark)
-		G.cylinder(root, 1.6, 4.0, Vector3(t.x, 4.0, t.y), leaf, 0.0)
+		var h := 2.2 + (k % 3) * 0.4
+		G.cylinder(root, 0.22, h, Vector3(t.x, h * 0.5, t.y), bark, 0.16)
+		var crown := Vector3(t.x, h + 1.3, t.y)
+		G.sphere(root, 1.7, crown, leaf_dark).scale = Vector3(1.0, 0.85, 1.0)
+		G.sphere(root, 1.2, crown + Vector3(0.9, 0.5, 0.4), leaf).scale = Vector3(1.0, 0.85, 1.0)
+		G.sphere(root, 1.1, crown + Vector3(-0.8, 0.7, -0.5), leaf).scale = Vector3(1.0, 0.85, 1.0)
+		G.sphere(root, 1.0, crown + Vector3(0.1, 1.2, 0.1), leaf_dark)
+		k += 1
 
 	# Daylight.
 	var sun_light := DirectionalLight3D.new()
@@ -136,8 +154,12 @@ func build() -> Dictionary:
 	var guard = G.npc(root, NpcScript, "Gate Guard", guard_pos, atan2(-to_cam.x, -to_cam.z), "gate_guard_meshy" if GUARD_MESHY else "gate_guard")
 	guard.speaker_name = "Guard"
 
+	# Inside the wall: the town and the castle keep, seen when the gates open.
+	var town: Dictionary = TownBuilder.new().build(root, "guard_meshy" if GUARD_MESHY else "guard")
+
 	var cam := Camera3D.new()
 	cam.position = cam_pos
 	cam.fov = 70.0
 	root.add_child(cam)
-	return {"root": root, "camera": cam, "guard": guard}
+	return {"root": root, "camera": cam, "guard": guard, "gate_leaves": gate_leaves,
+		"keep_doors": town["keep_doors"], "keep_door_point": town["door_point"]}
