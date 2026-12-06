@@ -41,7 +41,7 @@ func _process(delta: float) -> void:
 	if _frame % _every == 0:
 		var img := get_viewport().get_texture().get_image()
 		img.save_jpg(_out.path_join("f%05d.jpg" % (_frame / _every)), 0.9)
-	if not _started and _time > _start_at:
+	if not _started and _time > _start_at and _main.overlay._waiting:
 		_started = true
 		_key(KEY_ENTER)
 	if Dialogue.is_active() and _time > _next_press:

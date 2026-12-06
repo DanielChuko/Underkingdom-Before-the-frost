@@ -24,6 +24,8 @@ Which file each NPC uses is set by `"model"` in `data/characters.json`. If a mod
 
 `assets/models/props/` holds 49 models: barrels, carpets, the royal throne (used at 80% scale so the cushion is at 0.6 m), doors and gate leaves, tables, chairs, stools, benches, food, tableware, candles, a flower in five stages, and the 4 m wall, arch and battlement pieces. `assets/models/kingdom_flag_clean.glb` is the standing flag. Loaded by `scripts/world/models.gd`, `decor.gd`, `furniture.gd`, `props.gd`. `wall_arch_4m.glb` is not used yet. Since 2026-12-06 the opening cutscene also uses `gate_left` (on hinge pivots), `door_oak` (the keep's double doors), `wall_4m` and `wall_battlements_4m` (town walls and the keep) and the hall's Meshy archway and lancet windows (keep front). The town's houses, carts and well are generated in code (`scripts/world/town_builder.gd`), no new model files.
 
+Cutscene textures (2026-12-06, `assets/textures/cutscene/`): `castle_corridor.png` (820x1000, the prelude corridor seen from the entrance doors, rendered in Godot by `tools/preview/castle_view.tscn`), `map_albedo.png` and `map_route.png` (2048x1448, Casimir's travel map and its route mask, drawn by `tools/gen_map.py`; the map uses the kingdom's shield from `assets/textures/heraldry/`).
+
 ## Throne (Meshy, 2026-11-28)
 
 | Asset | In game | Source / backup | Details | Made by |

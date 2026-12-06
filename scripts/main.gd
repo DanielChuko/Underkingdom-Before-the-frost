@@ -13,6 +13,7 @@ const CastleBuilder := preload("res://scripts/world/castle_builder.gd")
 const GateBuilder := preload("res://scripts/world/gate_builder.gd")
 const Cinematic := preload("res://scripts/cutscene/cinematic.gd")
 const CutsceneOverlay := preload("res://scripts/cutscene/cutscene_overlay.gd")
+const TravelMap := preload("res://scripts/cutscene/travel_map.gd")
 
 var hud
 var player
@@ -67,15 +68,9 @@ func _play_prelude() -> void:
 	var eye := cam.position
 	await _opening_title(cam)
 	cam.position = eye
-	cam.rotation = Vector3(-1.15, 0.0, 0.0)  # looking down at the map
-	hud.set_black(1.0)
+	hud.set_black(0.0)
+	await _read_the_map(cam)
 	hud.visible = true
-	overlay.set_black(0.0)
-	await hud.caption("Envoy Casimir Vael of Hollowmere checks his map one last time...", 3.0)
-	await hud.fade_to(0.0, 1.5)
-	var look_up := create_tween()
-	look_up.tween_property(cam, "rotation:x", 0.0, 2.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await look_up.finished
 	hud.bark("Casimir", "Looks like I've arrived!")
 	await get_tree().create_timer(2.5).timeout
 
@@ -108,6 +103,37 @@ func _opening_title(cam: Camera3D) -> void:
 	overlay.hide_title(1.0)
 	await overlay.fade_to(1.0, 1.6)
 	cine.stop_orbit()
+
+
+## Casimir looks down at his map: the road from Hollowmere inks itself in up
+## to the walled town, a ring marks it, and he lowers the map and lifts his
+## head to the gate in front of him. Then "Looks like I've arrived!".
+func _read_the_map(cam: Camera3D) -> void:
+	cam.rotation = Vector3(-0.5, 0.0, 0.0)
+	var map = TravelMap.new()
+	world.add_child(map)
+	map.hold_before(cam)
+	# The gate beyond the map is out of focus while he reads.
+	var focus := CameraAttributesPractical.new()
+	focus.dof_blur_far_enabled = true
+	focus.dof_blur_far_distance = 1.2
+	focus.dof_blur_far_transition = 3.0
+	focus.dof_blur_amount = 0.08
+	cam.attributes = focus
+	await overlay.fade_to(0.0, 1.6)
+	var tw := create_tween()
+	tw.tween_property(map, "progress", 1.0, 3.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(map, "marker", 1.0, 0.5)
+	tw.tween_interval(1.4)
+	await tw.finished
+	# He lowers the map and looks up at the gate.
+	var up := create_tween().set_parallel(true)
+	up.tween_property(map, "lower", 1.0, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	up.tween_property(cam, "rotation:x", 0.0, 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(0.25)
+	up.tween_property(focus, "dof_blur_amount", 0.0, 1.4).set_delay(0.3)
+	await up.finished
+	map.queue_free()
+	cam.attributes = null
 
 
 ## Shown after the guard shouts to open the gates: the leaves swing in, the
@@ -147,7 +173,7 @@ func _through_the_gates(gate: Dictionary, eye: Vector3) -> void:
 		overlay.fade_to(0.0, 0.7)
 	await cine.move(cam, climb, up, 9.0, true)
 	await cine.swing(gate["keep_doors"], [deg_to_rad(80.0), deg_to_rad(-80.0)], 2.6)
-	var inside := Vector3(0, top, door.z - 0.6)
+	var inside := Vector3(0, top, door.z + 0.55)
 	cine.move(cam, [Vector3(0, top, door.z + 1.2), inside], [Vector3(0, top - 0.1, door.z - 6.0)], 2.0, true)
 	await overlay.fade_to(1.0, 1.4 if not cine.skipping else 0.6)
 	cine.stop()

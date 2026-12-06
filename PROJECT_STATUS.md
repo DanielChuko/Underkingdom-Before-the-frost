@@ -20,7 +20,7 @@ _Last updated: 2026-11-29 by Claude (developer)._
 
 
 ## Opening cutscene (2026-12-06)
-The game opens on a title screen over the walled town, and after the gate guard's "Open the gate!" a short cutscene shows the gates opening and Casimir walking the muddy street between the houses up to the castle's great doors (Space skips). Branch `claude/project-thread-n5t034` (stacked on `claude/project-thread-r8wr0v`). Awaiting DanielC's playtest.
+The game opens on a title screen over the walled town, and after the gate guard's "Open the gate!" a short cutscene shows the gates opening and Casimir walking the muddy street between the houses up to the castle's great doors (Space skips). After DanielC's first look: the castle doors open onto the corridor, and the opening map card is now an animated map shot. Branch `claude/project-thread-n5t034` (stacked on `claude/project-thread-r8wr0v`). Awaiting DanielC's playtest.
 
 ## More natural movement (2026-12-05)
 The Meshy king, guards and cook breathe and shift their weight from foot to foot while standing (feet planted), step round when they turn on the spot, and look at you with a natural, moving gaze. Code only (`skinned_character.gd`), same branch. Awaiting DanielC's playtest.

@@ -21,6 +21,7 @@ const PLINTH := 0.9
 ## Width of the keep's double doors.
 const DOOR_W := 2.8
 const DOOR_H := 3.4
+const CORRIDOR_PICTURE := "res://assets/textures/cutscene/castle_corridor.png"
 
 var _plaster: Array = []
 var _timber: Material
@@ -346,8 +347,24 @@ func _keep(parent: Node3D) -> Dictionary:
 		G.box(k, Vector3(side_w, height, 1.6), Vector3(sx * (DOOR_W * 0.5 + side_w * 0.5), y0 + height * 0.5, front - 0.8), stone, false)
 	G.box(k, Vector3(DOOR_W, height - DOOR_H, 1.6), Vector3(0, y0 + DOOR_H + (height - DOOR_H) * 0.5, front - 0.8), stone, false)
 	G.box(k, Vector3(width, height, depth - 1.6), Vector3(0, y0 + height * 0.5, front - 1.6 - (depth - 1.6) * 0.5), stone, false)
-	# A dark passage behind the doors.
-	G.box(k, Vector3(DOOR_W, DOOR_H, 0.2), Vector3(0, y0 + DOOR_H * 0.5, front - 1.7), G.mat(Color(0.02, 0.018, 0.015)), false)
+	# Behind the doors: a picture of the castle's torch-lit corridor (rendered
+	# from the real castle by tools/preview/castle_view.tscn), unshaded so the
+	# daylight doesn't touch it, closing the passage through the wall.
+	var view := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(DOOR_W, DOOR_H)
+	view.mesh = quad
+	var pic := StandardMaterial3D.new()
+	pic.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pic.disable_fog = true
+	if ResourceLoader.exists(CORRIDOR_PICTURE):
+		pic.albedo_texture = load(CORRIDOR_PICTURE)
+	else:
+		pic.albedo_color = Color(0.02, 0.018, 0.015)
+	view.material_override = pic
+	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	view.position = Vector3(0, y0 + DOOR_H * 0.5, front - 1.58)
+	k.add_child(view)
 	# Battlements along the top.
 	if M.exists("wall_battlements_4m"):
 		for i in 5:
