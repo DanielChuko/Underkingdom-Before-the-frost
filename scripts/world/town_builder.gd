@@ -37,7 +37,7 @@ func build(root: Node3D, guard_look: String) -> Dictionary:
 	town.name = "Town"
 	root.add_child(town)
 	_stone = S.get_material("stone_wall", Color(0.92, 0.9, 0.86), 3.0)
-	_timber = S.get_material("wood_dark", Color(0.55, 0.5, 0.46), 1.5)
+	_timber = S.get_material("oak_v", Color(0.55, 0.5, 0.46), 1.5)
 	for tint in [Color(0.93, 0.9, 0.82), Color(0.86, 0.8, 0.7), Color(0.9, 0.86, 0.76), Color(0.8, 0.76, 0.7)]:
 		_plaster.append(S.get_material("plaster", tint, 2.5))
 	# Roofs: dark wooden shingles and grey slate.
@@ -151,13 +151,17 @@ func _house(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, gable_front
 	if jetty:
 		G.box(h, Vector3(w + 0.1, e - 2.9, 0.4), Vector3(0, 2.9 + (e - 2.9) * 0.5, d * 0.5 + 0.2), plaster, false)
 		G.box(h, Vector3(w + 0.2, 0.22, 0.6), Vector3(0, 2.85, d * 0.5 + 0.2), _timber, false)
-	var front := d * 0.5 + (0.42 if jetty else 0.02)
-	# Timber frame on the front: corner posts, floor beams, braces.
+	var front := d * 0.5 + 0.02
+	var upper := front + (0.4 if jetty else 0.0)
 	var t := 0.16
 	for x in [-w * 0.5 + 0.08, w * 0.5 - 0.08, -w * 0.17, w * 0.17]:
-		G.box(h, Vector3(t, e - 0.7, 0.06), Vector3(x, 0.7 + (e - 0.7) * 0.5, front), _timber, false)
+		G.box(h, Vector3(t, 2.2, 0.09), Vector3(x, 1.8, front), _timber, false)
+		G.box(h, Vector3(t, e - 2.9, 0.09), Vector3(x, (e + 2.9) * 0.5, upper), _timber, false)
+		if jetty:
+			var corbel := G.box(h, Vector3(0.14, 0.14, 0.64), Vector3(x, 2.62, front + 0.18), _timber, false)
+			corbel.rotation.x = -0.65
 	for y in [0.75, 2.75, e - 0.08]:
-		G.box(h, Vector3(w, t, 0.06), Vector3(0, y, front), _timber, false)
+		G.box(h, Vector3(w, t, 0.09), Vector3(0, y, upper if y > 2.9 else front), _timber, false)
 	for sx in [-1.0, 1.0]:
 		var brace := G.box(h, Vector3(t * 0.8, 2.4, 0.05), Vector3(sx * w * 0.33, 1.75, front + 0.01), _timber, false)
 		brace.rotation.z = sx * 0.6
@@ -169,7 +173,10 @@ func _house(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, gable_front
 	# Door (left or right of centre) and windows with open shutters.
 	var door_x := (-1.0 if _rng.randf() < 0.5 else 1.0) * w * 0.33
 	var plank := S.get_material("wood_dark", Color(0.62, 0.5, 0.4), 1.0, false)
-	G.box(h, Vector3(1.1, 2.0, 0.1), Vector3(door_x, 1.0 + 0.0, front + 0.03), plank, false)
+	if absf(pos.x) < 12.0 and M.exists("door_oak"):
+		M.place(h, "door_oak", Vector3(door_x - 0.55, 0, front + 0.16), Vector3.ZERO, Vector3(1.1 / 1.05, 2.0 / 2.15, 0.6))
+	else:
+		G.box(h, Vector3(1.1, 2.0, 0.1), Vector3(door_x, 1.0, front + 0.03), plank, false)
 	G.box(h, Vector3(1.3, 0.14, 0.12), Vector3(door_x, 2.07, front + 0.04), _timber, false)
 	var glass := G.mat(Color(0.05, 0.05, 0.06), 0.0, 0.0, 0.3)
 	var win_xs := [0.0, -door_x]
@@ -177,7 +184,7 @@ func _house(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, gable_front
 		_window(h, Vector3(wx, 1.6, front + 0.03), glass, plank)
 	for wx in [-w * 0.33, 0.0, w * 0.33]:
 		if e - 2.9 > 1.4:
-			_window(h, Vector3(wx, 2.9 + (e - 2.9) * 0.55, front + 0.03), glass, plank)
+			_window(h, Vector3(wx, 2.9 + (e - 2.9) * 0.55, upper + 0.03), glass, plank)
 
 	# Roof at 45 degrees. The gable is a square prism turned 45 degrees, so its
 	# top half forms the triangle; roof slabs lie on it with an overhang.
@@ -196,20 +203,24 @@ func _house(parent: Node3D, pos: Vector3, yaw: float, size: Vector3, gable_front
 		slab.rotation.x = s * PI * 0.25
 	# Ridge beam.
 	G.box(gable, Vector3(length + 0.75, 0.18, 0.22), Vector3(0, span * 0.5 + 0.12, 0), _timber, false)
-	# Gable-end timbers on the street front.
+	# Gable posts follow the roof pitch up to the ridge.
 	if gable_front:
-		for dx in [-span * 0.2, span * 0.2]:
-			G.box(h, Vector3(t, span * 0.25, 0.06), Vector3(dx, e + span * 0.12, front), _timber, false)
+		for dx in [-span * 0.25, 0.0, span * 0.25]:
+			var post_h := span * 0.5 - absf(dx)
+			G.box(h, Vector3(t, post_h, 0.09), Vector3(dx, e + post_h * 0.5, front), _timber, false)
 	# Chimney with a little smoke.
 	var cx := (-1.0 if _rng.randf() < 0.5 else 1.0) * (w * 0.5 - 0.8)
 	var top := e + span * 0.5 + 0.9
 	G.box(h, Vector3(0.75, top, 0.75), Vector3(cx, top * 0.5, -d * 0.15), _stone, false)
+	G.box(h, Vector3(0.92, 0.16, 0.92), Vector3(cx, top, -d * 0.15), _stone, false)
 	if _rng.randf() < 0.6:
 		_smoke(h, Vector3(cx, top + 0.2, -d * 0.15))
 
 
 func _window(parent: Node3D, center: Vector3, glass: Material, plank: Material) -> void:
 	G.box(parent, Vector3(0.75, 0.85, 0.06), center, glass, false)
+	G.box(parent, Vector3(0.05, 0.85, 0.07), center + Vector3(0, 0, 0.03), _timber, false)
+	G.box(parent, Vector3(0.75, 0.045, 0.07), center + Vector3(0, 0.13, 0.03), _timber, false)
 	G.box(parent, Vector3(0.95, 0.1, 0.12), center + Vector3(0, -0.47, 0.03), _timber, false)
 	G.box(parent, Vector3(0.95, 0.1, 0.1), center + Vector3(0, 0.47, 0.02), _timber, false)
 	for sx in [-1.0, 1.0]:
@@ -279,7 +290,7 @@ func _street_dressing(parent: Node3D) -> void:
 			"sack":
 				D.sack(parent, s[1])
 	# A handcart left by a house.
-	_cart(parent, Vector3(-3.0, 0, -20.5), 0.15)
+	_cart(parent, Vector3(-3.0, 0, -20.5), 0.15, false)
 	# The well in the square.
 	var wx := Vector3(-6.5, 0, KEEP_Z + 6.0)
 	G.cylinder(parent, 1.0, 0.85, wx + Vector3(0, 0.42, 0), _stone)
@@ -291,7 +302,7 @@ func _street_dressing(parent: Node3D) -> void:
 		var r := G.box(parent, Vector3(2.4, 0.1, 1.0), wx + Vector3(0, 2.35, s * 0.36), _roofs[0], false)
 		r.rotation.x = s * 0.6
 	# A hay cart and stacked crates on the other side of the square.
-	_cart(parent, Vector3(7.0, 0, KEEP_Z + 7.0), -0.6)
+	_cart(parent, Vector3(7.0, 0, KEEP_Z + 7.0), -0.6, true)
 	D.crate(parent, Vector3(8.6, 0, KEEP_Z + 4.0), 0.7, 0.2)
 	D.crate(parent, Vector3(8.5, 0.7, KEEP_Z + 4.05), 0.6, -0.3)
 	D.barrel(parent, Vector3(9.4, 0, KEEP_Z + 5.0))
@@ -304,24 +315,42 @@ func _street_dressing(parent: Node3D) -> void:
 			G.box(parent, Vector3(0.05, 0.08, 1.3), f + Vector3(0, y, 0), fence, false)
 
 
-func _cart(parent: Node3D, pos: Vector3, yaw: float) -> void:
+func _cart(parent: Node3D, pos: Vector3, yaw: float, hay_cart: bool) -> void:
 	var c := Node3D.new()
 	c.position = pos
 	c.rotation.y = yaw
 	parent.add_child(c)
-	var wood := S.get_material("wood_dark", Color(0.7, 0.58, 0.45), 1.0, false)
-	G.box(c, Vector3(1.2, 0.1, 2.0), Vector3(0, 0.65, 0), wood, false)
-	for sx in [-0.6, 0.6]:
-		G.box(c, Vector3(0.06, 0.35, 2.0), Vector3(sx, 0.85, 0), wood, false)
-		var wheel := G.cylinder(c, 0.5, 0.08, Vector3(sx * 1.12, 0.5, 0.2), _timber)
-		wheel.rotation.z = PI * 0.5
-	for sx in [-0.35, 0.35]:
-		var shaft := G.box(c, Vector3(0.07, 0.07, 1.6), Vector3(sx, 0.45, 1.6), wood, false)
-		shaft.rotation.x = 0.25
-	# A load of hay.
-	var hay := G.mat(Color(0.72, 0.6, 0.32))
-	var load := G.sphere(c, 0.75, Vector3(0, 0.95, -0.1), hay)
-	load.scale = Vector3(0.75, 0.45, 1.25)
+	var wood := S.get_material("oak", Color(0.70, 0.58, 0.45), 0.8, false)
+	var axle := G.cylinder(c, 0.07, 1.58, Vector3(0, 0.5, 0.2), _timber)
+	axle.rotation.z = PI * 0.5
+	for i in 5:
+		G.box(c, Vector3(0.23, 0.1, 2.0), Vector3((i - 2) * 0.24, 0.65, 0), wood, false)
+	for sx in [-1.0, 1.0]:
+		for z in [-0.92, 0.0, 0.92]:
+			G.box(c, Vector3(0.07, 0.56, 0.08), Vector3(sx * 0.57, 0.86, z), _timber, false)
+		for y in [0.79, 1.01]:
+			G.box(c, Vector3(0.06, 0.16, 2.0), Vector3(sx * 0.62, y, 0), wood, false)
+		var hub := Vector3(sx * 0.75, 0.5, 0.2)
+		P.torus(c, hub, 0.42, 0.495, wood).rotation.z = PI * 0.5
+		P.torus(c, hub, 0.474, 0.50, D.iron()).rotation.z = PI * 0.5
+		for i in 4:
+			var spoke := G.box(c, Vector3(0.05, 0.88, 0.045), hub, wood, false)
+			spoke.rotation.x = PI * i / 4.0
+		G.cylinder(c, 0.10, 0.16, hub, wood).rotation.z = PI * 0.5
+		var shaft := G.box(c, Vector3(0.08, 0.09, 2.0), Vector3(sx * 0.4, 0.39, 1.55), wood, false)
+		shaft.rotation.x = 0.28
+	# A pair of bound sheaves in the square, provisions on the street cart.
+	if hay_cart:
+		var straw := S.get_material("cloth", Color(0.74, 0.57, 0.27), 0.45)
+		for z in [-0.44, 0.43]:
+			P.ellipsoid(c, Vector3(0, 0.99, z), Vector3(0.54, 0.31, 0.49), straw)
+			var binding := P.torus(c, Vector3(0, 0.99, z), 0.49, 0.52, _timber)
+			binding.rotation.x = PI * 0.5
+			binding.scale = Vector3(1.06, 1.0, 0.62)
+	else:
+		D.crate(c, Vector3(-0.13, 0.7, -0.52), 0.57, 0.06)
+		D.sack(c, Vector3(0.23, 0.7, 0.25))
+		D.sack(c, Vector3(-0.29, 0.7, 0.52))
 
 
 ## The small castle keep: a stone block with battlements, two round corner
