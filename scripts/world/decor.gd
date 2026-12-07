@@ -116,9 +116,33 @@ static func crate(parent: Node, pos: Vector3, size := 0.7, yaw := 0.0) -> void:
 
 
 static func sack(parent: Node, pos: Vector3, color := Color(0.75, 0.66, 0.48)) -> void:
-	var s := G.sphere(parent, 0.28, pos + Vector3(0, 0.26, 0), S.get_material("cloth", color, 0.6))
-	s.scale = Vector3(1.0, 0.95, 0.8)
-	G.cylinder(parent, 0.07, 0.12, pos + Vector3(0, 0.56, 0), S.get_material("cloth", color * 0.8, 0.6), 0.04)
+	# A flattened base carries the weight. Folds tighten at the cord and
+	# spread again at the open lip. Profile points are (radius, height).
+	var profile := [Vector2(0.18, 0.0), Vector2(0.27, 0.06), Vector2(0.29, 0.20),
+		Vector2(0.24, 0.35), Vector2(0.15, 0.44), Vector2(0.05, 0.49), Vector2(0.09, 0.57)]
+	var fabric := SurfaceTool.new()
+	fabric.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sides := 24
+	for row in profile.size():
+		var ring: Vector2 = profile[row]
+		for i in sides:
+			var a := TAU * i / sides
+			var folds := 1.0 + 0.09 * cos(6 * a + ring.y * 3.0) + 0.045 * sin(3 * a)
+			var lip := 0.014 * cos(6 * a) if row == profile.size() - 1 else 0.0
+			fabric.add_vertex(Vector3(cos(a) * ring.x * folds + 0.06 * ring.y, ring.y + lip, sin(a) * ring.x * folds * 0.82))
+			if row > 0:
+				var low := (row - 1) * sides + i
+				var next := (row - 1) * sides + (i + 1) % sides
+				for index in [low, next, low + sides, next, next + sides, low + sides]:
+					fabric.add_index(index)
+	fabric.generate_normals()
+	var bag := MeshInstance3D.new()
+	bag.mesh = fabric.commit()
+	bag.material_override = S.get_material("cloth", color.darkened(0.24), 0.34)
+	bag.position = pos
+	bag.rotation.y = fposmod(pos.x * 1.8 + pos.z, TAU)
+	parent.add_child(bag)
+	G.cylinder(bag, 0.055, 0.024, Vector3(0.03, 0.49, 0), S.get_material("oak", Color(0.46, 0.35, 0.2), 0.3), 0.055)
 
 
 ## Round wall shield; normal points out of the wall.

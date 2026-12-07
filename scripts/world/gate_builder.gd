@@ -14,7 +14,7 @@ const M := preload("res://scripts/world/models.gd")
 const TownBuilder := preload("res://scripts/world/town_builder.gd")
 
 ## Meshy gate guard (playtest by setting this to true); false keeps the current rig.
-const GUARD_MESHY := false
+const GUARD_MESHY := true
 
 
 ## Returns {"root", "camera", "guard", "gate_leaves", "keep_doors", "keep_door_point"}.
@@ -94,22 +94,7 @@ func build() -> Dictionary:
 
 	# Outside the gate: a provisions stall with the day's produce, barrels,
 	# a crate and sacks, and a bench where the guard takes his ale.
-	F.trestle_table(root, Vector3(-5.2, 0, -2.3), Vector3(1.65, 0.82, 0.78))
-	var top := 0.82
-	P.cabbage(root, Vector3(-5.85, top, -2.45))
-	P.cabbage(root, Vector3(-5.7, top, -2.15))
-	for i in 5:
-		P.apple(root, Vector3(-5.35 + (i % 3) * 0.08, top, -2.5 + (i / 3) * 0.08), Color(0.72, 0.1, 0.08) if i % 2 else Color(0.55, 0.65, 0.15))
-	for i in 3:
-		P.carrot(root, Vector3(-4.85, top, -2.3 - i * 0.06), 0.1 * i)
-	for i in 4:
-		P.onion(root, Vector3(-4.75 + (i % 2) * 0.08, top, -2.45 + (i / 2) * 0.08))
-	for i in 4:
-		P.potato(root, Vector3(-4.6 + (i % 2) * 0.1, top, -2.15 + (i / 2) * 0.07), i * 0.8)
-	P.item(root, "fish_whole", Vector3(-5.25, top, -2.1), 0.2)
-	P.item(root, "grapes", Vector3(-4.55, top, -2.55))
-	for i in 3:
-		P.item(root, "garlic", Vector3(-5.0 + i * 0.07, top, -2.55))
+	_provisions_stall(root)
 	D.barrel(root, Vector3(-3.0, 0, -3.55))
 	D.barrel(root, Vector3(-6.6, 0, -3.3), 0.9, true)
 	for i in 4:
@@ -122,7 +107,7 @@ func build() -> Dictionary:
 	P.item(root, "tankard_wood", Vector3(4.2, 0.45, -3.25), 0.6)
 	P.item(root, "cup_clay", Vector3(5.2, 0.45, -3.2))
 	F.stool(root, Vector3(3.5, 0, -2.2))
-	P.potted_flower(root, Vector3(-4.85, top, -2.08), 0.25)
+	P.potted_flower(root, Vector3(-3.3, 0.7, -2.6), 0.25)
 
 	# A few trees along the road outside the walls.
 	var trees := [Vector2(-9, 4), Vector2(-13, 12), Vector2(-8, 20), Vector2(10, 6), Vector2(14, 15), Vector2(9, 24), Vector2(-18, 2), Vector2(19, 3)]
@@ -163,3 +148,49 @@ func build() -> Dictionary:
 	root.add_child(cam)
 	return {"root": root, "camera": cam, "guard": guard, "gate_leaves": gate_leaves,
 		"keep_doors": town["keep_doors"], "keep_door_point": town["door_point"]}
+
+## Keep each crop in its own shallow tray so the stall reads from the road.
+func _provisions_stall(parent: Node3D) -> void:
+	var stall := P.pivot(parent, Vector3(-5.25, 0, -2.3))
+	var oak := S.get_material("oak", Color(0.83, 0.70, 0.53), 0.72, false)
+	F.trestle_table(stall, Vector3.ZERO, Vector3(2.28, 0.82, 0.94))
+	for x in [-1.12, 1.12]:
+		for z in [-0.55, 0.55]:
+			var height := 2.34 - float(z) * 0.36
+			G.box(stall, Vector3(0.075, height, 0.075), Vector3(x, height * 0.5, z), oak, false)
+	for z in [-0.55, 0.55]:
+		G.box(stall, Vector3(2.4, 0.07, 0.08), Vector3(0, 2.34 - float(z) * 0.36, z), oak, false)
+	var flax := S.get_material("cloth", Color(0.82, 0.72, 0.5), 0.65)
+	var madder := S.get_material("cloth", Color(0.53, 0.23, 0.13), 0.65)
+	for i in 7:
+		var x := (i - 3) * 0.35
+		var fabric := flax if i % 2 == 0 else madder
+		var panel := G.box(stall, Vector3(0.35, 0.025, 1.48), Vector3(x, 2.40, 0), fabric, false)
+		panel.rotation.x = atan(0.36)
+		G.box(stall, Vector3(0.35, 0.15, 0.025), Vector3(x, 2.08, 0.69), fabric, false)
+
+	for i in 3:
+		var tray := P.pivot(stall, Vector3((i - 1) * 0.73, 0.82, 0))
+		G.box(tray, Vector3(0.69, 0.04, 0.81), Vector3(0, 0.02, 0), oak, false)
+		for z in [-0.40, 0.40]:
+			G.box(tray, Vector3(0.69, 0.09, 0.025), Vector3(0, 0.065, z), oak, false)
+		for x in [-0.33, 0.33]:
+			G.box(tray, Vector3(0.025, 0.09, 0.8), Vector3(x, 0.065, 0), oak, false)
+		match i:
+			0:
+				for x in [-0.16, 0.13]:
+					P.cabbage(tray, Vector3(x, 0.04, -0.19))
+				for j in 4:
+					P.leek(tray, Vector3(-0.02, 0.04, 0.03 + j * 0.085), 1.36 + 0.06 * j)
+			1:
+				for row in 4:
+					for col in 4:
+						var pos := Vector3(-0.20 + col * 0.13 + 0.012 * sin(row + col), 0.04, -0.24 + row * 0.15)
+						P.apple(tray, pos, Color.DARK_RED if col < 2 else Color.YELLOW_GREEN)
+			2:
+				for j in 6:
+					P.carrot(tray, Vector3(0.18, 0.04, -0.31 + j * 0.064), -0.12 + j * 0.045)
+				for j in 4:
+					P.onion(tray, Vector3(-0.21 + j * 0.14, 0.04, 0.19))
+				for j in 3:
+					P.potato(tray, Vector3(-0.16 + j * 0.15, 0.04, 0.32), j * 0.7)

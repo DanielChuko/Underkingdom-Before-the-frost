@@ -102,6 +102,19 @@ static func cabbage(parent: Node, pos: Vector3) -> void:
 		leaf.rotation = Vector3(0, -a + PI * 0.5, 0.25)
 
 
+## A leek lying along local Z, with a blanched shank and fanned outer leaves.
+static func leek(parent: Node, pos: Vector3, yaw: float) -> void:
+	var stalk := pivot(parent, pos, Vector3(0, yaw, 0))
+	var shank := G.cylinder(stalk, 0.023, 0.21, Vector3(0, 0.025, -0.09), m(Color(0.82, 0.83, 0.56)), 0.018)
+	shank.rotation.x = PI * 0.5
+	for i in 5:
+		var spread := (i - 2) * 0.18
+		var length := 0.23 - absf(spread) * 0.11
+		var blade := ellipsoid(stalk, Vector3(sin(spread) * length * 0.45, 0.033, cos(spread) * length * 0.45),
+			Vector3(0.016, 0.008, length * 0.55), m(Color(0.16 + 0.024 * i, 0.34 + 0.03 * i, 0.16)))
+		blade.rotation = Vector3(-0.09, spread, spread * 0.7)
+
+
 static func onion(parent: Node, pos: Vector3) -> void:
 	if PM.place(parent, "onion", pos, Vector3(0, _spin(pos), 0)) != null:
 		return
