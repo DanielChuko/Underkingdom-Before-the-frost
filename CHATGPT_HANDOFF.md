@@ -3,7 +3,7 @@
 Read this first, then PROJECT_STATUS.md and NEXT_TASKS.md. Your own brief, `MEDIEVAL_KINGDOM_PROJECT.md`, is in the project root. Where it says "unknown": the repository is github.com/DanielChuko/Underkingdom-Before-the-frost, the engine is Godot 4.3+, the game is called **Underkingdom: Before the Frost** (DanielC's title), and the paths and NPC code are described below and in README.md. The asset manifest the brief asks for is ASSET_REGISTRY.md. Claude Code keeps these files current.
 
 ## The game
-**Underkingdom: Before the Frost**, a first-person medieval adventure in Godot 4. Envoy Casimir Vael of Hollowmere brings the king news that the sun is dying and the kingdom must move underground. The slice covers the prelude (gate, castle corridor, the king's hall) and the start of Act 1 (Casimir's room, the kitchen and the cook, the king's briefing on his throne). DanielC writes the story and playtests.
+**Underkingdom: Before the Frost**, a first-person medieval adventure in Godot 4. Envoy Casimir Vael of Hollowmere brings the king news that the sun is dying and the kingdom must move underground. The slice covers the prelude (gate, castle corridor, the king's hall) and Act 1 up to the dig (Casimir's room, the kitchen and the cook, the king's briefing on his throne, and since 2026-12-09 the courtyard outside: market, smithy, fletcher, the quartermaster's shop, the envoy's sword, the Foreman at the dig site). DanielC writes the story and playtests.
 
 ## Look and rules already agreed with DanielC
 - Grim, realistic, historically inspired (13th-14th century). Not toy-like. Dark, fire-lit, grimy interiors.
@@ -22,6 +22,7 @@ See `docs/MESHY_WORKFLOW.md`, steps 1-4, for the full spec. In short: A-pose or 
 | King, Crimson Regent | Rigged and animated in Meshy and in the game on trial (look `king_regent`). Rebuilt in an A-pose (reference made in Meshy from his own look) because the original pose fused his hands to the robe. For the guards and cook, please design them in an A-pose from the start: arms 30-45 degrees out, hands clear of the body, capes behind the arms. |
 | Guards (3 in the slice: gate guard, hall guard, patrolling guard) | Meshy version made from DanielC's guard image in an A-pose, rigged and animated, in the game on trial (switch off) with the same sword and kingdom shield as before. Default is still DanielC's Guard_Unarmed. Ideas for different guard faces are welcome. |
 | Cook | Meshy version from DanielC's cook image, on trial (switch off). Meshy has no stirring or chopping animation; if you can describe one, it could be made another way later. |
+| Smith, fletcher, quartermaster, Foreman (courtyard, new 2026-12-09) | Built in code as stand-ins. Need designs for Meshy; see "Courtyard: what needs improving" below. |
 
 ## Environment
 The king's hall now has the kingdom's banners either side of the throne, new stone walls and floor, and Meshy-made pilasters, oak ceiling beams on corbels, a pointed entrance arch and lancet windows (references in the project files `meshy/hall_architecture/`). For more environment pieces, the same kind of input works best: one isolated object, three-quarter view, plain background, weathered limestone and dark oak.
@@ -31,6 +32,24 @@ Casimir's room (2026-11-29): an oak hanging bookcase of leather-bound books, a j
 The throne is now a Meshy oak throne (reference `assets/models/source/throne_meshy/throne_regent_reference.png`): flat crimson seat, wide flat armrests, gilded sun-over-peak crest. Furniture a character sits on must be sized to that character's seated clips: a flat seat, arms set wide, and an open front so the legs can hang.
 
 Opening cutscene (2026-12-06): the town inside the gate and a small castle keep are built in code from boxes (timber-framed houses, slate and shingle roofs, round towers with slate cones), seen only from the cutscene camera. Good next pieces for Meshy, if wanted: a timber-framed house or two, a handcart, a well, and townsfolk (a few simple A-pose villagers).
+
+## Courtyard: what needs improving (2026-12-09)
+DanielC added the courtyard to the script and Claude built it as a playable first pass (branch `claude/project-thread-6fczf0`). Everything works in play, but the art is code-built stand-in work. In order of priority:
+
+1. **Four new characters, designed for Meshy** (same spec as the guards and cook: one full-body A-pose image each, arms 30-45 degrees out, hands clear, plain background, realistic 13th-14th century working people, grim and weathered, not toy-like). Today they use the old generated body and look clearly plainer than the Meshy king, guards and cook.
+   - **Smith**: big-armed, soot-smudged, heavy leather apron, rolled sleeves, leather gloves; works standing at the anvil. Animation wanted: a hammering loop (raise, strike, rest), idle, talk not needed (no lines).
+   - **Fletcher**: lean, older craftsman, cap, waistcoat, knife at the belt; works seated on a stool sharpening an arrow. Animation wanted: seated whittling loop.
+   - **Quartermaster**: stout shopkeeper, apron over a tunic, moustache; rests on his elbows at his shop window. Animation wanted: leaning idle on a counter about 0.95 m high.
+   - **Foreman**: weathered mine boss, padded jerkin, gloves, maybe a hood or cap with candle grease, tough but friendly; seated at a table. Has dialogue, so needs the face (Claude adds eyelids and mouth opening as for the others). Animation wanted: seated idle and seated talk.
+   Please send the reference images and Meshy prompts; Claude asks DanielC before spending credits (roughly 25-30 per character plus 3 per extra clip).
+2. **The dig site**: the hill is boxes and mounds in earth texture and the mine entrance is plain timber posts. A Meshy prop for a **timbered mine portal** (two posts, lintel, maybe a sign and a lantern hook; about 3 m wide by 3.3 m tall, opening facing the viewer) and an **earthen hillside face** with exposed rock would lift it most. Also: a pick, a shovel, a wheelbarrow, a spoil heap, a big open ledger book.
+3. **Smithy props**: an anvil, a stone forge with hood and chimney, bellows, a quench tub, a weapon rack with swords and shields (the kingdom's arms on the shields), tongs and hammer. Today all built from boxes and cylinders.
+4. **Fletcher props**: a longbow (curved stave and string), a bundle of arrows with fletching, a workbench, a bow rack.
+5. **Quartermaster's shop**: a shop front with a wide window, a hinged shutter propped up as an awning, a counter, and a hanging sign (an icon, no text). Provisions on the shelves reuse DanielC's existing food models where they exist.
+6. **Fire pit** in the market street: ring of stones and logs. Fine as is for now.
+7. **Small things**: a cockroach model (2-3 cm, runs on the counter every few minutes; today it is three ellipsoids and six legs), the envoy's sword in first person (today the same code-built sword as on the smithy rack; a Meshy arming sword in the kingdom's style would replace both).
+
+Layout facts if you draw anything to fit: the road from the castle doors is about 22 m long and splits at a crossing street 8 m wide. Market: the smithy's canopy is an 8 x 6 m recess on the left of that street, the fletcher's lean-to a 6 x 5 m recess on the right, the fire about 30 m from the split, then a dead end of houses. Other way: the shop window (3.2 m wide) about 12 m from the split, the sword on a barrel just past it, then a fenced dig yard (14 x 20 m) ending at the hill. Houses are the timber-framed town houses from the opening cutscene. Stills of the current pass are in the project files, `previews/v17-courtyard/`.
 
 ## What Claude needs from you for each character
 1. The final reference images (front, side, back if possible) and the spec.

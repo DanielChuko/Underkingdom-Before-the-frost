@@ -2,6 +2,23 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-12-09: The courtyard outside the castle (`claude/project-thread-6fczf0`)
+- DanielC added a "Courtyard" section to the script (new version of the script docx, uploaded 2026-12-09). Until now leaving the castle in Act 1 ended the slice; now it opens onto the courtyard, which the player walks.
+- **Layout** (new `scripts/world/courtyard_builder.gd`, reusing the town builder's houses and keep): from the castle doors a dirt road runs straight between houses and splits right and left at a crossing street. Right: the market district, a dead end closed by houses. Left: the quartermaster's shop and the dig site. Invisible walls along the house fronts keep the player in the streets.
+- **Smithy**: a plank canopy on posts, a stone forge with glowing coals, flames, a hood and chimney, bellows, a quench tub, the anvil on a stump with a glowing bar, and a rack of swords and kingdom shields. The smith hammers at the anvil; sparks fly on each blow (`smithy_sparks.gd`).
+- **Fletcher**: a lean-to workshop; the fletcher sits on a stool sharpening an arrow, with a table of arrows (and a bucket of finished ones) beside him and a rack of bows behind.
+- **Fire in the middle of the market street**: a stone ring, logs, flames, smoke, firelight, logs to sit on.
+- **Quartermaster's shop**: a small building with a wide window, a propped-up shutter and a counter of fruit, vegetables and mugs; inside, shelves of sacks, crocks, cheese, bread, apples and onions, sausages and a ham, barrels and crates. The quartermaster rests on his elbows at the window. A cockroach runs along the counter once every two to three minutes (the first about half a minute after you arrive) (`cockroach.gd`).
+- **The sword**: leaning on a barrel by the shop. E takes it ("You take your sword. Q sheathes or draws it."); it shows in first person, Q or 1 sheathes and draws it (`scripts/player/sword_view.gd`, new input action `weapon`).
+- **The dig site**: an earth-and-rock hill with a timbered mine entrance and a tunnel going down, lit by a torch inside; picks, a spoil heap, a crate and a barrel; on the entrance's left a table with a big open ledger, a quill and inkwell and a candle, and the Foreman on his chair behind it.
+- **The Foreman's dialogue** (new `data/dialogue/foreman.json`), word for word from the script. If the sword isn't drawn he adds "But I cannot let you pass with only your bare fists, now could I? Return with a sword and I shall let you in." and the entrance stays barred; talking again repeats that line until it is drawn. With the sword drawn he lets you through, and walking down into the mine ends the slice ("Casimir descends into the dig, towards the goblins..."), as the goblin encampment isn't written yet.
+- The smith, fletcher and quartermaster have no lines in the script, so they have no talk prompt (`silent_npc.gd`).
+- New looks `smith`, `fletcher`, `quartermaster`, `foreman` in `data/characters.json`, built in code (no Meshy model yet), with simple work loops in `humanoid.gd` (`task`: `hammer`, `whittle`, `lean`; `hand_prop`: `hammer`, `arrow`).
+- Quest "Trouble at the Dig" has a new step after the sword: "Show the Foreman you are armed and go down into the dig".
+- Script spelling: the Foreman's "You speak truth fiend" is written "friend" in the subtitle (taken as a slip; say if "fiend" was meant).
+- Checked in Godot 4.3 (cloud, software OpenGL): 15 stills of the courtyard (`tools/preview/courtyard_shots.tscn`) and a headless run of the whole flow (`tools/preview/courtyard_flow.tscn`: Foreman without the sword, the pickup, Foreman with it, the bar opening, walking into the mine). No script errors. Not yet playtested by DanielC.
+- No Meshy credits used.
+
 ## 2026-12-06: Opening title and the walk through the gates (`claude/project-thread-n5t034`)
 - DanielC asked for a small cutscene for the opening screen and Casimir entering the gates. The scenario says: "A clip showing Casimir entering the gates and going straight for the small castle through a muddy path surrounded by medieval houses. The player gains control over Casimir when he is already in the castle." Until now that clip was a caption on a black screen.
 - **Opening screen** (`main.gd` `_opening_title`): the game starts on a slow, endless drift of the camera around the walled town and its keep, with "UNDERKINGDOM / Before the Frost" and "Press any key to begin". A key or click fades to black and the prelude starts as before (map, "Looks like I've arrived!", the gate guard).

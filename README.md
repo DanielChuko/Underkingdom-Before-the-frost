@@ -34,7 +34,8 @@ The project is built by DanielC (story, QA), ChatGPT (design), Meshy (models and
 2. **Castle corridor.** You take control inside the castle. The corridor winds twice past locked doors; one guard patrols it, another stands by the open doors to the king's hall. Both have one-liners.
 3. **King's hall.** The king stands in the middle of the hall under the kingdom's great shield, between its banners, with a staircase to a landing. The full prelude conversation plays, with the king walking to the crest and turning back.
 4. **Title.** Fade to *Underkingdom: Before the Frost*, then a bright "Two months later" card.
-5. **Act 1.** Casimir wakes in his room (bed, daylight window, candle-lit table and chair, mirror, a blooming flower, a painting of a snowy mountain). The room, kitchen (with the cook) and toilet room open; every other door stays locked. The king, now on his throne, gives the goblin briefing. Leaving through the entrance doors, where the prelude began, ends the slice.
+5. **Act 1.** Casimir wakes in his room (bed, daylight window, candle-lit table and chair, mirror, a blooming flower, a painting of a snowy mountain). The room, kitchen (with the cook) and toilet room open; every other door stays locked. The king, now on his throne, gives the goblin briefing. Leaving through the entrance doors, where the prelude began, takes you outside.
+6. **Courtyard (Act 1).** A dirt road runs from the castle doors to a crossing street. Right: the market, a dead end with the smith hammering under his canopy, the fletcher sharpening an arrow and a fire in the middle of the street. Left: the quartermaster resting at his shop window (a cockroach runs along the counter every few minutes), your sword by his shop (E to take it, Q to sheathe or draw), and the dig site, where the Foreman sits at his table beside the mine entrance. He only lets you down with your sword in your hand; walking down into the mine ends the slice.
 
 A quest tracker in the top-right corner follows "The Grave Message" and then "Trouble at the Dig".
 
@@ -43,7 +44,7 @@ A quest tracker in the top-right corner follows "The Grave Message" and then "Tr
 ```
 project.godot            Godot project (autoloads: GameState, Quests, Dialogue)
 scenes/main.tscn         Entry scene (just runs scripts/main.gd)
-scripts/main.gd          Story flow: prelude -> title -> Act 1 -> end of slice
+scripts/main.gd          Story flow: prelude -> title -> Act 1 -> courtyard -> end of slice
 scripts/autoload/        game_state.gd (flags, events, input map), quest_manager.gd, dialogue_manager.gd
 scripts/player/player.gd First-person controller and interaction raycast
 scripts/world/           greybox.gd helpers, castle_builder.gd, gate_builder.gd, door/npc/prop scripts
@@ -114,5 +115,5 @@ Run `python3 tools/validate_data.py` after editing; it reports missing nodes, un
 ## Next steps
 
 - Replace greybox with art and add voice/sound.
-- Act 1 outside the castle: road to the dig site, Quartermaster's shop and the sword.
+- Inside the dig: the guards, the goblin encampment, reporting to the Foreman and the king.
 - Combat and the underground: goblins, bandits (miners who turned on the king), trolls and the early Akabir cult.

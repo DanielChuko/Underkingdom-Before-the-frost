@@ -17,6 +17,7 @@
         { "id": "see_king", "text": "Speak with the king in his hall", "complete_on": "king_briefing_done" },
         { "id": "leave", "text": "Leave the castle through the entrance doors", "complete_on": "left_castle" },
         { "id": "sword", "text": "Collect your sword near the Quartermaster's shop", "complete_on": "sword_collected" },
+        { "id": "enter_dig", "text": "Show the Foreman you are armed and go down into the dig", "complete_on": "dig_entered" },
         { "id": "clear", "text": "Help the guards clear the goblins from the dig site", "complete_on": "dig_site_cleared" },
         { "id": "foreman", "text": "Report to the Foreman", "complete_on": "foreman_reported" },
         { "id": "return", "text": "Return to the king", "complete_on": "king_debriefed" }

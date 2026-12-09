@@ -1,0 +1,40 @@
+{
+  "id": "foreman",
+  "start": "f_start",
+  "nodes": {
+    "f_start": {
+      "branch": [{ "if": "foreman_met", "next": "f_check" }],
+      "next": "f_hail"
+    },
+    "f_hail": {
+      "speaker": "Foreman",
+      "text": "Hail Casimir, I see you came to help our finest deal with this little problem we have.",
+      "set": ["foreman_met"],
+      "next": "c_sands"
+    },
+    "c_sands": {
+      "speaker": "Casimir",
+      "text": "Why yes, we cannot let these buggers delay us, the sands of time are merciless.",
+      "next": "f_grain"
+    },
+    "f_grain": {
+      "speaker": "Foreman",
+      "text": "You speak truth friend. Let us not spend even one more grain!",
+      "next": "f_check"
+    },
+    "f_check": {
+      "branch": [{ "if": "!sword_equipped", "next": "f_fists" }],
+      "next": "f_pass"
+    },
+    "f_fists": {
+      "speaker": "Foreman",
+      "text": "But I cannot let you pass with only your bare fists, now could I? Return with a sword and I shall let you in.",
+      "next": "end"
+    },
+    "f_pass": {
+      "set": ["dig_open"],
+      "events": ["foreman_let_pass"],
+      "next": "end"
+    }
+  }
+}

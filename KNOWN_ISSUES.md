@@ -9,6 +9,13 @@ Add an entry when a bug or limitation is found; move it to "Fixed" with the date
 - **Each new Claude thread signs in to Meshy again.** The Meshy CLI keeps its sign-in in the thread's own container, so a new thread shows DanielC a code to approve at meshy.ai. `docs.meshy.ai` is still blocked from the container (pricing is read in the browser).
 - **Nothing is merged.** PRs #1 to #9 are stacked and open; `main` is still the initial commit. New work stacks on `claude/dark-castle`.
 
+### Courtyard (2026-12-09)
+- **The four new townsfolk are code-built stand-ins.** The smith, fletcher, quartermaster and Foreman use the old generated body (no Meshy model), so they look plainer than the king, guards and cook. Their work loops (hammering, whittling, leaning) are simple procedural arm motions.
+- **No sound.** The hammer, the fire and the street are silent.
+- **The hill and mine entrance are blocky.** Boxes and rounded mounds in earth and cobble textures, stand-ins for a modelled hillside and mine portal.
+- **Sheathing the sword inside the mine mouth** puts the bar back behind you; you can still walk on down, but not back out until you draw it again. Rare, harmless.
+- **The courtyard's keep is the cutscene keep.** Its doors stay shut ("Not yet."); going back into the castle comes later in the story.
+
 ### Opening cutscene
 - **The town is empty and silent.** No townsfolk and no sound yet; the only people are the gate guard and two guards at the keep doors. Houses are built from boxes in code (plaster, timber and roof textures), fine at walking distance, plain up close.
 - **The gate leaves open into the tower walls.** Each leaf swings about 84 degrees and its outer edge sits slightly inside the tower stone; it can't be seen from the camera's path.

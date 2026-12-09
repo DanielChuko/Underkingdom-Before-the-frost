@@ -75,6 +75,13 @@ Checked with `tools/inspect_glb.py` and rendered with `tools/render_glb.py`; not
 | `drink` | Stand and Drink (342); the `hold` build step turns the hand and bends the arm so the goblet gripped in his palm tips to his lips | 8.9 s |
 | `talk_1_cup`, `talk_2_cup`, `talk_3_cup` | built from `talk_1..3` by the `keep_arm` step: left arm held at the chest (as in `drink` at 1.0 s), so the goblet stays upright | 4.0, 3.8, 4.7 s |
 
+## Courtyard (2026-12-09), all built in code, no files
+
+| Asset | Where | Status |
+| --- | --- | --- |
+| Smith, fletcher, quartermaster, Foreman | looks in `data/characters.json`, generated body (`humanoid.gd`) with `task`/`hand_prop` work loops | Stand-ins until Meshy models are designed (CHATGPT_HANDOFF.md) |
+| Smithy (canopy, forge, anvil, bellows, tub, weapon rack), fletcher's workshop (bows, arrows), fire pit, quartermaster's shop and shelves, hill and mine entrance, ledger, cockroach, first-person sword | `scripts/world/courtyard_builder.gd`, `cockroach.gd`, `smithy_sparks.gd`, `scripts/player/sword_view.gd` | Stand-ins; reuse DanielC's food, tankard, cup, barrel, chair, stool, table models and the town houses |
+
 ## Retired / backup
 
 | File | Replaced by | Date |

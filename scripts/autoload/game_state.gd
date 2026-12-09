@@ -55,6 +55,7 @@ func _register_inputs() -> void:
 		"interact": [KEY_E],
 		"advance": [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER],
 		"journal": [KEY_J, KEY_TAB],
+		"weapon": [KEY_Q, KEY_1],
 		"release_mouse": [KEY_ESCAPE],
 	}
 	for action in bindings:
