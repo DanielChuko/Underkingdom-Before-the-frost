@@ -38,6 +38,14 @@ Prioritised. Owner in brackets. Tick a task off (and note the PR) when it's done
 - [DanielC] Playtest from the start: title drift, the gates opening, the walk, the keep doors, Space to skip. Say if any shot should be longer, shorter or framed differently.
 - [Later] Sound for the cutscene (gate creak, footsteps in mud, town ambience) with the sound pass; townsfolk in the street once there are models for them.
 
+## Courtyard (2026-12-09)
+- ~~[Claude] Build the script's courtyard: road and split, smithy, fletcher, fire, quartermaster and cockroach, sword pickup and equip, dig site, Foreman dialogue and the sword check.~~ Done (branch `claude/project-thread-6fczf0`).
+- [DanielC] Playtest from leaving the castle: walk both streets, take the sword, Q to sheathe and draw, talk to the Foreman with and without it, walk down into the mine. Confirm "friend" in the Foreman's line.
+- [DanielC] Record the Foreman's and Casimir's courtyard lines if they should be voiced (voice keys get added in your game folder as before).
+- [ChatGPT] Design the smith, fletcher, quartermaster and Foreman (A-pose references for Meshy), and the hill and mine entrance; see CHATGPT_HANDOFF.md, "Courtyard: what needs improving".
+- [Claude, after DanielC approves the credits] Meshy models for those four (about 25-30 credits each at the guard/cook rates), work clips (hammering, sitting and whittling, leaning, sitting).
+- [Later] Townsfolk, sound (hammer, fire, crowd), the goblin encampment inside the dig.
+
 ## Later
 - Voice lines and audio-driven lip-sync (visemes) once there is dialogue audio.
 - Sound pass (fire, footsteps, ambience).

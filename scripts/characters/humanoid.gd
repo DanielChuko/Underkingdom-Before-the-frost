@@ -50,6 +50,13 @@ var pose := "stand"
 ## Current ground speed of the character, set by the owner each frame.
 var speed := 0.0
 var look_at_camera := true
+## A work loop played while the character is not talking (Act 1 courtyard):
+## "hammer" (the smith at his anvil), "whittle" (the fletcher, seated,
+## sharpening an arrow), "lean" (the quartermaster resting on his window sill).
+## Set by the look's "task" key; "" = none.
+var task := ""
+## Seconds into the current work loop (the smith's sparks follow it).
+var task_time := 0.0
 
 var look: Dictionary = {}
 var pelvis: Node3D
@@ -177,6 +184,8 @@ func build(look_id: String) -> void:
 	_build_body()
 	_build_head()
 	_build_costume()
+	task = str(look.get("task", ""))
+	_build_hand_prop(str(look.get("hand_prop", "")))
 
 
 ## Starts the talking animation for `duration` seconds.
@@ -688,7 +697,11 @@ func _process(delta: float) -> void:
 		_animate_sit()
 	else:
 		_animate_stand(delta)
+	_animate_task(delta)
 	_animate_head(delta)
+	if task in ["hammer", "whittle"]:
+		# Eyes on the work.
+		head.rotation.x -= 0.38 * (1.0 - _gesture)
 	_animate_layers()
 
 
@@ -965,6 +978,80 @@ func _animate_layers() -> void:
 	if robe != null:
 		robe.visible = pose != "sit"
 		robe.rotation.x = sin(_phase) * 0.035 * _walk
+
+
+# --- Work loops (task) -------------------------------------------------------------
+
+## Length of one hammer blow, raise to strike to rest.
+const HAMMER_CYCLE := 1.5
+
+
+## Poses the arms over whatever the stand/sit animation did, faded out while
+## the character talks so the talking gestures take over.
+func _animate_task(delta: float) -> void:
+	if task == "":
+		return
+	task_time += delta
+	var w := 1.0 - _gesture
+	match task:
+		"hammer":
+			var p := fmod(task_time, HAMMER_CYCLE) / HAMMER_CYCLE
+			# Slow lift (0-0.62), fast strike (0.62-0.7), rest on the work.
+			var lift := 0.0
+			if p < 0.62:
+				lift = smoothstep(0.0, 0.62, p)
+			elif p < 0.7:
+				lift = 1.0 - pow((p - 0.62) / 0.08, 2.0)
+			var jolt := maxf(0.0, 1.0 - absf(p - 0.71) / 0.05) * 0.06
+			chest.rotation.x = lerpf(chest.rotation.x, 0.16 - lift * 0.08 + jolt, w)
+			r_shoulder.rotation = r_shoulder.rotation.lerp(Vector3(0.62 + lift * 1.15, 0.0, 0.12 + lift * 0.1), w)
+			r_elbow.rotation.x = lerpf(r_elbow.rotation.x, 0.75 + lift * 0.85, w)
+			# The left hand holds the work on the anvil with tongs.
+			l_shoulder.rotation = l_shoulder.rotation.lerp(Vector3(0.5, 0.0, -0.18), w)
+			l_elbow.rotation.x = lerpf(l_elbow.rotation.x, 0.95, w)
+		"whittle":
+			var stroke := pow(maxf(0.0, sin(task_time * 3.4)), 3.0)
+			chest.rotation.x = lerpf(chest.rotation.x, 0.22, w)
+			l_shoulder.rotation = l_shoulder.rotation.lerp(Vector3(0.42, 0.0, 0.18), w)
+			l_elbow.rotation.x = lerpf(l_elbow.rotation.x, 1.05, w)
+			r_shoulder.rotation = r_shoulder.rotation.lerp(Vector3(0.38 + stroke * 0.1, 0.0, -0.12 - stroke * 0.06), w)
+			r_elbow.rotation.x = lerpf(r_elbow.rotation.x, 1.12 - stroke * 0.22, w)
+		"lean":
+			chest.rotation.x = lerpf(chest.rotation.x, 0.24, w)
+			for sh in [l_shoulder, r_shoulder]:
+				sh.rotation.x = lerpf(sh.rotation.x, 0.62, w)
+			l_elbow.rotation.x = lerpf(l_elbow.rotation.x, 0.95, w)
+			r_elbow.rotation.x = lerpf(r_elbow.rotation.x, 0.95, w)
+
+
+## Something held in the right hand for the work loop: "hammer" or "arrow".
+func _build_hand_prop(kind: String) -> void:
+	if kind == "":
+		return
+	var grip := _joint(r_elbow, Vector3(0, -0.29, -0.01))
+	var wood := _mat("wood_dark", Color(0.42, 0.3, 0.2), 0.8, 0.0, 0.0, false)
+	var iron := _mat("rust_metal", Color(0.45, 0.43, 0.42), 0.5, 0.8)
+	match kind:
+		"hammer":
+			# Handle runs forward out of the fist; the head at its end.
+			grip.rotation.x = -0.35
+			var handle := _mesh(grip, M.loft([[0.06, 0.014, 0.014], [-0.3, 0.016, 0.016]], 8), wood)
+			handle.rotation.x = PI * 0.5
+			var head_mesh := _mesh(grip, M.bevel_box(Vector3(0.05, 0.13, 0.05), 0.008), iron)
+			head_mesh.position = Vector3(0, -0.04, -0.27)
+		"arrow":
+			# A shaft held across the hands, point to the left.
+			grip.rotation.z = PI * 0.5
+			var shaft := _mesh(grip, M.loft([[0.3, 0.005, 0.005], [-0.42, 0.005, 0.005]], 6), _mat("wood_dark", Color(0.75, 0.62, 0.45), 0.6, 0.0, 0.0, false))
+			shaft.position = Vector3(0, 0, 0)
+			var point := _mesh(grip, M.loft([[0.0, 0.009, 0.003], [0.05, 0.001, 0.001]], 6), iron)
+			point.position = Vector3(0, 0.3, 0)
+			var fletch := _mat("cloth", Color(0.82, 0.8, 0.74), 0.5)
+			for a in 3:
+				var f := _mesh(grip, M.bevel_box(Vector3(0.002, 0.09, 0.016), 0.0005), fletch)
+				f.position = Vector3(0, -0.36, 0)
+				f.rotation.y = TAU * a / 3.0
+				f.position += Vector3(sin(TAU * a / 3.0), 0, cos(TAU * a / 3.0)) * 0.009
 
 
 # --- Construction helpers --------------------------------------------------------

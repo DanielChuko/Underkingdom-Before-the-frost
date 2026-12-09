@@ -5,7 +5,9 @@ extends Node3D
 ##   the castle doors (cutscene) -> castle corridor (player control) ->
 ##   king's hall -> king dialogue -> title card
 ##   Act 1:   "Two months later" -> wake in Casimir's room -> roam the castle ->
-##   king's briefing -> leave through the entrance doors -> end of slice.
+##   king's briefing -> leave through the entrance doors -> the courtyard
+##   (market, quartermaster, sword, the Foreman at the dig) -> down into the
+##   dig -> end of slice.
 
 const HudScript := preload("res://scripts/ui/hud.gd")
 const PlayerScript := preload("res://scripts/player/player.gd")
@@ -14,6 +16,8 @@ const GateBuilder := preload("res://scripts/world/gate_builder.gd")
 const Cinematic := preload("res://scripts/cutscene/cinematic.gd")
 const CutsceneOverlay := preload("res://scripts/cutscene/cutscene_overlay.gd")
 const TravelMap := preload("res://scripts/cutscene/travel_map.gd")
+const CourtyardBuilder := preload("res://scripts/world/courtyard_builder.gd")
+const SwordView := preload("res://scripts/player/sword_view.gd")
 
 var hud
 var player
@@ -25,6 +29,8 @@ var _leaving := false
 var cine
 var overlay
 var _clip_skippable := false
+var courtyard: Dictionary = {}
+var sword_view
 
 
 func _ready() -> void:
@@ -206,9 +212,55 @@ func _leave_castle() -> void:
 	player.set_controls(false)
 	GameState.raise("left_castle")
 	await hud.fade_to(1.0, 1.5)
-	await hud.caption("Casimir steps out into the bright morning. The dig site awaits...", 3.0)
+	_enter_courtyard()
+	await hud.fade_to(0.0, 1.5)
+	_give_control()
+	_leaving = false
+
+
+## The courtyard outside the castle doors (Act 1): the market to the right,
+## the quartermaster's shop and the dig site to the left.
+func _enter_courtyard() -> void:
+	_use_exterior_environment()
+	courtyard = CourtyardBuilder.new().build_courtyard()
+	castle = {}
+	_set_world(courtyard["root"])
+	player = PlayerScript.new()
+	player.position = courtyard["spawn_position"]
+	player.rotation.y = courtyard["spawn_yaw"]
+	world.add_child(player)
+	player.set_controls(false)
+	player.focus_changed.connect(hud.set_prompt)
+	sword_view = SwordView.new()
+	player.camera.add_child(sword_view)
+	if GameState.has_flag("has_sword"):
+		courtyard["sword"].queue_free()
+		sword_view.set_drawn(GameState.has_flag("sword_equipped"), false)
+	else:
+		courtyard["sword"].used.connect(_take_sword)
+	courtyard["dig"].entered.connect(_enter_dig)
+
+
+func _take_sword() -> void:
+	courtyard["sword"].queue_free()
+	GameState.set_flag("has_sword")
+	GameState.raise("sword_collected")
+	sword_view.set_drawn(true, false)
+	hud.toast("You take your sword. Q sheathes or draws it.")
+
+
+## Down into the dig with the Foreman's leave: the end of the slice for now
+## (the goblin encampment is the next part of the script).
+func _enter_dig() -> void:
+	if _leaving:
+		return
+	_leaving = true
+	player.set_controls(false)
+	GameState.raise("dig_entered")
+	await hud.fade_to(1.0, 1.5)
+	await hud.caption("Casimir descends into the dig, towards the goblins...", 3.0)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	await hud.show_title("End of the prelude slice", "Press Enter to play again", 0.0)
+	await hud.show_title("End of the slice", "Press Enter to play again", 0.0)
 	_awaiting_restart = true
 
 
@@ -315,6 +367,10 @@ func _on_dialogue_ended(id: String) -> void:
 			pass  # handled by _play_prelude
 		"king_prelude":
 			_to_act_one()
+		"foreman":
+			if GameState.has_flag("dig_open") and GameState.has_flag("sword_equipped"):
+				hud.toast("The Foreman waves you on towards the dig.")
+			_give_control()
 		_:
 			_give_control()
 
