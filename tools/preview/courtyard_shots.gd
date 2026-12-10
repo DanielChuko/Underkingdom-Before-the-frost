@@ -18,6 +18,9 @@ const SHOTS := {
 	"sword": [Vector3(16.0, 1.6, -22.2), Vector3(17.0, 0.5, -20.6)],
 	"dig": [Vector3(32.0, 1.7, -22.0), Vector3(42.0, 1.2, -25.0)],
 	"foreman": [Vector3(37.2, 1.6, -26.0), Vector3(39.6, 1.0, -27.4)],
+	"dig_wide": [Vector3(26.0, 3.5, -12.0), Vector3(42.0, 2.0, -24.0)],
+	"hill_north": [Vector3(30.0, 2.0, -40.0), Vector3(42.0, 2.0, -26.0)],
+	"spoil": [Vector3(36.0, 1.7, -20.0), Vector3(40.0, 0.5, -17.0)],
 	"mine_inside": [Vector3(41.0, 1.65, -24.0), Vector3(50.0, -1.0, -24.0)],
 }
 func _ready() -> void:

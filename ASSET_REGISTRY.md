@@ -79,7 +79,8 @@ Checked with `tools/inspect_glb.py` and rendered with `tools/render_glb.py`; not
 
 | Asset | Where | Status |
 | --- | --- | --- |
-| Smith, fletcher, quartermaster, Foreman | looks in `data/characters.json`, generated body (`humanoid.gd`) with `task`/`hand_prop` work loops | Stand-ins until Meshy models are designed (CHATGPT_HANDOFF.md) |
+| Smith, fletcher, quartermaster, Foreman | looks in `data/characters.json`, generated body (`humanoid.gd`) with `task`/`hand_prop` work loops | Stand-ins until Meshy models are designed (CHATGPT_HANDOFF.md). Foreman A-pose reference + Meshy prompt by ChatGPT in `assets/models/source/foreman_meshy/` (2026-12-10) |
+| Dig hillside | procedural cut shale face, `_cut_hillside` in `scripts/world/courtyard_builder.gd` (ChatGPT, 2026-12-10) | Vertex-coloured beds + triplanar noise grain, trimesh collision |
 | Smithy (canopy, forge, anvil, bellows, tub, weapon rack), fletcher's workshop (bows, arrows), fire pit, quartermaster's shop and shelves, hill and mine entrance, ledger, cockroach, first-person sword | `scripts/world/courtyard_builder.gd`, `cockroach.gd`, `smithy_sparks.gd`, `scripts/player/sword_view.gd` | Stand-ins; reuse DanielC's food, tankard, cup, barrel, chair, stool, table models and the town houses |
 
 ## Retired / backup

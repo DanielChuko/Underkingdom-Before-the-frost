@@ -2,6 +2,12 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-12-10: ChatGPT's cut hillside at the dig, Foreman reference (`claude/project-thread-1typjy`)
+- **Hillside at the dig (by ChatGPT, edited in DanielC's game folder)**: the box-and-mound hill around the mine entrance is replaced by a continuous cut face of tilted shale beds (`_cut_hillside` in `scripts/world/courtyard_builder.gd`), with broken shale plates along the beds and loose pieces on the spoil heap, a rock lining either side of the tunnel, a full-height tunnel end wall, and knee braces with pegs on the portal timbers. Reviewed and taken unchanged.
+- **Aligned by Claude**: the spoil-heap mound now sits just under ChatGPT's shale pieces (they were half buried) and uses the hill's rock material. Render checked in Godot (dig, desk, spoil heap, tunnel) and the headless courtyard flow test still walks the player into the dig.
+- **Foreman reference (by ChatGPT)**: `assets/models/source/foreman_meshy/foreman_reference.png` (A-pose) and `meshy_prompt.md`. No 3D model yet; the Foreman is still the generated body.
+- New preview cameras `dig_wide`, `hill_north`, `spoil` in `tools/preview/courtyard_shots.gd`.
+
 ## 2026-12-09: The courtyard outside the castle (`claude/project-thread-6fczf0`)
 - DanielC added a "Courtyard" section to the script (new version of the script docx, uploaded 2026-12-09). Until now leaving the castle in Act 1 ended the slice; now it opens onto the courtyard, which the player walks.
 - **Layout** (new `scripts/world/courtyard_builder.gd`, reusing the town builder's houses and keep): from the castle doors a dirt road runs straight between houses and splits right and left at a crossing street. Right: the market district, a dead end closed by houses. Left: the quartermaster's shop and the dig site. Invisible walls along the house fronts keep the player in the streets.
