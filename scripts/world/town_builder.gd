@@ -353,8 +353,10 @@ func _cart(parent: Node3D, pos: Vector3, yaw: float, hay_cart: bool) -> void:
 		D.sack(c, Vector3(-0.29, 0.7, 0.52))
 
 
-## The small castle keep: a stone block with battlements, two round corner
+## The small castle keep: a stone block with battlements, round corner
 ## towers with conical roofs, banners, steps and the great double doors.
+## Behind the front: side and rear walls, a great tower and roofed ranges
+## (see _keep_enclosure) so it reads as a four-walled castle from afar.
 func _keep(parent: Node3D) -> Dictionary:
 	var k := Node3D.new()
 	k.name = "Keep"
@@ -412,6 +414,7 @@ func _keep(parent: Node3D) -> Dictionary:
 			var slit := G.box(k, Vector3(0.22, 1.2, 0.3), tp + Vector3(0, y0 + wy, 2.95), G.mat(Color(0.03, 0.03, 0.03)), false)
 			slit.rotation.y = 0.0
 		H.banner(k, tp + Vector3(0, y0 + 13.6, 3.05), Vector3(0, 0, 1), 1.5)
+	_keep_enclosure(k, front, width, depth, height, y0, stone, slate)
 	# The arch around the doors, windows above, banners and torches beside.
 	var door_base := Vector3(0, y0, front)
 	A.archway(k, door_base, Vector3(0, 0, 1), DOOR_W + 0.1, DOOR_H + 2.4)
@@ -438,3 +441,93 @@ func _keep(parent: Node3D) -> Dictionary:
 				G.box(pivot, Vector3(leaf_w, 0.1, 0.16), Vector3(-sx * leaf_w * 0.5, y, 0), iron, false)
 		leaves.append(pivot)
 	return {"keep_doors": leaves, "door_point": Vector3(0, y0, front)}
+
+
+## The rest of the keep behind its front: battlements along the side and rear
+## walls, round towers at the back corners, windows in the walls, two roofed
+## ranges inside the walls and a square great tower rising in the middle
+## with a slate roof and a banner, so from the opening orbit the keep reads
+## as a castle enclosed on four sides instead of a single front wall.
+func _keep_enclosure(k: Node3D, front: float, width: float, depth: float, height: float, y0: float, stone: Material, slate: Material) -> void:
+	var back := front - depth
+	var top := y0 + height
+	var hx := width * 0.5
+	# Rear corner towers, as at the front.
+	for sx in [-1.0, 1.0]:
+		var tp := Vector3(sx * (hx + 0.6), 0, back + 1.5)
+		G.cylinder(k, 3.0, 15.0, tp + Vector3(0, y0 + 7.5, 0), stone)
+		G.cylinder(k, 3.3, 0.5, tp + Vector3(0, y0 + 15.0, 0), _stone)
+		G.cylinder(k, 3.5, 5.5, tp + Vector3(0, y0 + 18.0, 0), slate, 0.05)
+		for wy in [6.0, 10.5]:
+			G.box(k, Vector3(0.3, 1.2, 0.22), tp + Vector3(sx * 2.95, y0 + wy, 0), G.mat(Color(0.03, 0.03, 0.03)), false)
+			G.box(k, Vector3(0.22, 1.2, 0.3), tp + Vector3(0, y0 + wy, -2.95), G.mat(Color(0.03, 0.03, 0.03)), false)
+	# Battlements along the sides and the back, facing out.
+	var runs := [
+		# [start, direction along, outward normal, length]
+		[Vector3(-hx, 0, front - 2.0), Vector3(0, 0, -1), Vector3(-1, 0, 0), depth - 4.0],
+		[Vector3(hx, 0, front - 2.0), Vector3(0, 0, -1), Vector3(1, 0, 0), depth - 4.0],
+		[Vector3(-hx + 2.0, 0, back), Vector3(1, 0, 0), Vector3(0, 0, -1), width - 4.0],
+	]
+	for r in runs:
+		var a: Vector3 = r[0]
+		var along: Vector3 = r[1]
+		var out: Vector3 = r[2]
+		var length: float = r[3]
+		var yaw := atan2(out.x, out.z)
+		if M.exists("wall_battlements_4m"):
+			var n := int(round(length / 4.0))
+			var step := length / n
+			for i in n:
+				M.place(k, "wall_battlements_4m", a + along * (step * (i + 0.5)) + out * 0.1 + Vector3(0, top - 2.8, 0), Vector3(0, yaw, 0))
+		else:
+			var n := int(length / 2.0)
+			for i in n:
+				G.box(k, Vector3(0.9, 0.8, 1.6) if absf(out.z) > 0.5 else Vector3(1.6, 0.8, 0.9), a + along * (1.0 + i * 2.0) - out * 0.8 + Vector3(0, top + 0.4, 0), stone, false)
+		# Tall windows lighting the halls behind the wall.
+		var wn := 2 if absf(out.z) > 0.5 else 3
+		for i in wn:
+			A.lancet_window(k, a + along * (length * (i + 1.0) / (wn + 1.0)) + Vector3(0, y0 + 4.6, 0), out, Vector2(1.4, 3.0))
+	# The roof of the wall walk inside the parapets.
+	G.box(k, Vector3(width - 1.0, 0.1, depth - 1.0), Vector3(0, top + 0.05, front - depth * 0.5), _stone, false)
+	# Two ranges along the side walls inside, under steep slate roofs.
+	for sx in [-1.0, 1.0]:
+		var rx: float = sx * (hx - 3.6)
+		var range_len := depth - 4.0
+		var rz := front - 3.0 - range_len * 0.5
+		G.box(k, Vector3(5.0, 1.6, range_len), Vector3(rx, top + 0.8, rz), stone, false)
+		_slate_roof(k, Vector3(5.6, 3.6, range_len + 0.6), Vector3(rx, top + 1.6 + 1.8, rz), 0.0, slate)
+	# A range along the back wall between them.
+	G.box(k, Vector3(width - 10.0, 1.6, 4.6), Vector3(0, top + 0.8, back + 3.0), stone, false)
+	_slate_roof(k, Vector3(4.6 + 0.6, 3.2, width - 9.6), Vector3(0, top + 1.6 + 1.6, back + 3.0), PI * 0.5, slate)
+	# The great tower, square, rising from the middle of the keep.
+	var gt := Vector3(0, 0, front - depth * 0.5 - 1.0)
+	var gw := 8.0
+	var gh := 12.0
+	G.box(k, Vector3(gw, gh, gw), gt + Vector3(0, top + gh * 0.5, 0), stone, false)
+	G.box(k, Vector3(gw + 0.6, 0.4, gw + 0.6), gt + Vector3(0, top + gh + 0.2, 0), _stone, false)
+	for side in 4:
+		var yaw := side * PI * 0.5
+		var n := Vector3(sin(yaw), 0, cos(yaw))
+		var t := Vector3(n.z, 0, -n.x)
+		for i in 4:
+			G.box(k, Vector3(0.9, 0.9, 0.5), gt + n * (gw * 0.5 + 0.05) + t * (-2.85 + i * 1.9) + Vector3(0, top + gh + 0.85, 0), stone, false).rotation.y = yaw
+		for wy in [4.0, 8.0]:
+			A.lancet_window(k, gt + n * (gw * 0.5) + Vector3(0, top + wy, 0), n, Vector2(0.9, 1.9), 0.3)
+	# Steep pyramid roof (four-sided cone turned to the walls).
+	var roof := G.cylinder(k, (gw * 0.5 - 0.3) * sqrt(2.0), 7.0, gt + Vector3(0, top + gh + 3.5 + 0.4, 0), slate, 0.05)
+	(roof.mesh as CylinderMesh).radial_segments = 4
+	roof.rotation.y = PI * 0.25
+	H.banner(k, gt + Vector3(0, top + gh - 0.6, gw * 0.5 + 0.05), Vector3(0, 0, 1), 1.6)
+
+
+## A pitched slate roof: a triangular prism with its ridge along local Z.
+func _slate_roof(parent: Node3D, size: Vector3, center: Vector3, yaw: float, material: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var pm := PrismMesh.new()
+	pm.size = size
+	mi.mesh = pm
+	mi.material_override = material
+	mi.position = center
+	mi.rotation.y = yaw
+	parent.add_child(mi)
+	return mi

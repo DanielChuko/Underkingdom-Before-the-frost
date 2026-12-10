@@ -19,6 +19,9 @@ _Last updated: 2026-12-09 by Claude (developer)._
 - **Characters today:** the king, the guards and the cook are DanielC's own static models (made of separate parts, with face blend shapes) carried on a skeleton built in code (`scripts/characters/humanoid.gd`). Their walking, sitting, turning, gestures and head turns are procedural; their faces talk and blink from the blend-shape clips in the models.
 
 
+## Four-walled keep (2026-12-10)
+The castle keep seen from the opening title now has back corner towers, battlements on all four sides, roofed ranges inside the walls and a tall square great tower in the middle, so it reads as an enclosed castle rather than one wall. Branch `claude/project-thread-2pu25r` (stacked on `claude/project-thread-1typjy`). Awaiting DanielC's look.
+
 ## Courtyard outside the castle (2026-12-09)
 Leaving the castle in Act 1 now opens onto the courtyard from DanielC's updated script: the road and its split, the market (smithy, fletcher, fire in the street), the quartermaster's shop with its cockroach, the envoy's sword to pick up and draw, and the dig site where the Foreman only lets you in with your sword drawn. Walking down into the mine ends the slice. The four new townsfolk are built in code until ChatGPT designs them for Meshy. Branch `claude/project-thread-6fczf0` (stacked on `claude/project-thread-80ff60`). Awaiting DanielC's playtest. On 2026-12-10 ChatGPT's cut shale hillside replaced the box hill at the dig (branch `claude/project-thread-1typjy`, stacked on it).
 

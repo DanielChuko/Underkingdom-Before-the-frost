@@ -33,6 +33,8 @@ The throne is now a Meshy oak throne (reference `assets/models/source/throne_mes
 
 Opening cutscene (2026-12-06): the town inside the gate and a small castle keep are built in code from boxes (timber-framed houses, slate and shingle roofs, round towers with slate cones), seen only from the cutscene camera. Good next pieces for Meshy, if wanted: a timber-framed house or two, a handcart, a well, and townsfolk (a few simple A-pose villagers).
 
+Four-walled keep (2026-12-10): behind the keep's front there are now round back towers, battlements on the sides and back, three slate-roofed ranges inside the walls and a square great tower (about 23 m to its battlements, slate pyramid roof, banner facing the town). All code-built (`_keep_enclosure` in `scripts/world/town_builder.gd`). If you want to redesign the castle's silhouette, sketch it from the title-screen view; a Meshy great tower or gatehouse could replace the boxes later.
+
 ## Courtyard: what needs improving (2026-12-09)
 DanielC added the courtyard to the script and Claude built it as a playable first pass (branch `claude/project-thread-6fczf0`). Everything works in play, but the art is code-built stand-in work. In order of priority:
 
