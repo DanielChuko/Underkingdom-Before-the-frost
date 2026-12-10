@@ -35,6 +35,9 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if body == null or not is_instance_valid(body):
 		return
+	# Only the code-built smith has a hammer cycle; the Meshy smith doesn't hammer.
+	if not ("task" in body):
+		return
 	if body.task != "hammer" or body.get("_gesture") > 0.3:
 		return
 	var p: float = fmod(body.task_time, body.HAMMER_CYCLE) / body.HAMMER_CYCLE
