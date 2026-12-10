@@ -1,6 +1,8 @@
 extends Node3D
 ## Offline preview of the gate and town (prelude) from fixed cameras.
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1280x800 res://tools/preview/town_shots.tscn -- out=/tmp/x
+## Add orbit=34,0,-60 to film the opening title's orbit at those angles
+## (degrees, same circle as main.gd _opening_title) instead of the street shots.
 const GateBuilder := preload("res://scripts/world/gate_builder.gd")
 const Main := preload("res://scripts/main.gd")
 const SHOTS := {
@@ -34,9 +36,17 @@ func _ready() -> void:
 	cam.fov = 65.0
 	add_child(cam)
 	cam.make_current()
-	for name in SHOTS:
-		cam.position = SHOTS[name][0]
-		cam.look_at(SHOTS[name][1], Vector3.UP)
+	var shots := SHOTS
+	if args.has("orbit"):
+		cam.fov = 70.0
+		shots = {}
+		var c := Vector3(0, 0, -27)
+		for d in args["orbit"].split(","):
+			var a := deg_to_rad(float(d))
+			shots["orbit_" + d] = [c + Vector3(sin(a) * 46.0, 15.0, cos(a) * 46.0), c + Vector3(0, 5.0, 0)]
+	for name in shots:
+		cam.position = shots[name][0]
+		cam.look_at(shots[name][1], Vector3.UP)
 		for i in 15:
 			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png(out.path_join(name + ".png"))

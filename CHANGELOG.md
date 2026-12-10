@@ -2,6 +2,12 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-12-10: The keep reads as a four-walled castle (`claude/project-thread-2pu25r`)
+- DanielC: from the opening title the castle looked like one long wall. The keep had a front with two towers and a plain block behind it.
+- **Added behind the front** (`_keep_enclosure` in `scripts/world/town_builder.gd`): round towers with slate cones at the two back corners (arrow slits facing out), battlements along both side walls and the back wall, lancet windows in those walls, a wall walk inside the parapets, two roofed ranges along the side walls and one along the back under steep slate roofs, and a square great tower in the middle rising above the corner towers, with its own battlements, windows, a slate pyramid roof and the kingdom's banner facing the town.
+- Same keep in the Act 1 courtyard; the courtyard gets collision for the two new back towers (`_keep_collision`). The cutscene path, doors and gameplay are unchanged.
+- `tools/preview/town_shots.gd` takes `orbit=20,-60,...` to film the opening title's orbit at given angles. Checked in Godot 4.3 (cloud): before/after from the title view, from the side and from behind; headless courtyard flow test re-run.
+
 ## 2026-12-10: ChatGPT's cut hillside at the dig, Foreman reference (`claude/project-thread-1typjy`)
 - **Hillside at the dig (by ChatGPT, edited in DanielC's game folder)**: the box-and-mound hill around the mine entrance is replaced by a continuous cut face of tilted shale beds (`_cut_hillside` in `scripts/world/courtyard_builder.gd`), with broken shale plates along the beds and loose pieces on the spoil heap, a rock lining either side of the tunnel, a full-height tunnel end wall, and knee braces with pegs on the portal timbers. Reviewed and taken unchanged.
 - **Aligned by Claude**: the spoil-heap mound now sits just under ChatGPT's shale pieces (they were half buried) and uses the hill's rock material. Render checked in Godot (dig, desk, spoil heap, tunnel) and the headless courtyard flow test still walks the player into the dig.

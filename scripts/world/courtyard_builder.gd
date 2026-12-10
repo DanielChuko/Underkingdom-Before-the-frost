@@ -115,6 +115,7 @@ func _keep_collision() -> void:
 	G.solid(_root, Vector3(22.0, 20.0, 16.0), Vector3(0, PLINTH + 10.0, KEEP_Z - 8.0))
 	for sx in [-1.0, 1.0]:
 		G.solid(_root, Vector3(6.0, 20.0, 6.0), Vector3(sx * 10.6, 10.0, KEEP_Z - 1.5))
+		G.solid(_root, Vector3(6.0, 20.0, 6.0), Vector3(sx * 10.6, 10.0, KEEP_Z - 14.5))
 	# The steps: three 0.3 m steps over 1.35 m, as a ramp.
 	var run := 1.35
 	var ang := atan2(PLINTH, run)

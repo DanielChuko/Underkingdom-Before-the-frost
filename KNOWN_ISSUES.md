@@ -19,7 +19,7 @@ Add an entry when a bug or limitation is found; move it to "Fixed" with the date
 ### Opening cutscene
 - **The town is empty and silent.** No townsfolk and no sound yet; the only people are the gate guard and two guards at the keep doors. Houses are built from boxes in code (plaster, timber and roof textures), fine at walking distance, plain up close.
 - **The gate leaves open into the tower walls.** Each leaf swings about 84 degrees and its outer edge sits slightly inside the tower stone; it can't be seen from the camera's path.
-- **The keep outside doesn't match the castle inside.** The cutscene keep is a small stand-in; the castle interior is a separate level loaded behind the fade. Through its doors you see a flat picture of the corridor; re-render it with `tools/preview/castle_view.tscn` if the corridor changes.
+- **The keep outside doesn't match the castle inside.** The cutscene keep is a small stand-in (since 2026-12-10 it has four walls, back towers and a great tower, but it is still boxes and cylinders, and nothing inside it is walkable); the castle interior is a separate level loaded behind the fade. Through its doors you see a flat picture of the corridor; re-render it with `tools/preview/castle_view.tscn` if the corridor changes.
 - **The map's hands are simple shapes** (gloved thumbs over the sheet, palms behind it). Fine for a few seconds on screen; real first-person hands would need a model.
 
 ### Characters
