@@ -18,6 +18,7 @@ const PropScript := preload("res://scripts/world/prop.gd")
 const DigEntrance := preload("res://scripts/world/dig_entrance.gd")
 const Cockroach := preload("res://scripts/world/cockroach.gd")
 const SmithySparks := preload("res://scripts/world/smithy_sparks.gd")
+const PM := preload("res://scripts/world/models.gd")
 
 ## The crossing street runs along X between these two lines.
 const CROSS_N := -28.2
@@ -26,6 +27,12 @@ const CROSS_Z := -24.0
 ## Ends of the crossing street: the market's dead end, the dig yard's hill.
 const WEST_END := -36.0
 const HILL_X := 42.0
+## The four townsfolk: "meshy" = the Meshy models made from ChatGPT's
+## references (2026-12-10), "code" = the generated bodies built in code.
+const TOWNSFOLK := "meshy"
+## The smithy, fletcher's lean-to, shop front and mine portal: "meshy" = the
+## Meshy models made from ChatGPT's references, "code" = the code-built ones.
+const WORKSHOPS := "meshy"
 ## The smithy and fletcher recesses (x ranges) and the quartermaster's shop.
 const SMITHY := Vector2(-17.0, -9.0)
 const FLETCHER := Vector2(-27.0, -21.0)
@@ -205,11 +212,19 @@ func _street_walls() -> void:
 		G.solid(_root, size, mid)
 
 
+## The look id of a townsperson for the TOWNSFOLK switch.
+func _look(who: String) -> String:
+	return who + "_meshy" if TOWNSFOLK == "meshy" else who
+
+
 # --- Market district ----------------------------------------------------------------
 
 ## The smithy: a canopy on posts over the forge, the anvil and a rack of
 ## swords and shields, with the smith hammering at the anvil.
 func _smithy(npcs: Dictionary) -> void:
+	if WORKSHOPS == "meshy" and PM.exists("smithy_meshy"):
+		_smithy_meshy(npcs)
+		return
 	var x0 := SMITHY.x
 	var x1 := SMITHY.y
 	var back := -34.0
@@ -276,7 +291,33 @@ func _smithy(npcs: Dictionary) -> void:
 	G.solid(_root, Vector3(2.0, 2.0, 1.6), forge + Vector3(0, 1.0, 0))
 
 	# The smith, at the anvil, facing the street.
-	var smith = G.npc(_root, SilentNpc, "Smith", anvil + Vector3(-0.05, 0, -0.62), PI, "smith")
+	var smith = G.npc(_root, SilentNpc, "Smith", anvil + Vector3(-0.05, 0, -0.62), PI, _look("smith"))
+	sparks.body = smith.body
+	npcs["smith"] = smith
+
+
+## The Meshy smithy (ChatGPT's reference, 2026-12-10): one model with the
+## forge, chimney, anvil, tub, racks and tools, 8 x 5.4 m in the recess. The
+## game adds the fire, its light, the sparks, collision and the smith.
+## Positions below are measured on the model (scale 4.2 from Meshy units).
+func _smithy_meshy(npcs: Dictionary) -> void:
+	var c := Vector3((SMITHY.x + SMITHY.y) * 0.5, 0, -31.25)
+	PM.place(_root, "smithy_meshy", c)
+	var forge := c + Vector3(-2.5, 0, -0.85)
+	G.flame(_root, forge + Vector3(0, 0.78, 0.1), 1.3)
+	G.light(_root, forge + Vector3(0, 1.3, 0.9), Color(1.0, 0.5, 0.2), 2.4, 6.0, true, 0.25)
+	var anvil := c + Vector3(0.71, 0, 1.68)
+	G.solid(_root, Vector3(0.7, 0.8, 0.6), anvil + Vector3(0, 0.4, 0))
+	var sparks := CPUParticles3D.new()
+	sparks.set_script(SmithySparks)
+	sparks.position = anvil + Vector3(0, 0.82, 0)
+	_root.add_child(sparks)
+	G.solid(_root, Vector3(1.7, 1.6, 1.8), forge + Vector3(0, 0.8, -0.2))
+	G.solid(_root, Vector3(1.2, 0.9, 1.2), c + Vector3(2.4, 0.45, 0.84))
+	G.solid(_root, Vector3(8.0, 3.0, 0.5), c + Vector3(0, 1.5, -2.45))
+	for sx in [-1.0, 1.0]:
+		G.solid(_root, Vector3(0.4, 3.0, 5.4), c + Vector3(sx * 3.8, 1.5, 0))
+	var smith = G.npc(_root, SilentNpc, "Smith", anvil + Vector3(-0.05, 0, -0.62), PI, _look("smith"))
 	sparks.body = smith.body
 	npcs["smith"] = smith
 
@@ -284,6 +325,9 @@ func _smithy(npcs: Dictionary) -> void:
 ## The fletcher's workshop: sitting on a stool sharpening an arrow, a table
 ## of arrows beside him and a rack of bows behind.
 func _fletcher(npcs: Dictionary) -> void:
+	if WORKSHOPS == "meshy" and PM.exists("fletcher_workshop_meshy"):
+		_fletcher_meshy(npcs)
+		return
 	var x0 := FLETCHER.x
 	var x1 := FLETCHER.y
 	var back := -15.0
@@ -298,7 +342,7 @@ func _fletcher(npcs: Dictionary) -> void:
 	# Stool and the fletcher, facing the street.
 	var seat := Vector3(x0 + 2.4, 0, back - 2.3)
 	F.stool(_root, seat, 0.45)
-	var fletcher = G.npc(_root, SilentNpc, "Fletcher", seat + Vector3(0, -0.15, 0.05), 0.0, "fletcher")
+	var fletcher = G.npc(_root, SilentNpc, "Fletcher", seat + Vector3(0, -0.15, 0.05), 0.0, _look("fletcher"))
 	fletcher.seated = true
 	npcs["fletcher"] = fletcher
 
@@ -332,6 +376,22 @@ func _fletcher(npcs: Dictionary) -> void:
 		_bow(rack + Vector3(-1.4 + i * 0.7, 1.2, -0.05))
 	G.solid(_root, Vector3(0.6, 1.0, 1.6), table + Vector3(0, 0.5, 0))
 	G.solid(_root, Vector3(0.6, 1.2, 0.6), seat + Vector3(0, 0.6, 0))
+
+
+## The Meshy fletcher's lean-to (ChatGPT's reference): shell, bench, stool,
+## bow rack and shelves in one model, 6 x 3.3 m against the back of the
+## recess, open to the street (-Z). The fletcher sits on its stool.
+func _fletcher_meshy(npcs: Dictionary) -> void:
+	var c := Vector3((FLETCHER.x + FLETCHER.y) * 0.5, 0, -17.2)
+	PM.place(_root, "fletcher_workshop_meshy", c, Vector3(0, PI, 0))
+	var seat := c + Vector3(0.73, 0, -1.07)
+	var fletcher = G.npc(_root, SilentNpc, "Fletcher", seat + Vector3(0, -0.22, -0.1), 0.0, _look("fletcher"))
+	fletcher.seated = true
+	npcs["fletcher"] = fletcher
+	G.solid(_root, Vector3(6.0, 3.0, 0.5), c + Vector3(0, 1.5, 1.5))
+	G.solid(_root, Vector3(2.1, 1.0, 0.8), c + Vector3(1.49, 0.5, -0.44))
+	G.solid(_root, Vector3(0.9, 2.0, 0.5), c + Vector3(-1.42, 1.0, 0.32))
+	G.solid(_root, Vector3(0.5, 1.0, 0.5), seat + Vector3(0, 0.5, 0))
 
 
 ## A longbow hanging on a peg: a curved stave and its string.
@@ -387,11 +447,43 @@ func _shop(npcs: Dictionary) -> void:
 	var depth := 5.0
 	var back := front + depth
 	var height := 3.6
-	var plaster: Material = _plaster[1]
 	var cx := (x0 + x1) * 0.5
 	# Walls: back, sides, and the front around the window opening.
 	var win := Vector2(3.2, 1.25)
 	var sill := 0.95
+	var meshy := WORKSHOPS == "meshy" and PM.exists("quartermaster_shop_meshy")
+	if meshy:
+		_shop_meshy(cx, front)
+	else:
+		_shop_code(x0, x1, cx, front, depth, back, height, win, sill)
+	# On the counter: baskets of fruit and vegetables, mugs.
+	var y := sill + (0.015 if meshy else 0.07)
+	_counter_goods(cx, front, y)
+	G.solid(_root, Vector3(x1 - x0 + 0.3, height, depth + 0.3), Vector3(cx, height * 0.5, front + depth * 0.5))
+
+	# The quartermaster rests on his elbows at the window.
+	var qm = G.npc(_root, SilentNpc, "Quartermaster", Vector3(cx, 0, front + (0.55 if meshy else 0.42)), 0.0, _look("quartermaster"))
+	npcs["quartermaster"] = qm
+	# Now and then a cockroach runs along the counter.
+	var bug := Node3D.new()
+	bug.set_script(Cockroach)
+	bug.path_from = Vector3(cx - win.x * 0.5 + 0.05, y + 0.002, front - 0.28)
+	bug.path_to = Vector3(cx + win.x * 0.5 - 0.05, y + 0.002, front - 0.3)
+	_root.add_child(bug)
+
+
+## The Meshy shop front (ChatGPT's reference): timber frame, service window,
+## 0.95 m counter, propped shutter, shelves and the grain-sheaf sign in one
+## model, 6.8 x 3.9 m, facing the street (-Z). Counter top at 0.965 m.
+func _shop_meshy(cx: float, front: float) -> void:
+	PM.place(_root, "quartermaster_shop_meshy", Vector3(cx, 0, front + 1.0), Vector3(0, PI, 0))
+	G.light(_root, Vector3(cx, 2.4, front + 1.6), Color(1.0, 0.78, 0.55), 1.2, 5.0, false)
+
+
+## The code-built shop: walls, timber frame, counter, shutter, roof, sign and
+## the provisions inside.
+func _shop_code(x0: float, x1: float, cx: float, front: float, depth: float, back: float, height: float, win: Vector2, sill: float) -> void:
+	var plaster: Material = _plaster[1]
 	G.box(_root, Vector3(x1 - x0, height, 0.25), Vector3(cx, height * 0.5, back), plaster, false)
 	for x in [x0, x1]:
 		G.box(_root, Vector3(0.25, height, depth), Vector3(x, height * 0.5, front + depth * 0.5), plaster, false)
@@ -434,8 +526,13 @@ func _shop(npcs: Dictionary) -> void:
 	for s in [Vector3(x0 + 0.7, 0, back - 0.9), Vector3(x0 + 1.3, 0, back - 0.7), Vector3(x1 - 0.7, 0, front + 1.5), Vector3(x1 - 1.2, 0, front + 1.3)]:
 		D.sack(_root, s, Color(0.72, 0.63, 0.46))
 	D.crate(_root, Vector3(x1 - 0.7, 0, front + 2.5), 0.7, 0.2)
-	# On the counter: baskets of fruit and vegetables, mugs.
-	var y := sill + 0.07
+	# Mugs hanging inside.
+	for i in 4:
+		P.item(_root, "tankard_wood", Vector3(cx - 0.6 + i * 0.4, 1.55, back - 0.4), 0.3 * i)
+
+
+## Baskets of fruit and vegetables and mugs on the counter top at height y.
+func _counter_goods(cx: float, front: float, y: float) -> void:
 	var basket_r := 0.17
 	var b1 := Vector3(cx - 1.15, y, front - 0.05)
 	var lip := P.basket(_root, b1, basket_r, 0.12)
@@ -453,20 +550,6 @@ func _shop(npcs: Dictionary) -> void:
 	P.item(_root, "tankard_wood", Vector3(cx + 0.25, y, front - 0.18), 0.6)
 	P.item(_root, "tankard_wood", Vector3(cx + 0.05, y, front - 0.05), 2.0)
 	P.item(_root, "cup_clay", Vector3(cx - 0.05, y, front - 0.22))
-	# Mugs hanging inside.
-	for i in 4:
-		P.item(_root, "tankard_wood", Vector3(cx - 0.6 + i * 0.4, 1.55, back - 0.4), 0.3 * i)
-	G.solid(_root, Vector3(x1 - x0 + 0.3, height, depth + 0.3), Vector3(cx, height * 0.5, front + depth * 0.5))
-
-	# The quartermaster rests on his elbows at the window.
-	var qm = G.npc(_root, SilentNpc, "Quartermaster", Vector3(cx, 0, front + 0.42), 0.0, "quartermaster")
-	npcs["quartermaster"] = qm
-	# Now and then a cockroach runs along the counter.
-	var bug := Node3D.new()
-	bug.set_script(Cockroach)
-	bug.path_from = Vector3(cx - win.x * 0.5 + 0.05, sill + 0.072, front - 0.28)
-	bug.path_to = Vector3(cx + win.x * 0.5 - 0.05, sill + 0.072, front - 0.3)
-	_root.add_child(bug)
 
 
 ## Open shelves against the shop's back wall (fronts face -Z): sacks of
@@ -673,18 +756,11 @@ func _dig_site(npcs: Dictionary) -> Node3D:
 		for sz in [-1.0, 1.0]:
 			G.box(_root, Vector3(0.22, ceiling - floor_y, 0.22), Vector3(x, (ceiling + floor_y) * 0.5, mouth_z + sz * (half - 0.15)), oak, false)
 		G.box(_root, Vector3(0.24, 0.24, half * 2.0), Vector3(x, ceiling - 0.12, mouth_z), oak, false)
-	# Heavier frame at the mouth.
-	for sz in [-1.0, 1.0]:
-		G.box(_root, Vector3(0.32, 3.3, 0.32), Vector3(HILL_X - 0.1, 1.65, mouth_z + sz * (half + 0.05)), oak, false)
-	G.box(_root, Vector3(0.36, 0.36, half * 2.0 + 0.9), Vector3(HILL_X - 0.1, 3.3, mouth_z), oak, false)
-	# Short knee braces and pegged joints catch the light at the threshold.
-	var crossgrain := S.get_material("oak", Color(0.59, 0.47, 0.32), 1.0, false)
-	for side in [-1.0, 1.0]:
-		var brace := G.box(_root, Vector3(0.24, 0.20, 0.89), Vector3(HILL_X - 0.13, 2.92, mouth_z + side * 1.18), crossgrain, false)
-		brace.rotation.x = side * PI * 0.25
-		for y in [2.64, 3.30]:
-			var peg := G.cylinder(_root, 0.05, 0.08, Vector3(HILL_X - 0.28, y, mouth_z + side * 1.50), crossgrain)
-			peg.rotation.z = PI * 0.5
+	# Heavier frame at the mouth: the Meshy portal, or the code-built one.
+	if WORKSHOPS == "meshy" and PM.exists("mine_portal_meshy"):
+		_portal_meshy(mouth_z, half)
+	else:
+		_portal_code(mouth_z, half, oak)
 	# The torch inside, and a lantern glow further down.
 	G.torch(_root, Vector3(HILL_X + 2.6, 1.2, mouth_z - half + 0.02), Vector3(0, 0, 1), 2.4, 8.0, true)
 	G.light(_root, Vector3(tunnel_end - 1.5, -drop + 1.8, mouth_z), Color(1.0, 0.6, 0.3), 1.2, 5.0, false, 0.2)
@@ -710,7 +786,7 @@ func _dig_site(npcs: Dictionary) -> Node3D:
 	_open_book(top + Vector3(0.05, 0, 0.1))
 	P.inkwell_and_quill(_root, top + Vector3(-0.05, 0, -0.45))
 	P.candle_holder(_root, top + Vector3(0.2, 0, 0.55))
-	var foreman = G.npc(_root, SilentNpc, "Foreman", chair + Vector3(-0.05, -0.14, 0), PI * 0.5, "foreman")
+	var foreman = G.npc(_root, SilentNpc, "Foreman", chair + Vector3(-0.05, -0.14, 0), PI * 0.5, _look("foreman"))
 	foreman.seated = true
 	foreman.speaker_name = "Foreman"
 	foreman.dialogue_id = "foreman"
@@ -722,6 +798,30 @@ func _dig_site(npcs: Dictionary) -> Node3D:
 	gate.half_width = half
 	_root.add_child(gate)
 	return gate
+
+
+## The Meshy timber portal (ChatGPT's reference): two hewn posts, a lintel,
+## knee braces and a lantern hook, opening 2.76 m wide and 3.4 m high,
+## standing in front of the cut face with the hook toward the yard.
+func _portal_meshy(mouth_z: float, half: float) -> void:
+	PM.place(_root, "mine_portal_meshy", Vector3(HILL_X - 0.1, 0, mouth_z), Vector3(0, -PI * 0.5, 0))
+	for sz in [-1.0, 1.0]:
+		G.solid(_root, Vector3(0.7, 3.4, 0.6), Vector3(HILL_X - 0.1, 1.7, mouth_z + sz * (half + 0.15)))
+
+
+## The code-built mine-mouth frame: posts, lintel, knee braces and pegs.
+func _portal_code(mouth_z: float, half: float, oak: Material) -> void:
+	for sz in [-1.0, 1.0]:
+		G.box(_root, Vector3(0.32, 3.3, 0.32), Vector3(HILL_X - 0.1, 1.65, mouth_z + sz * (half + 0.05)), oak, false)
+	G.box(_root, Vector3(0.36, 0.36, half * 2.0 + 0.9), Vector3(HILL_X - 0.1, 3.3, mouth_z), oak, false)
+	# Short knee braces and pegged joints catch the light at the threshold.
+	var crossgrain := S.get_material("oak", Color(0.59, 0.47, 0.32), 1.0, false)
+	for side in [-1.0, 1.0]:
+		var brace := G.box(_root, Vector3(0.24, 0.20, 0.89), Vector3(HILL_X - 0.13, 2.92, mouth_z + side * 1.18), crossgrain, false)
+		brace.rotation.x = side * PI * 0.25
+		for y in [2.64, 3.30]:
+			var peg := G.cylinder(_root, 0.05, 0.08, Vector3(HILL_X - 0.28, y, mouth_z + side * 1.50), crossgrain)
+			peg.rotation.z = PI * 0.5
 
 
 ## A big ledger lying open: two page blocks tilted up from the spine.

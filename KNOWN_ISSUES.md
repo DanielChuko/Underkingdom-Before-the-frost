@@ -46,6 +46,7 @@ Add an entry when a bug or limitation is found; move it to "Fixed" with the date
 - **The new floor texture repeats visibly from high up** (one picture every 3-3.6 m). At eye level under torchlight it should be fine; if not, a second floor picture can be mixed in.
 - **Meshy texture memory:** each architecture piece carries three 2048 textures (about 12 MB of files each). Fine for four pieces; if many more are added, shrink them to 1024.
 - `wall_arch_4m.glb` is not used yet (meant for future outdoor walls).
+- **Courtyard Meshy models (2026-12-10) are checked in cloud renders only.** No work loops: the smith stands at the anvil without hammering (no sparks), the fletcher sits without whittling, the quartermaster stands behind the counter instead of leaning on it. Collision boxes for the Meshy smithy, lean-to and shop are hand-placed from the models; walk round them in the editor. The Meshy portal's timber reads paler than the shale in daylight.
 
 ## Fixed
 - 2026-11-28: Meshy access: threads now run in a cloud environment that allows `meshy.ai`, `api.meshy.ai`, `assets.meshy.ai`.

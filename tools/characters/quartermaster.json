@@ -1,0 +1,71 @@
+{
+  "_note": "Build: python3 tools/build_skinned_character.py tools/characters/quartermaster.json. Meshy quartermaster from ChatGPT's reference (assets/models/source/courtyard_meshy/quartermaster.png). Sources in git-ignored Models/characters/quartermaster_meshy/ (project files meshy/quartermaster/).",
+  "source_dir": "Models/characters/quartermaster_meshy/",
+  "rig": "rigged.glb",
+  "output": "assets/models/meshy/quartermaster/quartermaster.glb",
+  "clips": {
+    "idle": "quartermaster_idle.glb",
+    "walk": "walking.glb",
+    "run": "running.glb"
+  },
+  "face": {
+    "shapes": [
+      "jawOpen",
+      "mouthWide",
+      "eyeBlink"
+    ],
+    "mouth": [
+      -0.0035,
+      1.54,
+      0.085
+    ],
+    "mouth_half_width": 0.03,
+    "jaw_hinge": [
+      1.56,
+      -0.02
+    ],
+    "jaw_half_width": 0.07,
+    "jaw_degrees": 6.5,
+    "chin_y": 1.49,
+    "eyes": [
+      [
+        -0.036,
+        1.601,
+        0.056
+      ],
+      [
+        0.028,
+        1.601,
+        0.056
+      ]
+    ],
+    "eye_half_height": 0.007,
+    "eye_half_width": 0.013,
+    "eye_depth": 0.03,
+    "jaw_fix": true,
+    "lids": true,
+    "mouth_overlay": true
+  },
+  "hands": {
+    "hinges": [
+      0.5,
+      0.68,
+      0.84
+    ],
+    "degrees": [
+      70,
+      80,
+      45
+    ]
+  },
+  "hold_still": {
+    "idle": {
+      "length": 4.0,
+      "breathe": {
+        "Spine01": 1.2,
+        "Spine02": 0.8
+      },
+      "time": 0.0
+    }
+  }
+}

@@ -21,6 +21,11 @@ const SHOTS := {
 	"dig_wide": [Vector3(26.0, 3.5, -12.0), Vector3(42.0, 2.0, -24.0)],
 	"hill_north": [Vector3(30.0, 2.0, -40.0), Vector3(42.0, 2.0, -26.0)],
 	"spoil": [Vector3(36.0, 1.7, -20.0), Vector3(40.0, 0.5, -17.0)],
+	"foreman_face": [Vector3(38.9, 1.25, -27.2), Vector3(40.5, 1.05, -27.4)],
+	"foreman_side": [Vector3(40.2, 1.3, -29.6), Vector3(40.3, 0.9, -27.4)],
+	"portal": [Vector3(36.0, 1.7, -24.0), Vector3(42.0, 2.0, -24.0)],
+	"fletcher_close": [Vector3(-23.6, 1.4, -21.0), Vector3(-23.3, 0.8, -18.3)],
+	"fletcher_side": [Vector3(-21.6, 1.1, -18.4), Vector3(-23.3, 0.7, -18.3)],
 	"mine_inside": [Vector3(41.0, 1.65, -24.0), Vector3(50.0, -1.0, -24.0)],
 }
 func _ready() -> void:
