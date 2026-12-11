@@ -317,5 +317,43 @@
     "gesture_arm": "right",
     "face": "scarred",
     "speech_style": "Talk_Normal"
+  },
+  "foreman_meshy": {
+    "_comment": "Meshy dig Foreman from ChatGPT's A-pose reference (assets/models/source/foreman_meshy/). Built by tools/build_skinned_character.py tools/characters/foreman.json. Seated at his ledger table (sit_idle / sit_talk).",
+    "skinned": "res://assets/models/meshy/foreman/foreman.glb",
+    "walk_speed": 1.2,
+    "sit_offset": [
+      0.0,
+      0.09,
+      0.0
+    ],
+    "speech_style": "Talk_Normal",
+    "talk_clips": [
+      "talk_1"
+    ],
+    "closed_hands": []
+  },
+  "smith_meshy": {
+    "_comment": "Meshy smith from ChatGPT's reference (assets/models/source/courtyard_meshy/smith.png). Stands at the anvil; Meshy has no anvil-hammering clip (its Heavy Hammer Swing, 'work' in the model, is a full-body sledge swing), so he stands and breathes.",
+    "skinned": "res://assets/models/meshy/smith/smith.glb",
+    "walk_speed": 1.2,
+    "speech_style": "Talk_Normal"
+  },
+  "fletcher_meshy": {
+    "_comment": "Meshy fletcher from ChatGPT's reference (assets/models/source/courtyard_meshy/fletcher.png). Seated on his stool (sit_idle); no whittling clip exists in Meshy.",
+    "skinned": "res://assets/models/meshy/fletcher/fletcher.glb",
+    "walk_speed": 1.2,
+    "sit_offset": [
+      0.0,
+      0.09,
+      0.0
+    ],
+    "speech_style": "Talk_Normal"
+  },
+  "quartermaster_meshy": {
+    "_comment": "Meshy quartermaster from ChatGPT's reference (assets/models/source/courtyard_meshy/quartermaster.png). Stands behind his counter; no leaning clip exists in Meshy.",
+    "skinned": "res://assets/models/meshy/quartermaster/quartermaster.glb",
+    "walk_speed": 1.2,
+    "speech_style": "Talk_Normal"
   }
 }

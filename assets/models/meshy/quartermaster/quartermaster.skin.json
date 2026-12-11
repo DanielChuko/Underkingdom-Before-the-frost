@@ -1,0 +1,14 @@
+{
+ "clips": [
+  "idle",
+  "walk",
+  "run"
+ ],
+ "face_shapes": [
+  "jawOpen",
+  "mouthWide",
+  "eyeBlink"
+ ],
+ "height": 1.72,
+ "facing": "+Z"
+}
