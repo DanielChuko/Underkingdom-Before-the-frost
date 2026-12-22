@@ -2,6 +2,18 @@
 
 Newest first. One entry per pull request or significant change.
 
+## 2026-12-22: The smith, fletcher and quartermaster at work (`claude/project-thread-ybpzbv`)
+- DanielC asked to improve the three. They stood or sat idle: Meshy has no clip for their work. No Meshy credits spent; the models are unchanged.
+- **Work posed in code** (new `scripts/characters/work_motion.gd`, on for looks with a `task` in `data/characters.json`): the back bends and the arms and legs are solved to reach real points, on top of the Meshy clips.
+  - **Smith** (`hammer`): five blows on a glowing bar he holds in tongs, then a pause to turn it. Sparks fly from the bar on every blow (`work_struck` signal, `smithy_sparks.gd`).
+  - **Fletcher** (`whittle`): knife strokes along an arrow, then he lifts it and looks down the shaft. He now sits on top of the stool with his boots on the ground (he was sunk 16 cm into it, with the seat through his lap). The round gap in the workshop model's floor under the stool is covered.
+  - **Quartermaster** (`lean`): leans on the counter on his arms and now and then wipes it with a rag. The counter goods moved aside to make room; he stands on the shop's floor instead of 6 cm in it.
+- Their eyes stay on the work; the smith and fletcher look up when you come near, then only now and then.
+- **Fixed for every Meshy character**: looking up and down was reversed (`HeadLook` in `skinned_character.gd`), so a face tipped up when it should look down at something and the other way round.
+- Sparks are smaller (they were 2 cm squares up close).
+- New `tools/preview/courtyard_work.tscn`: stills or film frames of the three at work, building only their workplaces (seconds instead of minutes); `print=1` lists joint positions headless.
+- Checked in Godot 4.3 (cloud): stills from the front, side and close up, a film of each, the whole courtyard, and the headless courtyard flow test.
+
 ## 2026-12-10: The keep reads as a four-walled castle (`claude/project-thread-2pu25r`)
 - DanielC: from the opening title the castle looked like one long wall. The keep had a front with two towers and a plain block behind it.
 - **Added behind the front** (`_keep_enclosure` in `scripts/world/town_builder.gd`): round towers with slate cones at the two back corners (arrow slits facing out), battlements along both side walls and the back wall, lancet windows in those walls, a wall walk inside the parapets, two roofed ranges along the side walls and one along the back under steep slate roofs, and a square great tower in the middle rising above the corner towers, with its own battlements, windows, a slate pyramid roof and the kingdom's banner facing the town.

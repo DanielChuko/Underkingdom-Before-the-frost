@@ -43,7 +43,8 @@ Prioritised. Owner in brackets. Tick a task off (and note the PR) when it's done
 - [DanielC] Playtest from leaving the castle: walk both streets, take the sword, Q to sheathe and draw, talk to the Foreman with and without it, walk down into the mine. Confirm "friend" in the Foreman's line.
 - [DanielC] Record the Foreman's and Casimir's courtyard lines if they should be voiced (voice keys get added in your game folder as before).
 - [DanielC] Playtest the Meshy Foreman, smith, fletcher and quartermaster and the Meshy smithy, lean-to, shop and mine portal (switches `TOWNSFOLK` and `WORKSHOPS` in `courtyard_builder.gd`; set either to "code" to compare). Say "switch" or what to fix.
-- [ChatGPT] Work loops Meshy can't make: the smith hammering at an anvil, the fletcher whittling, the quartermaster leaning on the counter.
+- ~~[ChatGPT] Work loops Meshy can't make: the smith hammering at an anvil, the fletcher whittling, the quartermaster leaning on the counter.~~ Done in code by Claude (branch `claude/project-thread-ybpzbv`).
+- [DanielC] Playtest the three at work: watch a full round of each (about 10 s), walk up close, and say if the pace, tools or posture should change.
 - [ChatGPT] Design the smith, fletcher and quartermaster (A-pose references for Meshy; Foreman and hillside done 2026-12-10), and the mine portal; see CHATGPT_HANDOFF.md, "Courtyard: what needs improving".
 - [Claude, after DanielC approves the credits] Meshy models for those four (about 25-30 credits each at the guard/cook rates), work clips (hammering, sitting and whittling, leaning, sitting).
 - [Later] Townsfolk, sound (hammer, fire, crowd), the goblin encampment inside the dig.

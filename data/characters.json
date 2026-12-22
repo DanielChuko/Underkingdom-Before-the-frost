@@ -334,13 +334,15 @@
     "closed_hands": []
   },
   "smith_meshy": {
-    "_comment": "Meshy smith from ChatGPT's reference (assets/models/source/courtyard_meshy/smith.png). Stands at the anvil; Meshy has no anvil-hammering clip (its Heavy Hammer Swing, 'work' in the model, is a full-body sledge swing), so he stands and breathes.",
+    "_comment": "Meshy smith from ChatGPT's reference (assets/models/source/courtyard_meshy/smith.png). Hammers at the anvil: Meshy has no clip for it (its Heavy Hammer Swing, 'work' in the model, is a full-body sledge swing), so task hammer poses him in code (scripts/characters/work_motion.gd).",
+    "task": "hammer",
     "skinned": "res://assets/models/meshy/smith/smith.glb",
     "walk_speed": 1.2,
     "speech_style": "Talk_Normal"
   },
   "fletcher_meshy": {
-    "_comment": "Meshy fletcher from ChatGPT's reference (assets/models/source/courtyard_meshy/fletcher.png). Seated on his stool (sit_idle); no whittling clip exists in Meshy.",
+    "_comment": "Meshy fletcher from ChatGPT's reference (assets/models/source/courtyard_meshy/fletcher.png). Seated on his stool (sit_idle), sharpening an arrow: task whittle, posed in code (work_motion.gd).",
+    "task": "whittle",
     "skinned": "res://assets/models/meshy/fletcher/fletcher.glb",
     "walk_speed": 1.2,
     "sit_offset": [
@@ -351,7 +353,8 @@
     "speech_style": "Talk_Normal"
   },
   "quartermaster_meshy": {
-    "_comment": "Meshy quartermaster from ChatGPT's reference (assets/models/source/courtyard_meshy/quartermaster.png). Stands behind his counter; no leaning clip exists in Meshy.",
+    "_comment": "Meshy quartermaster from ChatGPT's reference (assets/models/source/courtyard_meshy/quartermaster.png). Leans on his counter: task lean, posed in code (work_motion.gd).",
+    "task": "lean",
     "skinned": "res://assets/models/meshy/quartermaster/quartermaster.glb",
     "walk_speed": 1.2,
     "speech_style": "Talk_Normal"

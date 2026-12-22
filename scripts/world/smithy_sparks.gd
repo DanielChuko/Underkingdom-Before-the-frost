@@ -1,8 +1,13 @@
 extends CPUParticles3D
 ## Sparks off the anvil each time the smith's hammer lands (follows the
-## "hammer" work loop in humanoid.gd: the blow lands at 0.7 of the cycle).
+## "hammer" work loop in humanoid.gd: the blow lands at 0.7 of the cycle; the
+## Meshy smith says so himself with work_struck).
 
-var body
+var body:
+	set(value):
+		body = value
+		if body != null and body.has_signal("work_struck"):
+			body.work_struck.connect(restart)
 var _last := 0.0
 
 
@@ -13,7 +18,7 @@ func _ready() -> void:
 	amount = 26
 	lifetime = 0.6
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.018, 0.018)
+	quad.size = Vector2(0.007, 0.007)
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
@@ -35,7 +40,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if body == null or not is_instance_valid(body):
 		return
-	# Only the code-built smith has a hammer cycle; the Meshy smith doesn't hammer.
+	# Only the code-built smith is followed by his clock.
 	if not ("task" in body):
 		return
 	if body.task != "hammer" or body.get("_gesture") > 0.3:
