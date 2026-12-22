@@ -37,6 +37,9 @@ extends Node3D
 ##                                      that closes the hand while it shows
 ##   "work_clip": "work"                optional: played when he has stood still
 ##                                      a moment outside dialogue (the cook)
+##   "task": "hammer"                   optional: work done with his hands, posed
+##                                      in code (work_motion.gd): "hammer",
+##                                      "whittle" (seated) or "lean"
 ##   "shield": "shield_sun_bend"        optional: gripped in the left hand
 ##   "closed_hands": ["handClose_R"]    optional: hands curled into a fist to
 ##                                      hold something (a shield closes the
@@ -52,12 +55,16 @@ extends Node3D
 
 const HumanoidScript := preload("res://scripts/characters/humanoid.gd")
 const H := preload("res://scripts/world/heraldry.gd")
+const WorkMotion := preload("res://scripts/characters/work_motion.gd")
 const SEAT_HEIGHT := 0.6  # top of the throne's cushion, as in humanoid.gd
 const BLEND := 0.35
 ## Cross-fade times between body clips (seconds); others use BLEND.
 const BLENDS := {"walk": 0.3, "idle": 0.5, "talk": 0.45}
 ## Turning faster than this (radians a second) without walking makes him step round.
 const STEP_TURN_RATE := 0.9
+
+## A hammer blow has landed (the smith's "task"; the anvil's sparks listen).
+signal work_struck
 
 ## "stand" or "sit"
 var pose := "stand"
@@ -74,6 +81,11 @@ var _skeleton: Skeleton3D
 var _face_mi: MeshInstance3D
 var _head_look: HeadLook
 var _life: Life
+## Work done with the hands (looks with a "task"): his back and legs.
+var _work: WorkMotion
+## At work, how long he keeps looking up at someone, and until he does again.
+var _look_up := 0.0
+var _look_up_timer := 0.0
 ## Gaze: where he looks (radians, + yaw = to his left, + pitch = up).
 var _gaze := Vector2.ZERO
 var _gaze_vel := Vector2.ZERO
@@ -164,9 +176,24 @@ func build(look_id: String) -> void:
 		_life.name = "Life"
 		_life.setup(_rng, self)
 		_skeleton.add_child(_life)
+		# Work bends the back before the head turns, and puts the hands on
+		# the work after it.
+		var task := str(look.get("task", ""))
+		if WorkMotion.POINTS.has(task):
+			_work = WorkMotion.new()
+			_work.name = "WorkBody"
+			_work.setup(self, look, WorkMotion.Stage.BODY)
+			_work.time = _rng.randf() * 20.0
+			_skeleton.add_child(_work)
 		_head_look = HeadLook.new()
 		_head_look.name = "HeadLook"
 		_skeleton.add_child(_head_look)
+		if _work != null:
+			var hands := WorkMotion.new()
+			hands.name = "WorkHands"
+			hands.setup(self, look, WorkMotion.Stage.HANDS, _work)
+			hands.struck.connect(func() -> void: work_struck.emit())
+			_skeleton.add_child(hands)
 		_build_equipment()
 		# Sword and shield follow the bones after Life and the head have moved them.
 		if _skeleton.has_signal("skeleton_updated"):
@@ -201,6 +228,7 @@ func _process(delta: float) -> void:
 	_talk = maxf(_talk - delta, 0.0)
 	_track_turning(delta)
 	_update_body(delta, false)
+	_update_work(delta)
 	_update_head(delta)
 	_update_life(delta)
 	if _skeleton == null or not _skeleton.has_signal("skeleton_updated"):
@@ -281,6 +309,16 @@ func _track_turning(delta: float) -> void:
 		_stepping = maxf(_stepping - delta, 0.0)
 
 
+## Works whenever he isn't walking, turning or talking.
+func _update_work(delta: float, instant := false) -> void:
+	if _work == null:
+		return
+	var busy := speed <= 0.25 and _stepping <= 0.0 and _talk <= 0.0
+	busy = busy and (pose == "sit") == (_work.task == "whittle")
+	_work.time += delta
+	_work.weight = 1.0 if busy and instant else move_toward(_work.weight, 1.0 if busy else 0.0, delta * 1.6)
+
+
 func _follow_equipment() -> void:
 	for holder in _equipment:
 		holder.follow()
@@ -308,6 +346,10 @@ func _update_life(delta: float) -> void:
 	else:
 		shift = 1.0
 		sway = 1.0
+	# At work the feet are planted and the hands are on the job.
+	if _work != null:
+		shift *= 1.0 - _work.weight
+		sway *= 1.0 - _work.weight
 	var k := clampf(delta * 1.5, 0.0, 1.0)
 	_life.shift_weight = lerpf(_life.shift_weight, shift, k)
 	_life.sway_weight = lerpf(_life.sway_weight, sway, k)
@@ -363,6 +405,21 @@ func _update_head(delta: float) -> void:
 				var up := atan2(cam.global_position.y - eye, maxf(flat.length(), 0.3))
 				want = Vector2(clampf(a, -1.0, 1.0), clampf(up, -0.35, 0.3))
 				watching = true
+	# At work his eyes are on the job; he looks up when you come near, then
+	# only now and then. The quartermaster has nothing better to look at.
+	if _work != null and _work.weight > 0.5 and not talking_to_us and _work.task != "lean":
+		_look_up -= delta
+		_look_up_timer -= delta
+		if watching and _look_up_timer <= 0.0:
+			_look_up = _rng.randf_range(1.6, 2.6)
+			_look_up_timer = _look_up + _rng.randf_range(7.0, 12.0)
+		if not watching or _look_up <= 0.0:
+			var eye := to_local(head.global_position) + Vector3(0, 0.08, 0) if head != null else Vector3(0, 1.6, 0)
+			var to := _work.gaze_point - eye
+			want = Vector2(atan2(-to.x, -to.z), clampf(atan2(to.y, Vector2(to.x, to.z).length()), -0.75, 0.2))
+			_glance = Vector2.ZERO
+			_glance_timer = maxf(_glance_timer, 1.0)
+			watching = true
 	# Now and then he glances aside: often when nobody is near, rarely and
 	# briefly in conversation, never on the first moment of a line.
 	_glance_timer -= delta
@@ -415,6 +472,7 @@ func _close_hands() -> void:
 	if _face_mi == null:
 		return
 	var shapes: Array = look.get("closed_hands", []).duplicate()
+	shapes.append_array(WorkMotion.closed_hands(str(look.get("task", ""))))
 	if str(look.get("shield", "")) != "" and not shapes.has("handClose_L"):
 		shapes.append("handClose_L")
 	for shape in shapes:
@@ -584,8 +642,8 @@ class HeadLook extends SkeletonModifier3D:
 			var pg: Transform3D = sk.get_bone_global_pose(parent) if parent >= 0 else Transform3D()
 			var bg: Transform3D = sk.get_bone_global_pose(bone)
 			var w: float = pair[1]
-			# Looking up turns the head back about his right; + pitch = up.
-			var turn := Basis(up, yaw * w) * Basis(right, -pitch * w)
+			# A positive turn about his right tips the face up; + pitch = up.
+			var turn := Basis(up, yaw * w) * Basis(right, pitch * w)
 			var turned := Transform3D(turn * bg.basis, bg.origin)
 			var local := pg.affine_inverse() * turned
 			sk.set_bone_pose_rotation(bone, local.basis.get_rotation_quaternion())

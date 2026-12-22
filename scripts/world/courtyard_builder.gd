@@ -310,14 +310,16 @@ func _smithy_meshy(npcs: Dictionary) -> void:
 	G.solid(_root, Vector3(0.7, 0.8, 0.6), anvil + Vector3(0, 0.4, 0))
 	var sparks := CPUParticles3D.new()
 	sparks.set_script(SmithySparks)
-	sparks.position = anvil + Vector3(0, 0.82, 0)
 	_root.add_child(sparks)
 	G.solid(_root, Vector3(1.7, 1.6, 1.8), forge + Vector3(0, 0.8, -0.2))
 	G.solid(_root, Vector3(1.2, 0.9, 1.2), c + Vector3(2.4, 0.45, 0.84))
 	G.solid(_root, Vector3(8.0, 3.0, 0.5), c + Vector3(0, 1.5, -2.45))
 	for sx in [-1.0, 1.0]:
 		G.solid(_root, Vector3(0.4, 3.0, 5.4), c + Vector3(sx * 3.8, 1.5, 0))
-	var smith = G.npc(_root, SilentNpc, "Smith", anvil + Vector3(-0.05, 0, -0.62), PI, _look("smith"))
+	# He stands behind the anvil (its face is 1.01 m high) and works the iron
+	# lying on it; the sparks fly from where his hammer lands.
+	var smith = G.npc(_root, SilentNpc, "Smith", c + Vector3(0.8, 0, 0.93), PI, _look("smith"))
+	sparks.position = smith.position + Vector3(-0.02, 1.04, 0.69)
 	sparks.body = smith.body
 	npcs["smith"] = smith
 
@@ -384,8 +386,11 @@ func _fletcher(npcs: Dictionary) -> void:
 func _fletcher_meshy(npcs: Dictionary) -> void:
 	var c := Vector3((FLETCHER.x + FLETCHER.y) * 0.5, 0, -17.2)
 	PM.place(_root, "fletcher_workshop_meshy", c, Vector3(0, PI, 0))
-	var seat := c + Vector3(0.73, 0, -1.07)
-	var fletcher = G.npc(_root, SilentNpc, "Fletcher", seat + Vector3(0, -0.22, -0.1), 0.0, _look("fletcher"))
+	# The stool's seat is 0.54 m high; seated bodies expect a 0.6 m one.
+	var seat := c + Vector3(0.74, 0, -1.28)
+	# The model's floor has a round gap under the stool.
+	G.cylinder(_root, 0.24, 0.012, seat + Vector3(0, 0.004, -0.05), G.mat(Color(0.4, 0.37, 0.36)))
+	var fletcher = G.npc(_root, SilentNpc, "Fletcher", seat + Vector3(0, -0.06, 0), 0.0, _look("fletcher"))
 	fletcher.seated = true
 	npcs["fletcher"] = fletcher
 	G.solid(_root, Vector3(6.0, 3.0, 0.5), c + Vector3(0, 1.5, 1.5))
@@ -462,7 +467,8 @@ func _shop(npcs: Dictionary) -> void:
 	G.solid(_root, Vector3(x1 - x0 + 0.3, height, depth + 0.3), Vector3(cx, height * 0.5, front + depth * 0.5))
 
 	# The quartermaster rests on his elbows at the window.
-	var qm = G.npc(_root, SilentNpc, "Quartermaster", Vector3(cx, 0, front + (0.55 if meshy else 0.42)), 0.0, _look("quartermaster"))
+	# (The Meshy shop has a floor, 6 cm up.)
+	var qm = G.npc(_root, SilentNpc, "Quartermaster", Vector3(cx, 0.06, front + 0.5) if meshy else Vector3(cx, 0, front + 0.42), 0.0, _look("quartermaster"))
 	npcs["quartermaster"] = qm
 	# Now and then a cockroach runs along the counter.
 	var bug := Node3D.new()
@@ -542,14 +548,15 @@ func _counter_goods(cx: float, front: float, y: float) -> void:
 	lip = P.basket(_root, b2, basket_r, 0.12)
 	for i in 4:
 		P.onion(_root, b2 + Vector3(-0.06 + (i % 2) * 0.1, lip, -0.05 + (i / 2) * 0.09))
-	P.cabbage(_root, Vector3(cx - 0.55, y + 0.08, front - 0.1))
-	P.carrot(_root, Vector3(cx - 0.3, y + 0.02, front + 0.02), 0.4)
-	P.carrot(_root, Vector3(cx - 0.25, y + 0.02, front - 0.08), 0.9)
-	P.pear(_root, Vector3(cx + 0.55, y + 0.05, front - 0.12))
-	P.leek(_root, Vector3(cx + 0.75, y + 0.02, front + 0.05), 0.3)
-	P.item(_root, "tankard_wood", Vector3(cx + 0.25, y, front - 0.18), 0.6)
-	P.item(_root, "tankard_wood", Vector3(cx + 0.05, y, front - 0.05), 2.0)
-	P.item(_root, "cup_clay", Vector3(cx - 0.05, y, front - 0.22))
+	# Clear in the middle, where he rests his arms.
+	P.cabbage(_root, Vector3(cx - 0.78, y + 0.08, front - 0.1))
+	P.carrot(_root, Vector3(cx - 0.5, y + 0.02, front - 0.02), 0.4)
+	P.carrot(_root, Vector3(cx - 0.46, y + 0.02, front - 0.12), 0.9)
+	P.pear(_root, Vector3(cx + 0.8, y + 0.05, front - 0.16))
+	P.leek(_root, Vector3(cx + 0.85, y + 0.02, front + 0.06), 0.3)
+	P.item(_root, "tankard_wood", Vector3(cx + 0.5, y, front - 0.17), 0.6)
+	P.item(_root, "tankard_wood", Vector3(cx + 0.62, y, front - 0.02), 2.0)
+	P.item(_root, "cup_clay", Vector3(cx + 0.4, y, front - 0.04))
 
 
 ## Open shelves against the shop's back wall (fronts face -Z): sacks of

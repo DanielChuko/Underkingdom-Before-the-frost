@@ -10,7 +10,7 @@ Add an entry when a bug or limitation is found; move it to "Fixed" with the date
 - **Nothing is merged.** PRs #1 to #9 are stacked and open; `main` is still the initial commit. New work stacks on `claude/dark-castle`.
 
 ### Courtyard (2026-12-09)
-- **The four new townsfolk are code-built stand-ins.** The smith, fletcher, quartermaster and Foreman use the old generated body (no Meshy model), so they look plainer than the king, guards and cook. Their work loops (hammering, whittling, leaning) are simple procedural arm motions.
+- ~~**The four new townsfolk are code-built stand-ins.**~~ Meshy models since 2026-12-10, work loops since 2026-12-22. Before: The smith, fletcher, quartermaster and Foreman use the old generated body (no Meshy model), so they look plainer than the king, guards and cook. Their work loops (hammering, whittling, leaning) are simple procedural arm motions.
 - **No sound.** The hammer, the fire and the street are silent.
 - **The hill and mine entrance are blocky.** Boxes and rounded mounds in earth and cobble textures, stand-ins for a modelled hillside and mine portal.
 - **Sheathing the sword inside the mine mouth** puts the bar back behind you; you can still walk on down, but not back out until you draw it again. Rare, harmless.
@@ -46,7 +46,7 @@ Add an entry when a bug or limitation is found; move it to "Fixed" with the date
 - **The new floor texture repeats visibly from high up** (one picture every 3-3.6 m). At eye level under torchlight it should be fine; if not, a second floor picture can be mixed in.
 - **Meshy texture memory:** each architecture piece carries three 2048 textures (about 12 MB of files each). Fine for four pieces; if many more are added, shrink them to 1024.
 - `wall_arch_4m.glb` is not used yet (meant for future outdoor walls).
-- **Courtyard Meshy models (2026-12-10) are checked in cloud renders only.** No work loops: the smith stands at the anvil without hammering (no sparks), the fletcher sits without whittling, the quartermaster stands behind the counter instead of leaning on it. Collision boxes for the Meshy smithy, lean-to and shop are hand-placed from the models; walk round them in the editor. The Meshy portal's timber reads paler than the shale in daylight.
+- **Courtyard Meshy models (2026-12-10) are checked in cloud renders only.** (Work loops added in code 2026-12-22.) Collision boxes for the Meshy smithy, lean-to and shop are hand-placed from the models; walk round them in the editor. The Meshy portal's timber reads paler than the shale in daylight.
 
 ## Fixed
 - 2026-11-28: Meshy access: threads now run in a cloud environment that allows `meshy.ai`, `api.meshy.ai`, `assets.meshy.ai`.
